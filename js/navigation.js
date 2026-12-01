@@ -819,7 +819,7 @@ window.Readings = window.Readings || (function() {
     // one button and a small ×: when the popup of a character (#detailModal of detail.js) has been closed, or else 3 s into the second page view of the visit
     // (sessionStorage.helpViews). × sends it back into the badge, which then bounces (also when the review popup closes). Details: docs/sites/navigation.md (private).
     function injectHelp() {
-        const HELP_EVERY = 60 * 60 * 1000;   // ms between two bubbles: one hour
+        const HELP_EVERY = 12 * 60 * 60 * 1000;   // ms between two bubbles: 12 hours
         if (location.hostname !== "chunom.org" || window.top !== window || /^\/chunom\/review\//.test(location.pathname)) return;
         const A = 'var(--accent, #a8362a)', EDGE = 'color-mix(in srgb, var(--accent, #a8362a) 45%, transparent)', BG = 'var(--bs-body-bg, #fff)';
         const style = document.createElement('style');
