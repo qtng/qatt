@@ -3,11 +3,12 @@ Sealed files of chunom.org and qatt.org: data files that are published encrypted
 decrypting, copying or reusing them outside these sites is not permitted.
 
   <script src="https://qatt.org/js/sealed.js"></script>
-  const data = await Sealed.json(url);     // or Sealed.text(url), Sealed.bytes(url) (Uint8Array)
+  const sealed = Sealed.claim();           // once per script, while the page loads (not later)
+  const data = await sealed.json(url);     // or sealed.text(url), sealed.bytes(url) (Uint8Array)
 
 The first line of a sealed file names its dataset and key version. The key is asked from the site's database once per browser, dataset and
 version (with the login of the visitor if there is one), and is kept in this browser as a key that cannot be read out. A refused key
-gives an Error with .code ('login': the dataset needs a login, 'unknown', 'network', 'format').
+gives an Error with .code ('login': the dataset needs a login, 'unknown', 'network', 'format'). json() drops the key "_notice" of the content.
 */
 (() => {
   if (window.Sealed) return;
@@ -107,10 +108,24 @@ gives an Error with .code ('login': the dataset needs a login, 'unknown', 'netwo
     return open(await res.arrayBuffer());
   }
 
-  window.Sealed = {
+  const reader = Object.freeze({
     bytes,
     text: async (url, init) => new TextDecoder().decode(await bytes(url, init)),
-    json: async (url, init) => JSON.parse(new TextDecoder().decode(await bytes(url, init))),
+    json: async (url, init) => {
+      const data = JSON.parse(new TextDecoder().decode(await bytes(url, init)));
+      if (data && typeof data === 'object' && !Array.isArray(data)) delete data._notice;
+      return data;
+    },
     open   // a sealed file already fetched (ArrayBuffer) -> Uint8Array
-  };
+  });
+  // the readers are handed out while the page loads (its scripts, also those loaded right after it), not later
+  let open_ = true;
+  const close = () => setTimeout(() => { open_ = false; }, 3000);
+  if (document.readyState === 'complete') close(); else addEventListener('load', close, { once: true });
+  window.Sealed = Object.freeze({
+    claim() {
+      if (!open_) throw fail('closed', 'sealed: only while the page loads');
+      return reader;
+    }
+  });
 })();

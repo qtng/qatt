@@ -28,21 +28,26 @@
   <div class="log mb-3" id="log"></div>
   <h2 class="h5">hello.json, decrypted</h2>
   <pre id="json">–</pre>
+  <h2 class="h5">hello.json, decrypted, as it is (the notice is inside the data too)</h2>
+  <pre id="inner">–</pre>
   <h2 class="h5">logo.svg, decrypted (binary)</h2>
   <img id="img" alt="">
   <h2 class="h5 mt-4">What the file itself looks like</h2>
   <pre id="raw">–</pre>
 </main>
 <script>
+(() => {   // the reader stays inside this function, not a global of the page
+const sealed = Sealed.claim();   // while the page loads
 const log = (text, cls = '') => document.getElementById('log').append(Object.assign(document.createElement('div'), { className: cls, textContent: text }));
 async function run() {
   document.getElementById('log').replaceChildren();
   const t0 = performance.now();
   try {
-    const data = await Sealed.json('hello.json.sealed');
+    const data = await sealed.json('hello.json.sealed');
     document.getElementById('json').textContent = JSON.stringify(data, null, 2);
+    document.getElementById('inner').textContent = await sealed.text('hello.json.sealed');
     log(`hello.json: decrypted in ${Math.round(performance.now() - t0)} ms`, 'ok');
-    const svg = await Sealed.bytes('logo.svg.sealed');
+    const svg = await sealed.bytes('logo.svg.sealed');
     document.getElementById('img').src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
     log(`logo.svg: ${svg.length} bytes decrypted`, 'ok');
   } catch (e) {
@@ -54,6 +59,7 @@ async function run() {
 document.getElementById('run').onclick = run;
 document.getElementById('forget').onclick = () => { indexedDB.deleteDatabase('qatt-sealed'); location.reload(); };
 run();
+})();
 </script>
 </body>
 </html>
