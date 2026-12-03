@@ -192,10 +192,15 @@ window.Theme = window.Theme || (function() {
 // js/fonts.js (next to this file) defines every font of the lists (QATT_FONTS) with its @font-face rules, also "Pen", the CJK font of --font-cjk (css/site.css);
 // written into the <head> right after this script while the page is parsed (as the theme), so it runs before the scripts of the page. A page does not load it itself.
 // It may run twice (admin/view.html writes a private page with its own navigation.js into the same window): its globals are var, it adds its rules again.
+// js/sealed.js (the reader of the sealed data files, Sealed.claim()) is written right after it, so that every script of the page can open them.
 (function() {
-    const src = new URL("fonts.js", document.currentScript ? document.currentScript.src : "https://qatt.org/js/navigation.js").href;
-    if (document.readyState === "loading") document.write('<script src="' + src + '"><\/script>');
-    else { const s = document.createElement("script"); s.src = src; document.head.append(s); }
+    const base = document.currentScript ? document.currentScript.src : "https://qatt.org/js/navigation.js";
+    for (const name of ["fonts.js", "sealed.js"]) {
+        if (name === "sealed.js" && window.Sealed) continue;
+        const src = new URL(name, base).href;
+        if (document.readyState === "loading") document.write('<script src="' + src + '"><\/script>');
+        else { const s = document.createElement("script"); s.src = src; document.head.append(s); }
+    }
 })();
 
 // ---------- the readings of Chữ Nôm: Readings ----------
