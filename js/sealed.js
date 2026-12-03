@@ -7,7 +7,7 @@ decrypting, copying or reusing them outside these sites is not permitted.
 
 The first line of a sealed file names its dataset and key version. The key is asked from the site's database once per browser, dataset and
 version (with the login of the visitor if there is one), and is kept in this browser as a key that cannot be read out. A refused key
-(too many in a day, or a login needed) gives an Error with .code ('limit', 'login', 'unknown', 'network').
+gives an Error with .code ('login': the dataset needs a login, 'unknown', 'network', 'format').
 */
 (() => {
   if (window.Sealed) return;
