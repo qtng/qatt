@@ -24,5 +24,4 @@ Disallow: /
 User-agent: *
 Disallow: /admin/
 Disallow: /handwriting
-Disallow: /sealed-test/
 Sitemap: https://qatt.org/sitemap.xml
