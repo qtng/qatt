@@ -341,7 +341,8 @@ const QattWriter = (() => {
     };
 
     // Enter picks the first Nôm character; Space does too, except with QATT or PA on, where it converts
-    const imeOptions = () => ({ telex: $('telex-select').checked, candidates: nom, returnSelect: nom, spaceSelect: nom && !qatt && !pa });
+    // options.handwriting ('button'): the pen of ime.js at the edge of the field opens its handwriting pad (the Chunom writer)
+    const imeOptions = () => ({ telex: $('telex-select').checked, candidates: nom, returnSelect: nom, spaceSelect: nom && !qatt && !pa, handwriting: options.handwriting || false });
     const ime = haveIme ? new VietIme(typer, imeOptions()) : null;
     $('telex-select').addEventListener('change', () => ime && ime.update(imeOptions()));
 
