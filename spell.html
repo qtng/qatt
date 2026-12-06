@@ -321,9 +321,9 @@ const SPELL_SEALED = (() => { try { return window.Sealed ? Sealed.claim() : null
       }
       return out;
     };
-    // the entries of the dictionary of chunom.org: the sealed file that the sync writes to cdn.qatt.org/dict/ (named by the pointer compounds.json; js/sealed.js)
-    const loadDict = () => fetch('https://cdn.qatt.org/dict/compounds.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(p => SPELL_SEALED ? SPELL_SEALED.json('https://cdn.qatt.org/dict/' + p.file) : Promise.reject('no sealed.js')).then(d => d.csv).then(text => {
+    // the entries of the dictionary of chunom.org: the sealed file that the sync writes to cdn.qatt.org/dict/ (named by the pointer dict.json; js/sealed.js)
+    const loadDict = () => fetch('https://cdn.qatt.org/dict/dict.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(p => SPELL_SEALED ? SPELL_SEALED.json('https://cdn.qatt.org/dict/' + p.entries) : Promise.reject('no sealed.js')).then(d => d.csv).then(text => {
       const seen = new Set();
       for (const line of text.split('\n')) {
         const r = csvRow(line.replace(/\r$/, ''));
