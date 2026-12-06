@@ -12,6 +12,8 @@
 		IdsResolve.cached('⿰弓畺')          // the same at once, undefined while the table is not loaded yet
 		IdsResolve.load()                   // loads the table (a promise), e.g. when a field gets the focus
 		IdsResolve.complete('ab⿰弓畺', 6)   // { from: 2, ids: '⿰弓畺' }: the complete IDS that ends at the position, or null
+		await IdsResolve.ids('彊')           // ['⿰弓畺']: the other way, the sequences of a character (one level), the shortest first
+		IdsResolve.idsCached('彊')           // the same at once, undefined while the table is not loaded yet
 
 	A sequence whose parts are sequences themselves is resolved from the inside: ⿰弓⿱一畺 finds the character of ⿱一畺 first, if there is one.
 */
@@ -19,7 +21,7 @@
 	'use strict';
 	const URL_ = 'https://cdn.qatt.org/ids/resolve/v1.txt';
 	const ARITY = { '⿰': 2, '⿱': 2, '⿲': 3, '⿳': 3, '⿴': 2, '⿵': 2, '⿶': 2, '⿷': 2, '⿸': 2, '⿹': 2, '⿺': 2, '⿻': 2, '⿼': 2, '⿽': 2, '⿾': 1, '⿿': 1, '㇯': 2 };
-	let table = null, loading = null;
+	let table = null, loading = null, reverse = null;
 
 	function load() {
 		if (table) return Promise.resolve(table);
@@ -60,6 +62,18 @@
 		return !t || typeof t === 'string' ? [] : lookup(t);
 	}
 	const chars = ids => load().then(() => cached(ids));
+
+	// the other way: the sequences that describe a character, the shortest first (the reverse table is made on the first question)
+	function idsCached(ch) {
+		if (!table) return undefined;
+		if (!reverse) {
+			reverse = new Map();
+			for (const [ids, cs] of table) for (const c of cs) { const l = reverse.get(c); if (l) l.push(ids); else reverse.set(c, [ids]); }
+			for (const l of reverse.values()) l.sort((a, b) => [...a].length - [...b].length);
+		}
+		return reverse.get(ch) || [];
+	}
+	const ids = ch => load().then(() => idsCached(ch));
 	const char = ids => chars(ids).then(r => r[0] || null);
 
 	// the complete IDS that ends at pos (from the last operator back that makes one), or null
@@ -77,5 +91,5 @@
 		return null;
 	}
 
-	root.IdsResolve = { load, chars, char, cached, complete, parse };
+	root.IdsResolve = { load, chars, char, cached, complete, parse, ids, idsCached };
 })(typeof window !== 'undefined' ? window : globalThis);
