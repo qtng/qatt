@@ -250,6 +250,7 @@
 </main>
 
 <script>
+const SPELL_SEALED = (() => { try { return window.Sealed ? Sealed.claim() : null; } catch { return null; } })();   // the reader of the sealed files, claimed while the page loads
   document.addEventListener('DOMContentLoaded', () => {
     const parser = new VietnameseParser();
     // the words: the entries of the dictionary of the Chunom site that have a rank and are one syllable (word + Nôm character);
@@ -320,7 +321,9 @@
       }
       return out;
     };
-    const loadDict = () => fetch(CHUNOM_SITE + 'chunom/dict.csv').then(r => r.ok ? r.text() : Promise.reject(r.status)).then(text => {
+    // the entries of the dictionary of chunom.org: the sealed file that the sync writes to cdn.qatt.org/dict/ (named by the pointer compounds.json; js/sealed.js)
+    const loadDict = () => fetch('https://cdn.qatt.org/dict/compounds.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(p => SPELL_SEALED ? SPELL_SEALED.json('https://cdn.qatt.org/dict/' + p.entries) : Promise.reject('no sealed.js')).then(d => d.csv).then(text => {
       const seen = new Set();
       for (const line of text.split('\n')) {
         const r = csvRow(line.replace(/\r$/, ''));
@@ -1000,11 +1003,11 @@
       if (!$('nextRow').hidden) return null;   // solved
       if (!$('tones').hidden) return [...$('tonePad').querySelectorAll('button')].find(b => !b.disabled && TONE_CODE[b.dataset.tone] === tone);
       if (!$('variants').hidden) {
-        const s = slots.find(x => x.state === 'near');
+        const s = slots && slots.find(x => x.state === 'near');
         return s && [...$('variantPad').querySelectorAll('button')].find(b => !b.disabled && b.dataset.shape === s.shape && +b.dataset.mark === s.mark);
       }
       if (!$('bases').hidden) {
-        const s = slots.find(x => x.state === 'empty');
+        const s = slots && slots.find(x => x.state === 'empty');
         return s && [...$('basePad').querySelectorAll('button')].find(b => !b.disabled && b.dataset.shape === s.shape);
       }
       return null;
