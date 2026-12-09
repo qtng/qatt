@@ -82,7 +82,7 @@ succession of the domain are there too (docs). Licence: https://qatt.org/fonts/L
   ];
   /* slices: end */
   var LETTERS = "U+F0000-F00A3";
-  // name -> { weights: { weight: [the name of the big font (slices), the file of the QATT letters] } }
+  // name -> { weights: { weight: [the name of the big font (slices), the file of the QATT letters (null: none)] } }
   var FONTS = {
     "Pen":             { weights: { 100: ["pen-thin", "pen-thin-letters"], 300: ["pen-light", "pen-light-letters"], 400: ["pen", "pen-letters"], 500: ["pen-medium", "pen-medium-letters"] } },
     "QATT Pen":        { same: "Pen" },   // the old name (until 2026-11-22), the same files
@@ -92,6 +92,7 @@ succession of the domain are there too (docs). Licence: https://qatt.org/fonts/L
     "Celluloid":       { weights: { 400: ["celluloid", "celluloid-letters"] } },
     "PhongThao":       { weights: { 400: ["phongthao", "phongthao-letters"] } },
     "KhaiPhong":       { weights: { 400: ["khaiphong", "haiminh-letters"] } },   // HaiMinh with the Kaisho of TW-Kai: its QATT letters are those of HaiMinh
+    "TrienPhong":      { weights: { 400: ["trienphong", null] } },   // small seal script: Han characters and Chữ Nôm only (no QATT letters)
     "QATT Gothic ExtraLight": { weights: { 200: ["qatt-gothic-extralight", "qatt-gothic-extralight-letters"] } },
     "QATT Gothic Rounded ExtraLight": { weights: { 200: ["qatt-gothic-rounded-extralight", "qatt-gothic-rounded-extralight-letters"] } }
   };
@@ -126,7 +127,7 @@ succession of the domain are there too (docs). Licence: https://qatt.org/fonts/L
       if (f.alias && f.alias[w] && !f.weights[w]) w = f.alias[w];   // Hai Minh: its Bold is declared 500 (everything above the Regular gets it); weight@600 and @700 ask for the same file
       var file = f.weights[w];
       if (!file) { console.warn("Chunom Fonts: " + name + " has no weight " + w + " (" + Object.keys(f.weights).join(", ") + ")"); return; }
-      css.push(face(name, w, LETTER_BASES, file[1], LETTERS, file[1]));
+      if (file[1]) css.push(face(name, w, LETTER_BASES, file[1], LETTERS, file[1]));   // a font without QATT letters (TrienPhong): its slices only
       SLICES.forEach(function (range, k) { css.push(face(name, w, SLICE_BASES, file[0] + "-" + (k < 10 ? "0" : "") + k, range, file[0])); });
     });
   });
