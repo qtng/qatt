@@ -91,6 +91,7 @@ succession of the domain are there too (docs). Licence: https://qatt.org/fonts/L
     "Migoi":           { weights: { 400: ["migoi", "migoi-letters"] } },
     "Celluloid":       { weights: { 400: ["celluloid", "celluloid-letters"] } },
     "PhongThao":       { weights: { 400: ["phongthao", "phongthao-letters"] } },
+    "KhaiPhong":       { weights: { 400: ["khaiphong", "pen-medium-letters"] } },   // TW-Kai + FontDiffuser; its QATT letters are those of Pen Medium
     "QATT Gothic ExtraLight": { weights: { 200: ["qatt-gothic-extralight", "qatt-gothic-extralight-letters"] } },
     "QATT Gothic Rounded ExtraLight": { weights: { 200: ["qatt-gothic-rounded-extralight", "qatt-gothic-rounded-extralight-letters"] } }
   };
