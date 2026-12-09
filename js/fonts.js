@@ -15,6 +15,7 @@ var QATT_FONTS = [
   { family: "HaiMinh",              label: "Hài Minh",         file: "haiminh-letters", big: "haiminh", cjk: true },   // the KAGE Mincho of GlyphWiki with the radical forms of Pen (profiles/haiminh*.json of the private repository), its QATT letters the glyphs of Migoi with the Pen stroke, PA and Latin in Pen; letters here (a subset of the big font), CJK, Latin and PA from the big font; Light, Medium and Bold the same
   { family: "HaiMinh Medium",       label: "Hài Minh medium",  file: "haiminh-medium-letters", big: "haiminh-medium", cjk: true },
   { family: "HaiMinh Bold",         label: "Hài Minh bold",    file: "haiminh-bold-letters", big: "haiminh-bold", cjk: true },
+  { family: "KhaiPhong",            label: "Khải Phong",       file: "haiminh-letters", big: "khaiphong", cjk: true },   // HaiMinh Regular with the Kaisho of TW-Kai in its CJK part (khaiphong_build.py of the private repository): QATT letters, PA and Latin those of HaiMinh
   { family: "QATT Gothic ExtraLight", label: "Gothic extralight",   file: "qatt-gothic-extralight-letters", big: "qatt-gothic-extralight", cjk: true },   // as Pen: letters here (the same strokes as its big font), CJK from the big font Gothic (the KAGE Gothic of GlyphWiki with the radical forms of Pen)
   { family: "QATT Gothic Rounded ExtraLight", label: "Gothic rounded extralight", file: "qatt-gothic-rounded-extralight-letters", big: "qatt-gothic-rounded-extralight", cjk: true },   // QATT Gothic with round stroke ends and corners (its big font rounded: round_font.py of the private repository)
   { family: "QATT Gothic Wide",      label: "Gothic wide",         file: "qatt-gothic-wide", big: "qatt-gothic-extralight", cjk: true },   // its CJK: the same big font
@@ -38,7 +39,6 @@ var QATT_FONTS = [
   { family: "QATT Brush",            label: "Brush-like",          file: "qatt-brush", admin: true },
   { family: "Nom Ink Composed Even", label: "Nôm Ink composed (draft)", big: "nom-ink-composed-even", cjk: true, admin: true },   // Chữ Nôm and Han characters only (17,029; no QATT letters, PA or Latin: no file, so only its CJK slices): composed from the handwriting of Nôm Ink (feature ink of the private repository), cut by the table below
   { family: "TrienPhong",           label: "Triện Phong",      big: "trienphong", cjk: true, admin: true },   // small seal script (Unicode 18 Seal block, the glyphs of Sealie, OFL) for the characters of the dictionary and the IME, the others composed by their IDS; Chữ Nôm and Han characters only (no file: only its CJK slices, cut by the table below); a draft for the seal generator
-  { family: "KhaiPhong",             label: "Khải Phong",          file: "pen-medium-letters", big: "khaiphong", cjk: true },   // based on TW-Kai; QATT letters and PA from Pen Medium
 ];
 // PA, the phonetic annotation (pa/index.html). The big fonts (cjk: true) have PA in them (merge_pa.py of the private repository, the slice web/<big>-pa.woff2); these files are for the fonts without CJK (legacy): the families "PA" and "PA Phong Thao", used by the writer behind the QATT font
 var PA_FONTS = [
