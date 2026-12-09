@@ -38,7 +38,7 @@ var QATT_FONTS = [
   { family: "QATT Brush",            label: "Brush-like",          file: "qatt-brush", admin: true },
   { family: "Nom Ink Composed Even", label: "Nôm Ink composed (draft)", big: "nom-ink-composed-even", cjk: true, admin: true },   // Chữ Nôm and Han characters only (17,029; no QATT letters, PA or Latin: no file, so only its CJK slices): composed from the handwriting of Nôm Ink (feature ink of the private repository), cut by the table below
   { family: "TrienPhong",           label: "Triện Phong",      big: "trienphong", cjk: true, admin: true },   // small seal script (Unicode 18 Seal block, the glyphs of Sealie, OFL) for the characters of the dictionary and the IME, the others composed by their IDS; Chữ Nôm and Han characters only (no file: only its CJK slices, cut by the table below); a draft for the seal generator
-  { family: "KhaiPhong",             label: "Khải Phong",          file: "pen-medium-letters", big: "khaiphong", cjk: true },   // TW-Kai + FontDiffuser; QATT letters and PA from Pen Medium
+  { family: "KhaiPhong",             label: "Khải Phong",          file: "pen-medium-letters", big: "khaiphong", cjk: true },   // based on TW-Kai; QATT letters and PA from Pen Medium
 ];
 // PA, the phonetic annotation (pa/index.html). The big fonts (cjk: true) have PA in them (merge_pa.py of the private repository, the slice web/<big>-pa.woff2); these files are for the fonts without CJK (legacy): the families "PA" and "PA Phong Thao", used by the writer behind the QATT font
 var PA_FONTS = [
