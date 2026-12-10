@@ -5,7 +5,7 @@ Keep PRECACHE equal to what index.html loads (a test compares them).
   - the files of PRECACHE: from the cache, renewed in the background
   - ime.js of chunom.org (Telex), its dictionaries (the Chữ Nôm candidates) are cached the first time they load, and at install if the network allows
 */
-const CACHE = 'qatt-notes-v120';
+const CACHE = 'qatt-notes-v121';
 const IME = 'https://chunom.org/chunom/js/ime.js';
 // the Latin of the fonts that have a big font (js/fonts.js, big): the text field shows Latin in them (qattFieldFont), also offline
 const CDN = 'https://cdn.qatt.org/fonts/';   // the font files (js/fonts.js, QATT_CDN): the R2 bucket
@@ -22,14 +22,16 @@ const PAGE = '/apps/notes/';
 const PRECACHE = [
   PAGE, '/apps/notes/notes.css', '/apps/notes/notes.js', '/apps/notes/notes-core.js', '/apps/notes/notes-db.js', '/apps/notes/notes-styles.js', '/apps/notes/lang.js', '/apps/notes/notes-stats.js',
   '/apps/notes/manifest.webmanifest', '/apps/notes/icons/icon-192.png', '/apps/notes/icons/icon-512.png', '/apps/notes/icons/maskable-512.png',
-  '/js/parser.js', '/js/fonts.js', '/js/qatt-text.js', '/js/pa-text.js', '/apps/notes/notes-editor.js',
-  '/vendor/bootstrap-icons/bootstrap-icons.min.css', '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2', '/vendor/bootstrap-icons/fonts/bootstrap-icons.woff',
+  'https://chunom.org/chunom/js/parser.js', 'https://chunom.org/chunom/js/fonts.js', 'https://chunom.org/chunom/js/qatt-text.js', 'https://chunom.org/chunom/js/pa-text.js', '/apps/notes/notes-editor.js',
+  'https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css', 'https://chunom.org/chunom/vendor/bootstrap-icons/fonts/bootstrap-icons.woff2', 'https://chunom.org/chunom/vendor/bootstrap-icons/fonts/bootstrap-icons.woff',
   ...['pen-letters.woff2', 'pen-medium-letters.woff2', 'celluloid-letters.woff2', 'migoi-letters.woff2', 'haiminh-letters.woff2', 'qatt-gothic-extralight-letters.woff2', 'qatt-gothic-wide.woff2', 'qatt-hat-gao.woff2', 'qatt-snip.woff2', 'qatt-manh.woff2', 'qatt-metro.woff2', 'qatt-n7k.woff2', 'phongthao-letters.woff2'].map(n => CDN + n),
 ];
 
 // the caches of earlier versions of this app
 const staleCaches = (keys, current) => keys.filter(k => k.startsWith('qatt-notes-') && k !== current);
-if (typeof module !== 'undefined') module.exports = { CACHE, PRECACHE, IME, CHUNOM, NOM_FONTS, FOREVER, staleCaches };
+// the shared files of both sites live on chunom.org (parser.js, fonts.js, Bootstrap Icons, …): another origin, asked with CORS like ime.js
+const SHARED = PRECACHE.filter(p => p.startsWith('https://chunom.org/'));
+if (typeof module !== 'undefined') module.exports = { CACHE, PRECACHE, IME, CHUNOM, SHARED, NOM_FONTS, FOREVER, staleCaches };
 
 if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWorkerGlobalScope) {
   const keyOf = req => {
@@ -38,7 +40,7 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWo
   };
   const known = req => {
     const url = new URL(req.url);
-    if (CHUNOM.includes(req.url) || CJK_SLICES.test(req.url)) return true;
+    if (CHUNOM.includes(req.url) || SHARED.includes(req.url.split('?')[0]) || CJK_SLICES.test(req.url)) return true;
     if (url.origin !== location.origin) return false;
     if (req.mode === 'navigate') return url.pathname === PAGE || url.pathname === '/apps/notes/index.html';
     return PRECACHE.some(p => p.split('?')[0] === url.pathname);   // the other fonts (admins) are cached when they load
@@ -112,7 +114,9 @@ if (typeof ServiceWorkerGlobalScope !== 'undefined' && self instanceof ServiceWo
         } catch (e) { const old = await cache.match(req.url.split('?')[0]); if (old) return old; throw e; }   // offline: the copy without a version
       }
       const hit = await cache.match(key, { ignoreSearch: !font });
-      const refresh = fetch(new Request(req, { cache: 'no-cache' })).then(res => { if (res.ok) cache.put(key, res.clone()); return res; });   // no-cache: asks the server (a 304 costs nothing) even when the HTTP cache still holds the file (jsDelivr: 7 days), so a new font is there at the next start
+      // a file of chunom.org is asked with CORS: a <script> asks without it, and its answer (opaque, not ok) would never renew the copy
+      const live = url.origin === location.origin ? new Request(req, { cache: 'no-cache' }) : new Request(req.url, { mode: 'cors', credentials: 'omit', cache: 'no-cache' });
+      const refresh = fetch(live).then(res => { if (res.ok) cache.put(key, res.clone()); return res; });   // no-cache: asks the server (a 304 costs nothing) even when the HTTP cache still holds the file (jsDelivr: 7 days), so a new font is there at the next start
       if (hit) { event.waitUntil(refresh.catch(() => {})); return hit; }
       return refresh;
     })());
