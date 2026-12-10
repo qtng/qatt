@@ -277,7 +277,9 @@ const NotesEditor = (() => {
   function convertText(text, parser) {
     const IDS_STACK = '\u2FF1', SEP = ' \u200C', COMBINER_CHAR = String.fromCodePoint(COMBINER), NEUTRAL_CHAR = String.fromCodePoint(NEUTRAL);
     // the QATT characters of a text read as Quốc Ngữ (after the decoding chosen): every cell by its reading, separated by SEP (a space and a zero width non-joiner U+200C behind it: the way back deletes this pair, a typed space has no ZWNJ and stays); other text as it is
-    const readAsQuocNgu = text => text.split(COMBINER_CHAR).map(piece => {
+    // the simplified orthography (qagt) writes the coda above the pair: there a stack is one syllable and is read whole
+    const stacks = text => parser.simple ? [text] : text.split(COMBINER_CHAR);
+    const readAsQuocNgu = text => stacks(text).map(piece => {
       let out = '', afterCell = false;
       for (const [part] of piece.matchAll(QattText.CELL_ANY)) {
         const read = /^[\u{F0000}-\u{F0099}]/u.test(part) ? QattText.reading(part, parser) : '?';
@@ -293,7 +295,7 @@ const NotesEditor = (() => {
       .replace(/(?<=[\u{F0000}-\u{F00A3}])\u2FF1(?=[\u{F0000}-\u{F0099}])/gu, COMBINER_CHAR);
     // Convert: with QATT characters that have a reading in the field they become Quốc Ngữ, else every Quốc Ngữ word becomes QATT; both with the decoding chosen
     // (the parts of a stack are cells of their own; a cell without a reading, such as a pair with a letter of stroke 1, does not count: it stays as it is, and the field can still be converted back)
-    const readable = text => text.split(COMBINER_CHAR).some(piece => QattText.cells(piece).some(c => QattText.reading(c.cell, parser) !== '?'));
+    const readable = text => stacks(text).some(piece => QattText.cells(piece).some(c => QattText.reading(c.cell, parser) !== '?'));
     return readable(text) ? readAsQuocNgu(text) : toQatt(text);
   }
 
