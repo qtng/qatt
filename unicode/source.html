@@ -6,9 +6,9 @@
   <meta name="google" content="notranslate">
   <title>Quốc Âm Tân Tự – Source text</title>
   <meta name="description" content="The eight pages of the source of Quốc Âm Tân Tự (國音新字), transcribed sentence by sentence with an English translation.">
-  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
-  <link rel="stylesheet" href="/css/site.css">
-  <script src="/js/navigation.js"></script>
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <script src="https://chunom.org/chunom/js/navigation.js"></script>
   <style>
     .hero { padding: 2.5rem 0 1.5rem; text-align: center; }
     .hero h1 { font-family: Georgia, "Times New Roman", var(--font-cjk); font-weight: 400; font-size: clamp(2rem, 6vw, 3.2rem); }
@@ -130,7 +130,7 @@
     });
   }
   var s = document.createElement('script');
-  s.src = '/js/kage-engine.min.js';
+  s.src = 'https://chunom.org/chunom/js/kage-engine.min.js';
   s.onload = function () {
     Array.prototype.forEach.call(document.querySelectorAll('span.ids[data-ids], span.ids[data-char]'), function (sp, n) {
       var ch = sp.getAttribute('data-char'), ids = ch || sp.getAttribute('data-ids'), tree = ch ? { ch: ch } : parseIds(ids);
