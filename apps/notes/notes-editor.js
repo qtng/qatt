@@ -277,7 +277,7 @@ const NotesEditor = (() => {
   function convertText(text, parser) {
     const IDS_STACK = '\u2FF1', SEP = ' \u200C', COMBINER_CHAR = String.fromCodePoint(COMBINER), NEUTRAL_CHAR = String.fromCodePoint(NEUTRAL);
     // the QATT characters of a text read as Quốc Ngữ (after the decoding chosen): every cell by its reading, separated by SEP (a space and a zero width non-joiner U+200C behind it: the way back deletes this pair, a typed space has no ZWNJ and stays); other text as it is
-    // the orthographies qa2, qa3, qa4 write a stack of three: there a stack is one syllable and is read whole
+    // the orthographies qa2, qa3 write a stack of three: there a stack is one syllable and is read whole
     const stacks = text => parser.simple || parser.hybrid ? [text] : text.split(COMBINER_CHAR);
     const readAsQuocNgu = text => stacks(text).map(piece => {
       let out = '', afterCell = false;
