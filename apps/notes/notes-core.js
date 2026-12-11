@@ -10,7 +10,7 @@ A note is { id, text, created, updated } (milliseconds) and may have format: { f
   NotesCore.exportJSON(notes)                 the file { version: 1, notes }
   NotesCore.parseImport(json)                 { ok: true, notes } or { ok: false, error }; nothing partial: one bad note refuses the file
   NotesCore.upgrade(note)                     the note with the name of its table: a note without sg: 1 was written when "qatt" (and no decoding) meant the decoding qatt.org,
-                                              now "qode": its format.decoding becomes qode (omniglot stays), the text does not change; then sg: 1 (new notes have it). The note itself if it has sg
+                                              a table that Notes offers stays, any other becomes the style guide (no decoding), the text does not change; then sg: 1 (new notes have it). The note itself if it has sg
   NotesCore.merge(existing, incoming)         by id, the larger `updated` wins (equal: the existing one stays), sorted by `updated` descending: { notes, added, updated }
 */
 const NotesCore = (() => {
@@ -54,10 +54,12 @@ const NotesCore = (() => {
     return !q || fold(text).includes(q) || fold(readingText(text, cellReading)).includes(q);
   };
 
+  // a table that Notes offers (VietnameseParser.TABLES without the hidden ones)
+  const offered = name => typeof VietnameseParser !== "undefined" && VietnameseParser.TABLES.some(t => t[0] === name && !t[3]);
   const upgrade = note => {
-    if (note.sg === 1) return note;
-    const decoding = note.format && note.format.decoding === "omniglot" ? "omniglot" : "qode";
-    return { ...note, format: { ...(note.format || {}), decoding }, sg: 1 };
+    const { decoding, ...rest } = note.format || {};
+    if (note.sg === 1 && (!decoding || offered(decoding))) return note;
+    return { ...note, format: decoding && offered(decoding) ? { ...rest, decoding } : rest, sg: 1 };
   };
 
   const exportJSON = notes => JSON.stringify({ version: 1, notes });
@@ -86,6 +88,6 @@ const NotesCore = (() => {
 
   // a zero width non-joiner (U+200C) belongs behind a space (Convert puts the pair between two readings): any other one is removed when a note is saved
   const cleanText = text => text.replace(/(?<! )\u200C/g, '');
-  return { cleanText, title, preview, fold, readingText, matches, exportJSON, parseImport, merge, upgrade };
+  return { cleanText, title, preview, fold, readingText, matches, exportJSON, parseImport, merge, upgrade, offered };
 })();
 if (typeof module !== "undefined") module.exports = NotesCore;
