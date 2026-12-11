@@ -463,14 +463,10 @@ window.notesApp = { store, ready, flush() } is for the tests.
   }
 
   // the tables of parser.js (VietnameseParser.TABLES): the style guide, then the decodings; the choice belongs to the note
-  // a table marked hidden (qode) is offered only while the open note has it (notes of the time before the style guide)
-  const tableOption = ([name, label, vi]) => { const o = new Option(label, name); o.setAttribute('data-vi', vi); return o; };
-  for (const t of VietnameseParser.TABLES) if (!t[3]) $('set-decoding').append(tableOption(t));
+  // not a table marked hidden (qode: only decodings.html compares it)
+  for (const [name, label, vi, hidden] of VietnameseParser.TABLES) { if (hidden) continue; const o = new Option(label, name); o.setAttribute('data-vi', vi); $('set-decoding').append(o); }
   function useDecoding(name) {   // the reading of the note: only the table changes, the text stays as it is
     const select = $('set-decoding');
-    for (const o of Array.from(select.options)) if (o.dataset.hidden && o.value !== name) o.remove();
-    const hidden = VietnameseParser.TABLES.find(t => t[3] && t[0] === name);
-    if (hidden && !Array.from(select.options).some(o => o.value === name)) { const o = tableOption(hidden); o.dataset.hidden = '1'; select.append(o); }
     if (!Array.from(select.options).some(o => o.value === name)) name = 'qatt';
     select.value = name;
     parser.setDecoding(name);
