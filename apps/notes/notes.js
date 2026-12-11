@@ -466,7 +466,6 @@ window.notesApp = { store, ready, flush() } is for the tests.
   for (const [name, label, vi] of VietnameseParser.TABLES) { const o = new Option(label, name); o.setAttribute('data-vi', vi); $('set-decoding').append(o); }
   function useDecoding(name) {   // the reading of the note: only the table changes, the text stays as it is
     const select = $('set-decoding');
-    name = (VietnameseParser.RENAMED || {})[name] || name;   // a note saved with an old name of its table (qagt, qath)
     if (!Array.from(select.options).some(o => o.value === name)) name = 'qatt';
     select.value = name;
     parser.setDecoding(name);
