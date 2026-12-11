@@ -10,7 +10,7 @@ A note is { id, text, created, updated } (milliseconds) and may have format: { f
   NotesCore.exportJSON(notes)                 the file { version: 1, notes }
   NotesCore.parseImport(json)                 { ok: true, notes } or { ok: false, error }; nothing partial: one bad note refuses the file
   NotesCore.upgrade(note)                     the note with the name of its table: a note without sg: 1 was written when "qatt" (and no decoding) meant the decoding qatt.org,
-                                              now "qode": its format.decoding becomes qode (omniglot stays), the text does not change; then sg: 1 (new notes have it). The note itself if it has sg
+                                              omniglot stays, every other table (and qode, which Notes no longer offers) becomes the style guide (no decoding), the text does not change; then sg: 1 (new notes have it). The note itself if it has sg
   NotesCore.merge(existing, incoming)         by id, the larger `updated` wins (equal: the existing one stays), sorted by `updated` descending: { notes, added, updated }
 */
 const NotesCore = (() => {
@@ -55,9 +55,10 @@ const NotesCore = (() => {
   };
 
   const upgrade = note => {
-    if (note.sg === 1) return note;
-    const decoding = note.format && note.format.decoding === "omniglot" ? "omniglot" : "qode";
-    return { ...note, format: { ...(note.format || {}), decoding }, sg: 1 };
+    const { decoding, ...rest } = note.format || {};
+    if (note.sg === 1 && decoding !== "qode") return note;
+    const format = decoding === "omniglot" ? { ...rest, decoding } : rest;   // qode is no longer offered: the style guide
+    return { ...note, format, sg: 1 };
   };
 
   const exportJSON = notes => JSON.stringify({ version: 1, notes });

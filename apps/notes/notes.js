@@ -463,7 +463,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
   }
 
   // the tables of parser.js (VietnameseParser.TABLES): the style guide, then the decodings; the choice belongs to the note
-  // not a table marked hidden (qode: only decodings.html compares it)
+  // not a table marked hidden (qode: only decodings.html compares it; NotesCore.upgrade takes it out of a note)
   for (const [name, label, vi, hidden] of VietnameseParser.TABLES) { if (hidden) continue; const o = new Option(label, name); o.setAttribute('data-vi', vi); $('set-decoding').append(o); }
   function useDecoding(name) {   // the reading of the note: only the table changes, the text stays as it is
     const select = $('set-decoding');
@@ -776,7 +776,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
   (async () => {
     try {
       state.store = await NotesDB.open(); state.notes = await state.store.all();
-      const old = new Set(state.notes.filter(n => n.sg !== 1).map(n => n.id));   // from before the style guide: they get the name of their table once
+      const old = new Set(state.notes.filter(n => n.sg !== 1 || (n.format && n.format.decoding === 'qode')).map(n => n.id));   // from before the style guide, or with qode (no longer offered): upgraded once
       if (old.size) { state.notes = state.notes.map(NotesCore.upgrade); await state.store.putMany(state.notes.filter(n => old.has(n.id))); }
     }
     catch (e) { state.store = NotesDB.memory(); warnUnsaved(); }
