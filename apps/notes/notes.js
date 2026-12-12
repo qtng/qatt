@@ -5,7 +5,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
 */
 (() => {
   const $ = id => document.getElementById(id);
-  const parser = new VietnameseParser('qatt');   // the table of the open note (format.decoding, VietnameseParser.TABLES); the style guide qatt by default
+  const parser = new VietnameseParser(VietnameseParser.DEFAULT);   // the table of the open note (format.decoding, VietnameseParser.TABLES); VietnameseParser.DEFAULT (qa2, qatt.org Advanced) by default
   const field = $('note-field');
   const state = { store: null, notes: [], current: null, inStore: false, dirty: false };
   const app = window.notesApp = { store: null, ready: false, parser, flush: () => save() };
@@ -218,7 +218,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
   const go = hash => { history.pushState({ fromList: true }, '', hash); return route(); };
   // a new note (empty, or with the text of the clipboard); the first note ever is Neon night, later ones get a random style
   function openNewNote(text = '') {
-    const now = Date.now(), note = { id: newId(), text, created: now, updated: now, sg: 1, format: { size: 150 }, style: NotesStyles.encode(NotesStyles.css(state.notes.length === 0 ? styleById('neon-glow') : NotesStyles.random())) };
+    const now = Date.now(), note = { id: newId(), text, created: now, updated: now, sg: 2, format: { size: 150 }, style: NotesStyles.encode(NotesStyles.css(state.notes.length === 0 ? styleById('neon-glow') : NotesStyles.random())) };
     history.pushState({ fromList: true }, '', '#/n/' + encodeURIComponent(note.id));
     $('view-list').hidden = true;
     showEditor(note, true);
@@ -373,7 +373,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
   // ----- font, style, size, alignment, table -----
   // the format (font, size, alignment, table (decoding), bold, italic) belongs to the note: note.format holds what differs from the defaults; user = chosen in the menu (stored in the note), else only shown
   const FONTS = qattFontsShown();   // js/fonts.js decides which fonts this visitor has, and its default is the default here (Pen: the QATT letters of Pen Medium, CJK and Chữ Nôm characters from the big file of the Chunom site, loaded only when one is shown)
-  const FORMAT_DEFAULTS = { font: (FONTS.find(f => f.default) || FONTS[0]).family, size: 100, align: 'left', decoding: 'qatt', bold: false, italic: false };
+  const FORMAT_DEFAULTS = { font: (FONTS.find(f => f.default) || FONTS[0]).family, size: 100, align: 'left', decoding: VietnameseParser.DEFAULT, bold: false, italic: false };
   const formatOf = note => ({ ...FORMAT_DEFAULTS, ...(note && note.format && typeof note.format === 'object' ? note.format : {}) });
   const keepFormat = (key, value) => { const note = state.current; if (!note) return; note.format = { ...(note.format || {}), [key]: value }; schedule(); };
   const setFont = (family, user) => {
@@ -462,12 +462,12 @@ window.notesApp = { store, ready, flush() } is for the tests.
     useDecoding(f.decoding);
   }
 
-  // the tables of parser.js (VietnameseParser.TABLES): the style guide, then the decodings; the choice belongs to the note
-  // only the tables offered (not the hidden ones of TABLES; NotesCore.upgrade gives a note with another one the style guide)
+  // the tables of parser.js (VietnameseParser.TABLES): the three orthographies (Basic, Advanced, Classic), then the decodings; the choice belongs to the note
+  // only the tables offered (not the hidden ones of TABLES; NotesCore.upgrade gives a note with another one the default)
   for (const [name, label, vi, hidden] of VietnameseParser.TABLES) { if (hidden) continue; const o = new Option(label, name); o.setAttribute('data-vi', vi); $('set-decoding').append(o); }
   function useDecoding(name) {   // the reading of the note: only the table changes, the text stays as it is
     const select = $('set-decoding');
-    if (!Array.from(select.options).some(o => o.value === name)) name = 'qatt';
+    if (!Array.from(select.options).some(o => o.value === name)) name = VietnameseParser.DEFAULT;
     select.value = name;
     parser.setDecoding(name);
     refreshSamples();
@@ -776,7 +776,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
   (async () => {
     try {
       state.store = await NotesDB.open(); state.notes = await state.store.all();
-      const old = new Set(state.notes.filter(n => n.sg !== 1 || (n.format && n.format.decoding && !NotesCore.offered(n.format.decoding))).map(n => n.id));   // from before the style guide, or with a table not offered: upgraded once
+      const old = new Set(state.notes.filter(n => NotesCore.upgrade(n) !== n).map(n => n.id));   // written before sg: 2, or with a table not offered: upgraded once
       if (old.size) { state.notes = state.notes.map(NotesCore.upgrade); await state.store.putMany(state.notes.filter(n => old.has(n.id))); }
     }
     catch (e) { state.store = NotesDB.memory(); warnUnsaved(); }

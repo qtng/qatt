@@ -9,8 +9,8 @@ h2.sec { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; text-
 
 /* the three levels, each its pastel colour (Bootstrap's subtle colours) */
 .lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); --lv-text: var(--bs-success-text-emphasis); }
-.lv-extended { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); --lv-text: var(--bs-warning-text-emphasis); }
-.lv-complete { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); --lv-text: var(--bs-danger-text-emphasis); }
+.lv-advanced { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); --lv-text: var(--bs-warning-text-emphasis); }
+.lv-classic { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); --lv-text: var(--bs-danger-text-emphasis); }
 
 /* the scheme of a cell: where the parts stand, in their colours (a Chi: nucleus and final in one, both colours) */
 .box { width: 3.6rem; height: 3.6rem; display: grid; gap: 3px; position: relative; flex: none; }

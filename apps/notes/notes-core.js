@@ -9,8 +9,9 @@ A note is { id, text, created, updated } (milliseconds) and may have format: { f
   NotesCore.matches(text, query, cellReading) whether the folded query is in the text or in its readings (an empty query matches)
   NotesCore.exportJSON(notes)                 the file { version: 1, notes }
   NotesCore.parseImport(json)                 { ok: true, notes } or { ok: false, error }; nothing partial: one bad note refuses the file
-  NotesCore.upgrade(note)                     the note with the name of its table: a note without sg: 1 was written when "qatt" (and no decoding) meant the decoding qatt.org,
-                                              a table that Notes offers stays, any other becomes the style guide (no decoding), the text does not change; then sg: 1 (new notes have it). The note itself if it has sg
+  NotesCore.upgrade(note)                     the note with the name of its table: before sg: 2 a note without decoding was written in the table qatt (the style guide, now
+                                              qatt.org Classic; before sg: 1 "qatt" meant the decoding qatt.org: such notes became the style guide); qa3 was renamed qa1 (2026-12-12); a table that Notes offers stays,
+                                              any other becomes qatt; the default (VietnameseParser.DEFAULT, qa2) is not stored; the text does not change; then sg: 2 (new notes have it). The note itself if it has sg
   NotesCore.merge(existing, incoming)         by id, the larger `updated` wins (equal: the existing one stays), sorted by `updated` descending: { notes, added, updated }
 */
 const NotesCore = (() => {
@@ -57,9 +58,15 @@ const NotesCore = (() => {
   // a table that Notes offers (VietnameseParser.TABLES without the hidden ones)
   const offered = name => typeof VietnameseParser !== "undefined" && VietnameseParser.TABLES.some(t => t[0] === name && !t[3]);
   const upgrade = note => {
-    const { decoding, ...rest } = note.format || {};
-    if (note.sg === 1 && (!decoding || offered(decoding))) return note;
-    return { ...note, format: decoding && offered(decoding) ? { ...rest, decoding } : rest, sg: 1 };
+    let { decoding, ...rest } = note.format || {};
+    if (note.sg === 2 && (!decoding || offered(decoding))) return note;
+    if (note.sg === 2) decoding = undefined;   // a table no longer offered: the default
+    else {
+      if (decoding === "qa3") decoding = "qa1";   // renamed on 2026-12-12
+      if (!decoding || !offered(decoding)) decoding = "qatt";   // no decoding meant the style guide (now Classic)
+    }
+    const fallback = typeof VietnameseParser !== "undefined" ? VietnameseParser.DEFAULT : "qa2";
+    return { ...note, format: decoding && decoding !== fallback ? { ...rest, decoding } : rest, sg: 2 };
   };
 
   const exportJSON = notes => JSON.stringify({ version: 1, notes });
@@ -71,7 +78,7 @@ const NotesCore = (() => {
     try { data = JSON.parse(json); } catch (e) { return { ok: false, error: "Not a notes file" }; }
     if (!data || data.version !== 1 || !Array.isArray(data.notes)) return { ok: false, error: "Not a notes file" };
     if (!data.notes.every(validNote)) return { ok: false, error: "The file has an invalid note" };
-    return { ok: true, notes: data.notes.map(n => ({ id: n.id, text: n.text, created: n.created, updated: n.updated, ...(typeof n.style === "string" && n.style.length <= 50000 ? { style: n.style } : {}), ...(typeof n.title === "string" && /\S/.test(n.title) ? { title: cut(n.title.trim(), 80) } : {}), ...(cleanFormat(n.format) ? { format: cleanFormat(n.format) } : {}), ...(cleanSeal(n.seal) ? { seal: cleanSeal(n.seal) } : {}), ...(n.sg === 1 ? { sg: 1 } : {}) })) };
+    return { ok: true, notes: data.notes.map(n => ({ id: n.id, text: n.text, created: n.created, updated: n.updated, ...(typeof n.style === "string" && n.style.length <= 50000 ? { style: n.style } : {}), ...(typeof n.title === "string" && /\S/.test(n.title) ? { title: cut(n.title.trim(), 80) } : {}), ...(cleanFormat(n.format) ? { format: cleanFormat(n.format) } : {}), ...(cleanSeal(n.seal) ? { seal: cleanSeal(n.seal) } : {}), ...(n.sg === 1 || n.sg === 2 ? { sg: n.sg } : {}) })) };
   };
 
   const merge = (existing, incoming) => {

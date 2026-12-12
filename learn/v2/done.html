@@ -60,8 +60,8 @@
   // what the level gives (all three are complete scripts)
   const SAYS = {
     basic: ['You can write every Vietnamese word now, with 22 shapes and 6 tones.', 'Bây giờ bạn viết được mọi từ tiếng Việt, với 22 hình và 6 thanh.'],
-    extended: ['Shorter writing: the Chi and 8 tones.', 'Viết gọn hơn: Chi và 8 thanh.'],
-    complete: ['You write the standard of qatt.org: the whole Chi table and Hợp Thư.', 'Bạn viết theo chuẩn của qatt.org: cả bảng Chi và Hợp Thư.']
+    advanced: ['Shorter writing: the finals m and n inside the character.', 'Viết gọn hơn: âm cuối m và n nằm trong chữ.'],
+    classic: ['You read and write the whole Chi table and Hợp Thư, the writing nearest the table of the source.', 'Bạn đọc và viết cả bảng Chi và Hợp Thư, cách viết gần bảng gốc nhất.']
   };
 
   const mile = document.getElementById('mile');
@@ -73,7 +73,7 @@
     const colours = ['var(--on)', 'var(--nu)', 'var(--co)', 'var(--to)'];
     for (let k = 0; k < 16; k++) { const s = el('i', 'spark'); s.style.setProperty('--a', (k * 22.5) + 'deg'); s.style.background = colours[k % 4]; wrap.append(s); }
   }
-  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth));
+  const kicker = el('div', 'kicker'); kicker.append(document.createTextNode('qatt.org '), t('span', '', L.en, L.vi));
   mile.append(wrap, kicker,
     all ? t('h1', '', 'Milestone reached', 'Đã đạt cột mốc') : t('h1', '', 'Almost there', 'Sắp xong rồi'),
     t('p', 'lead', ...SAYS[L.key]));
@@ -95,14 +95,14 @@
   const acts = el('div', 'acts');
   const write = el('a', 'btn btn-pill btn-cinnabar btn-lg'); write.href = '/editor.html?table=' + Course.TABLE[L.key];
   write.append(el('i', 'bi bi-pencil-square me-2'), t('span', '', 'Start writing', 'Bắt đầu viết'));
-  acts.append(write, t('p', 'missing mb-0', 'The writer with qatt.org ' + L.orth + ', the writing of this level.', 'Trình soạn thảo với qatt.org ' + L.orth + ', chữ viết của cấp này.'));
+  acts.append(write, t('p', 'missing mb-0', 'The writer with the writing of this level.', 'Trình soạn thảo với chữ viết của cấp này.'));
   main.append(acts);
 
   const next = Course.LEVELS[Course.LEVELS.indexOf(L) + 1];
   if (next) {
     const a = el('a', 'next-lv lv-' + next.key); a.href = Course.href(Course.lessonsOf(next)[0]);
     const pic = el('img'); pic.src = 'img/' + next.key + '.webp'; pic.alt = ''; pic.width = pic.height = 54;
-    const txt = el('div'); txt.append(t('small', '', 'If you like, next:', 'Nếu muốn, tiếp theo:'), t('b', '', next.en, next.vi), t('small', '', 'Not needed: ' + L.en + ' is a complete script.', 'Không bắt buộc: ' + L.vi + ' là một chữ viết đầy đủ.'));
+    const txt = el('div'); txt.append(next.optional ? t('small', '', 'Optional, for reference:', 'Tùy chọn, để tham khảo:') : t('small', '', 'If you like, next:', 'Nếu muốn, tiếp theo:'), t('b', '', next.en, next.vi), t('small', '', 'Not needed: ' + L.en + ' is a complete script.', 'Không bắt buộc: ' + L.vi + ' là một chữ viết đầy đủ.'));
     a.append(pic, txt, el('i', 'bi bi-arrow-right ms-auto'));
     main.append(a);
   }
