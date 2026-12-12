@@ -139,8 +139,10 @@
   const speak = text => { if (window.Learn && text) Learn.speak(text); };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  const n = Math.max(1, Math.min(Course.UNITS.length, parseInt(new URLSearchParams(location.search).get('u'), 10) || 1));
-  const U = Course.unit(n), L = U.level, lv = L.level;
+  const qs = new URLSearchParams(location.search);
+  const U = Course.find(qs.get('l'), parseInt(qs.get('n'), 10)) || Course.unit(parseInt(qs.get('u'), 10)) || Course.unit(1);
+  const n = U.n, L = U.level, lv = L.level, LESS = Course.lessonsOf(L);
+  const prevU = LESS[U.i - 2] || null, nextU = LESS[U.i] || null;
   document.body.classList.add('lv-' + L.key);
   document.title = U.title + ' · Learn QATT';
 
@@ -405,10 +407,11 @@
   // ---------- the page ----------
   const head = document.getElementById('head');
   const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 74;
-  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth + ' · '), t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + n));
+  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth + ' · '), t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + U.i + ' / ' + LESS.length));
   const steps = el('nav', 'steps2');
   const home = el('a', 'home'); home.href = './'; home.title = 'Overview'; home.setAttribute('data-vi-title', 'Tổng quan'); home.append(el('i', 'bi bi-grid-3x3-gap-fill')); steps.append(home);
-  for (const u of Course.UNITS) { const a = el('a', 'lv-' + u.level.key + (u.n === n ? ' now' : Course.isDone(u.n) ? ' done' : ''), String(u.n)); a.href = '?u=' + u.n; a.title = u.title; steps.append(a); }
+  for (const u of LESS) { const a = el('a', (u.n === n ? 'now' : Course.isDone(u.n) ? 'done' : ''), String(u.i)); a.href = Course.href(u); a.title = u.title; a.dataset.n = u.n; steps.append(a); }
+  const flag = el('a', 'home'); flag.href = Course.doneHref(L); flag.title = 'Milestone'; flag.setAttribute('data-vi-title', 'Cột mốc'); flag.append(el('i', 'bi bi-flag-fill')); steps.append(flag);
   head.append(img, kicker, t('h1', '', U.title, U.vi), steps);
 
   const lesson = LESSONS[n];
@@ -456,10 +459,14 @@
       r.append(el('div', 'score', right + ' / ' + ROUNDS), pass ? t('p', 'mb-3', 'Done.', 'Xong.') : t('p', 'mb-3', PASS + ' right answers finish the lesson.', 'Đúng ' + PASS + ' câu là xong bài.'));
       const again = el('button', 'btn btn-pill btn-quiet me-2'); again.type = 'button'; again.append(el('i', 'bi bi-arrow-repeat me-1'), t('span', '', 'Again', 'Làm lại')); again.onclick = startQuiz;
       r.append(again);
-      const next = Course.unit(n + 1);
-      if (pass && next) { const a = el('a', 'btn btn-pill btn-cinnabar'); a.href = '?u=' + next.n; a.append(t('span', '', next.title, next.vi), el('i', 'bi bi-arrow-right ms-1')); r.append(a); }
+      if (pass) {
+        const a = el('a', 'btn btn-pill btn-cinnabar');
+        if (nextU) { a.href = Course.href(nextU); a.append(t('span', '', nextU.title, nextU.vi), el('i', 'bi bi-arrow-right ms-1')); }
+        else { a.href = Course.doneHref(L); a.append(el('i', 'bi bi-flag-fill me-1'), t('span', '', 'Finish ' + L.en, 'Hoàn thành ' + L.vi)); }
+        r.append(a);
+      }
       quizRoot.replaceChildren(dots, r);
-      steps.querySelectorAll('a[href^="?u="]').forEach(a => { const k = +a.textContent; if (k !== n) a.classList.toggle('done', Course.isDone(k)); });
+      steps.querySelectorAll('a[data-n]').forEach(a => { const k = +a.dataset.n; if (k !== n) a.classList.toggle('done', Course.isDone(k)); });
     };
     ask();
   };
@@ -467,8 +474,9 @@
   quizRoot.append(start);
 
   const pager = document.getElementById('pager');
-  const link = (u, cls, icon, after) => { const a = el('a', 'btn btn-pill ' + cls); a.href = u ? '?u=' + u.n : './'; const label = u ? t('span', '', u.n + ' · ' + u.title, u.n + ' · ' + u.vi) : t('span', '', 'Overview', 'Tổng quan'); const i = el('i', 'bi ' + icon); a.append(...(after ? [label, i] : [i, label])); return a; };
-  pager.append(link(Course.unit(n - 1), 'btn-quiet', 'bi-arrow-left me-1'), link(Course.unit(n + 1), 'btn-quiet', 'bi-arrow-right ms-1', true));
+  const link = (href, label, cls, icon, after) => { const a = el('a', 'btn btn-pill ' + cls); a.href = href; const i = el('i', 'bi ' + icon); a.append(...(after ? [label, i] : [i, label])); return a; };
+  pager.append(prevU ? link(Course.href(prevU), t('span', '', prevU.i + ' · ' + prevU.title, prevU.i + ' · ' + prevU.vi), 'btn-quiet', 'bi-arrow-left me-1') : link('./', t('span', '', 'Overview', 'Tổng quan'), 'btn-quiet', 'bi-grid me-1'),
+    nextU ? link(Course.href(nextU), t('span', '', nextU.i + ' · ' + nextU.title, nextU.i + ' · ' + nextU.vi), 'btn-quiet', 'bi-arrow-right ms-1', true) : link(Course.doneHref(L), t('span', '', 'Milestone', 'Cột mốc'), 'btn-quiet', 'bi-flag-fill ms-1', true));
 })();
 </script>
 </body>
