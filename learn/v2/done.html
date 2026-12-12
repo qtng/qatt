@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn QATT</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <link rel="stylesheet" href="/learn/v2/course.css">
+  <script src="https://chunom.org/chunom/js/navigation.js"></script>
+  <script src="https://chunom.org/chunom/js/parser.js"></script>
+  <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
+  <script src="/js/learn.js"></script>
+  <script src="/learn/v2/course.js"></script>
+  <style>
+    /* the end page of a level: a milestone */
+    .mile { background: radial-gradient(40rem 20rem at 50% 0, var(--lv-bg), transparent 70%), linear-gradient(180deg, var(--lv-bg) 0%, var(--bs-body-bg) 100%); text-align: center; padding: 3rem 0 2rem; border-bottom: 1px solid var(--lv-line); }
+    .badge-wrap { position: relative; width: 9rem; height: 9rem; margin: 0 auto; }
+    .badge-wrap img { width: 9rem; height: 9rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,.2)); animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+    .badge-wrap .ring2 { position: absolute; inset: -.6rem; border-radius: 50%; border: 3px solid var(--lv); animation: ring 1.2s ease-out .25s both; }
+    .spark { position: absolute; left: 50%; top: 50%; width: .6rem; height: .6rem; border-radius: 50%; animation: fly 1.1s ease-out .3s both; }
+    @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes ring { from { transform: scale(.7); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+    @keyframes fly { from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0) scale(1); opacity: 1; } to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-7.5rem) scale(.4); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .badge-wrap img, .badge-wrap .ring2, .spark { animation: none; } .spark, .ring2 { display: none; } }
+    .mile .kicker { margin-top: 1.4rem; font-size: .9rem; color: var(--lv-text); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+    .mile h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2rem, 6vw, 3rem); margin: .3rem 0 .6rem; }
+    .mile .lead { max-width: 30rem; margin: 0 auto; color: var(--bs-secondary-color); }
+    .wrap { max-width: 40rem; }
+    .sample { text-align: center; margin: 2rem 0 1rem; }
+    .sample .q { font-size: 3rem; letter-spacing: .08em; display: block; }
+    .sample .r { color: var(--bs-secondary-color); margin-top: .5rem; display: block; }
+    .checks { list-style: none; padding: 0; margin: 1.5rem auto; max-width: 22rem; display: flex; flex-direction: column; gap: .35rem; }
+    .checks li a { display: flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+    .checks .num { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; border: 1.5px solid var(--lv-line); flex: none; }
+    .checks li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
+    .missing { text-align: center; color: var(--bs-secondary-color); font-size: .9rem; }
+    .acts { display: flex; flex-direction: column; align-items: center; gap: .7rem; margin: 1.8rem 0; }
+    .next-lv { border: 1px solid var(--lv-line); background: var(--lv-bg); border-radius: 1rem; padding: 1rem 1.2rem; display: flex; align-items: center; gap: 1rem; color: inherit; text-decoration: none; margin-top: 1rem; }
+    .next-lv img { width: 3.4rem; height: 3.4rem; flex: none; }
+    .next-lv small { color: var(--bs-secondary-color); display: block; }
+    .next-lv b { font-family: Georgia, serif; font-weight: 400; font-size: 1.25rem; }
+    .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 2rem 0 1rem; }
+  </style>
+</head>
+<body>
+<header class="mile" id="mile"></header>
+<main class="container py-3"><div class="wrap mx-auto" id="main"></div></main>
+<script>
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const t = (tag, cls, en, vi) => { const e = el(tag, cls, en); e.setAttribute('data-vi', vi); return e; };
+  const L = Course.level(new URLSearchParams(location.search).get('l')) || Course.LEVELS[0];
+  document.body.classList.add('lv-' + L.key);
+  document.title = L.en + ' · Learn QATT';
+  const LESS = Course.lessonsOf(L), done = Course.count(L), all = done === LESS.length;
+
+  // what the level gives (all three are complete scripts)
+  const SAYS = {
+    basic: ['You can write every Vietnamese word now, with 22 shapes and 6 tones.', 'Bây giờ bạn viết được mọi từ tiếng Việt, với 22 hình và 6 thanh.'],
+    extended: ['Shorter writing: the Chi and 8 tones.', 'Viết gọn hơn: Chi và 8 thanh.'],
+    complete: ['You write the standard of qatt.org: the whole Chi table and Hợp Thư.', 'Bạn viết theo chuẩn của qatt.org: cả bảng Chi và Hợp Thư.']
+  };
+
+  const mile = document.getElementById('mile');
+  const wrap = el('div', 'badge-wrap');
+  const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 144;
+  wrap.append(img);
+  if (all) {
+    wrap.append(el('div', 'ring2'));
+    const colours = ['var(--on)', 'var(--nu)', 'var(--co)', 'var(--to)'];
+    for (let k = 0; k < 16; k++) { const s = el('i', 'spark'); s.style.setProperty('--a', (k * 22.5) + 'deg'); s.style.background = colours[k % 4]; wrap.append(s); }
+  }
+  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth));
+  mile.append(wrap, kicker,
+    all ? t('h1', '', 'Milestone reached', 'Đã đạt cột mốc') : t('h1', '', 'Almost there', 'Sắp xong rồi'),
+    t('p', 'lead', ...SAYS[L.key]));
+
+  const main = document.getElementById('main');
+  const sentence = 'Tôi viết được tiếng Việt.';
+  const sample = el('div', 'sample'); sample.append(el('span', 'q', Course.write(sentence, L.level)), el('span', 'r', sentence));
+  main.append(sample);
+
+  const checks = el('ul', 'checks');
+  for (const u of LESS) {
+    const li = el('li', Course.isDone(u.n) ? 'done' : ''), a = el('a'); a.href = Course.href(u);
+    const num = el('span', 'num'); if (Course.isDone(u.n)) num.append(el('i', 'bi bi-check-lg')); else num.textContent = u.i;
+    a.append(num, t('span', '', u.title, u.vi)); li.append(a); checks.append(li);
+  }
+  main.append(checks);
+  if (!all) main.append(t('p', 'missing', done + ' of ' + LESS.length + ' lessons done.', 'Đã xong ' + done + ' trên ' + LESS.length + ' bài.'));
+
+  const acts = el('div', 'acts');
+  const write = el('a', 'btn btn-pill btn-cinnabar btn-lg'); write.href = '/editor.html?table=' + Course.TABLE[L.key];
+  write.append(el('i', 'bi bi-pencil-square me-2'), t('span', '', 'Start writing', 'Bắt đầu viết'));
+  acts.append(write, t('p', 'missing mb-0', 'The writer with qatt.org ' + L.orth + ', the writing of this level.', 'Trình soạn thảo với qatt.org ' + L.orth + ', chữ viết của cấp này.'));
+  main.append(acts);
+
+  const next = Course.LEVELS[Course.LEVELS.indexOf(L) + 1];
+  if (next) {
+    const a = el('a', 'next-lv lv-' + next.key); a.href = Course.href(Course.lessonsOf(next)[0]);
+    const pic = el('img'); pic.src = 'img/' + next.key + '.webp'; pic.alt = ''; pic.width = pic.height = 54;
+    const txt = el('div'); txt.append(t('small', '', 'If you like, next:', 'Nếu muốn, tiếp theo:'), t('b', '', next.en, next.vi), t('small', '', 'Not needed: ' + L.en + ' is a complete script.', 'Không bắt buộc: ' + L.vi + ' là một chữ viết đầy đủ.'));
+    a.append(pic, txt, el('i', 'bi bi-arrow-right ms-auto'));
+    main.append(a);
+  }
+  const back = el('p', 'text-center mt-4'), b = el('a', 'btn btn-pill btn-quiet'); b.href = './'; b.append(el('i', 'bi bi-grid me-1'), t('span', '', 'Overview', 'Tổng quan')); back.append(b);
+  main.append(back, el('p', 'draft', 'Preview of the new course (not linked, not finished).'));
+})();
+</script>
+</body>
+</html>

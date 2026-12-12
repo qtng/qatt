@@ -7,6 +7,7 @@
   <meta name="description" content="Learn Quốc Âm Tân Tự in three levels: every level is a complete script.">
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
   <link rel="stylesheet" href="/learn/v2/course.css">
   <script src="https://chunom.org/chunom/js/navigation.js"></script>
@@ -77,6 +78,7 @@
     .ladder .head { border-radius: .6rem; padding: .35rem .2rem; background: var(--lv-bg); }
     .ladder .cell { background: color-mix(in srgb, var(--lv-bg) 45%, transparent); }
 
+    .path-note { text-align: center; color: var(--bs-secondary-color); margin: -.6rem 0 0; }
     .ref { text-align: center; margin: 2.5rem 0 1rem; }
     .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 1.5rem 0 1rem; }
 
@@ -119,6 +121,7 @@
     <div class="ladder" id="ladder"></div>
 
     <h2 class="sec" data-vi="Lộ trình của bạn">Your path</h2>
+    <p class="path-note" data-vi="Mỗi cấp là một chữ viết đầy đủ: dừng ở cấp nào cũng được.">Every level is a complete script: stop wherever you like.</p>
     <div class="levels" id="levels"></div>
 
     <p class="ref"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
@@ -163,7 +166,6 @@
   }
 
   const levels = document.getElementById('levels');
-  let num = 0;
   for (const L of LEVELS) {
     const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
     title.append(tr(el('h3', '', L.en), L.vi), el('div', 'orth', 'qatt.org ' + L.orth));
@@ -173,7 +175,8 @@
     card.append(pic);
     top.append(title, ring);
     const units = el('ol', 'units');
-    for (const [en, vi] of L.units) { const li = el('li'), a = el('a'); ++num; a.href = 'unit.html?u=' + num; if (Course.isDone(num)) li.className = 'done'; a.append(el('span', 'num', String(num)), tr(el('span', '', en), vi)); li.append(a); units.append(li); }
+    for (const u of Course.lessonsOf(L)) { const li = el('li'), a = el('a'); a.href = Course.href(u); if (Course.isDone(u.n)) li.className = 'done'; a.append(el('span', 'num', String(u.i)), tr(el('span', '', u.title), u.vi)); li.append(a); units.append(li); }
+    if (Course.count(L) === L.units.length) { const li = el('li', 'done'), a = el('a'); a.href = Course.doneHref(L); const f = el('span', 'num'); f.append(el('i', 'bi bi-flag-fill')); a.append(f, tr(el('span', '', 'Milestone', 'Cột mốc'), 'Cột mốc')); li.append(a); units.append(li); }
     card.append(top, units);
     levels.append(card);
   }
