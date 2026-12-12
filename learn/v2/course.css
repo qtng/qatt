@@ -10,6 +10,10 @@
 .qa { font-family: var(--qfont), sans-serif; line-height: 1; }
 .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 2rem 0 1rem; }
 
+/* the steps: only the numbers, also for the current lesson on the phone (the title stands above) */
+#learnSteps .steps .t, #learnSteps .steps .now .t { display: none !important; }
+#content #learnSteps .steps a { padding-right: .3rem; }
+
 /* the comparison: the same word in the level before and in this one */
 .compare { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; margin: 1.2rem 0; color: var(--ink); }
 .compare .side { display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 6rem; }

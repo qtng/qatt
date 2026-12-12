@@ -15,6 +15,26 @@
   <script src="https://chunom.org/chunom/js/parser.js"></script>
   <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
   <script src="/learn/v2/course.js"></script>
+  <style>
+    /* the three levels side by side (the cards of the first preview, the owner 2026-12-12) */
+    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+    .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
+    .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+    .level { position: relative; padding-top: 3.2rem !important; }
+    .level .pic { position: absolute; top: -2.6rem; left: 50%; transform: translateX(-50%); width: 5.2rem; height: 5.2rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+    .levels { margin-top: 3.4rem; row-gap: 3.8rem; }
+    .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0; }
+    .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
+    .ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
+    .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
+    .units { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .15rem; }
+    .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
+    .units li a { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; flex: 1; }
+    .units li a:hover span:last-child { text-decoration: underline; }
+    .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
+    .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
+    @media (max-width: 767.98px) { .levels { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
 <header class="hero pt-5 pb-4">
@@ -26,7 +46,7 @@
 
 <main class="container py-4" id="content">
   <div class="card-box ladder" id="ladder"></div>
-  <div id="levels"></div>
+  <div class="levels mx-auto" id="levels" style="max-width: 58rem"></div>
   <p class="text-center mt-5"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
   <p class="draft">Preview of the new course (not linked, not finished).</p>
 </main>
@@ -45,31 +65,23 @@
     for (const L of Course.LEVELS) { const g = Course.write(w, L.level); ladder.append(el('div', 'cell' + (prev !== null && g !== prev ? ' new' : ''), g)); prev = g; }
   }
 
-  // a level: its head and the cards of its lessons (learn/: .lesson-card), the milestone last
-  const root = document.getElementById('levels');
+  const tr = (e, vi) => { e.setAttribute('data-vi', vi); return e; };
+  // the levels: a card each, the picture on its top edge, the ring of progress, its lessons (the milestone once all are done)
+  const levels = document.getElementById('levels');
   for (const L of Course.LEVELS) {
-    const sec = el('section', 'lv-' + L.key);
-    const head = el('div', 'lv-head');
-    const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 64;
-    const txt = el('div'), h2 = el('h2'); h2.append(t('span', '', L.en, L.vi)); if (L.optional) h2.append(t('span', 'opt', 'Optional, for reference', 'Tùy chọn, để tham khảo'));
-    txt.append(h2, t('p', '', L.about, L.aboutVi));
-    const LESS = Course.lessonsOf(L);
-    head.append(img, txt, t('span', 'count', Course.count(L) + ' / ' + LESS.length + ' done', 'Đã xong ' + Course.count(L) + ' / ' + LESS.length));
-    const grid = el('div', 'lessons mx-auto');
-    for (const u of LESS) {
-      const a = el('a', 'card-box lesson-card'); a.href = Course.href(u);
-      const text = el('div'); const no = el('div', 'no'); no.append(t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + u.i));
-      text.append(no, t('h2', '', u.title, u.vi), t('p', '', u.about, u.aboutVi));
-      const check = el('i', 'bi bi-check-circle-fill check'); check.hidden = !Course.isDone(u.n);
-      a.append(el('div', 'g', Course.sampleOf(u)), text, check);
-      grid.append(a);
-    }
-    const m = el('a', 'card-box lesson-card mile'); m.href = Course.doneHref(L);
-    const mt = el('div'); mt.append(t('div', 'no', 'Milestone', 'Cột mốc'), t('h2', '', 'Start writing', 'Bắt đầu viết'), t('p', '', 'The writer with the writing of ' + L.en + '.', 'Trình soạn thảo với chữ viết cấp ' + L.vi + '.'));
-    const g = el('div', 'g'); g.append(el('i', 'bi bi-flag-fill'));
-    m.append(g, mt); grid.append(m);
-    sec.append(head, grid);
-    root.append(sec);
+    const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
+    title.append(tr(el('h3', '', L.en), L.vi));
+    if (L.optional) title.append(tr(el('div', 'orth', 'Optional, for reference'), 'Tùy chọn, để tham khảo'));
+    const ring = el('div', 'ring'); const k = Course.count(L); ring.style.setProperty('--p', Math.round(100 * k / L.units.length)); ring.append(el('span', '', k + '/' + L.units.length));
+    const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84;
+    title.className = 'flex-grow-1';
+    card.append(pic);
+    top.append(title, ring);
+    const units = el('ol', 'units');
+    for (const u of Course.lessonsOf(L)) { const li = el('li'), a = el('a'); a.href = Course.href(u); if (Course.isDone(u.n)) li.className = 'done'; a.append(el('span', 'num', String(u.i)), tr(el('span', '', u.title), u.vi)); li.append(a); units.append(li); }
+    if (Course.count(L) === L.units.length) { const li = el('li', 'done'), a = el('a'); a.href = Course.doneHref(L); const f = el('span', 'num'); f.append(el('i', 'bi bi-flag-fill')); a.append(f, tr(el('span', '', 'Milestone', 'Cột mốc'), 'Cột mốc')); li.append(a); units.append(li); }
+    card.append(top, units);
+    levels.append(card);
   }
 })();
 </script>
