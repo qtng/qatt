@@ -67,11 +67,8 @@
     .goal { color: var(--bs-danger-text-emphasis); font-size: .82rem; font-weight: 600; }
     .ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
     .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
-    .points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
-    .points li { position: relative; padding-left: 1.2rem; font-size: .95rem; line-height: 1.35; }
-    .points li::before { content: ""; position: absolute; left: .1rem; top: .45em; width: .5rem; height: .5rem; border-radius: 50%; background: var(--lv); }
-    .units { list-style: none; padding: .7rem 0 0; margin: 0; border-top: 1px solid var(--lv-line); display: flex; flex-direction: column; gap: .15rem; }
-    .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; color: var(--bs-secondary-color); }
+    .units { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .15rem; }
+    .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
     .ladder .head { border-radius: .6rem; padding: .35rem .2rem; background: var(--lv-bg); }
     .ladder .cell { background: color-mix(in srgb, var(--lv-bg) 45%, transparent); }
@@ -139,17 +136,14 @@
 
   document.getElementById('idea-glyph').textContent = write('cám', 3);
 
-  // the three levels (named, not numbered: the orthographies count the other way, I is the standard), their colour, what they hold, their units (not yet written)
+  // the three levels (named, not numbered: the orthographies count the other way, I is the standard), their colour, their units, which say what they hold (not yet written)
   const LEVELS = [
     { key: 'basic', en: 'Basic', vi: 'Cơ bản', orth: 'III',
-      points: [['22 shapes for all sounds', '22 hình cho mọi âm'], ['Vowels and finals with the same shapes', 'Nguyên âm và âm cuối cùng hình'], ['6 tones', '6 thanh'], ['Already writes every word', 'Đã viết được mọi từ']],
-      units: [['The 22 shapes', '22 hình cơ bản'], ['Shapes as vowels', 'Hình làm nguyên âm'], ['Shapes as finals', 'Hình làm âm cuối'], ['Six tones', 'Sáu thanh'], ['Reading', 'Đọc']] },
+      units: [['22 shapes for all sounds', '22 hình cho mọi âm'], ['The same shapes as vowels', 'Cùng hình làm nguyên âm'], ['… and as finals', '… và làm âm cuối'], ['6 tones', '6 thanh'], ['Reading: you write every word', 'Đọc: viết được mọi từ']] },
     { key: 'extended', en: 'Extended', vi: 'Mở rộng', orth: 'II',
-      points: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Twins for c ch t p', 'Chữ sinh đôi cho c ch t p'], ['8 tones', '8 thanh']],
-      units: [['Chi: vowel and final in one', 'Chi: nguyên âm và âm cuối trong một chữ'], ['Twins and eight tones', 'Chữ sinh đôi và tám thanh'], ['Reading', 'Đọc']] },
+      units: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Twins for c ch t p, 8 tones', 'Chữ sinh đôi cho c ch t p, 8 thanh'], ['Reading', 'Đọc']] },
     { key: 'complete', en: 'Complete', vi: 'Hoàn chỉnh', orth: 'I', goal: true,
-      points: [['Chi for i y u o', 'Chi cho i y u o'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông']],
-      units: [['The other Chi', 'Các Chi còn lại'], ['Hợp Thư', 'Hợp Thư'], ['Reading', 'Đọc']] }
+      units: [['Chi for i y u o', 'Chi cho i y u o'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông'], ['Reading', 'Đọc']] }
   ];
   // the same words: where the parts stand on each level (in a new place: marked)
   const WORDS = [
@@ -183,11 +177,9 @@
     title.className = 'flex-grow-1';
     card.append(pic);
     top.append(title, ring);
-    const points = el('ul', 'points');
-    for (const [en, vi] of L.points) points.append(tr(el('li', '', en), vi));
     const units = el('ol', 'units');
     for (const [en, vi] of L.units) { const li = el('li'); li.append(el('span', 'num', String(++num)), tr(el('span', '', en), vi)); units.append(li); }
-    card.append(top, points, units);
+    card.append(top, units);
     levels.append(card);
   }
 })();
