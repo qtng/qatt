@@ -1,0 +1,33 @@
+/* The new course "Learn QATT" (learn/v2/, a preview): what the overview and the lessons share. */
+
+/* the parts of a syllable have one colour on every page of the course */
+:root { --on: #3a6ea5; --nu: #d4812a; --co: #4c8a3e; --to: var(--cinnabar, #c0392b); --qfont: "Pen Medium";
+        --soft: color-mix(in srgb, currentColor 14%, transparent); }
+.q { font-family: var(--qfont), sans-serif; line-height: 1; }
+.wrap { max-width: 58rem; }
+h2.sec { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; text-align: center; margin: 2.2rem 0 1.2rem; }
+
+/* the three levels, each its pastel colour (Bootstrap's subtle colours) */
+.lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); --lv-text: var(--bs-success-text-emphasis); }
+.lv-extended { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); --lv-text: var(--bs-warning-text-emphasis); }
+.lv-complete { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); --lv-text: var(--bs-danger-text-emphasis); }
+
+/* the scheme of a cell: where the parts stand, in their colours (a Chi: nucleus and final in one, both colours) */
+.box { width: 3.6rem; height: 3.6rem; display: grid; gap: 3px; position: relative; flex: none; }
+.box span { border-radius: .3rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: .95rem; }
+.box.lr { grid-template-columns: 1fr 1fr; }
+.box.tb { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.box.tb .top { grid-column: 1 / 3; }
+.box.one { grid-template-columns: 1fr; }
+.box .on { background: var(--on); } .box .nu { background: var(--nu); } .box .co { background: var(--co); }
+.box .chi { background: linear-gradient(135deg, var(--nu) 0 50%, var(--co) 50% 100%); }
+.box .hop { background: linear-gradient(135deg, var(--on) 0 50%, var(--nu) 50% 75%, var(--co) 75% 100%); }
+
+/* the progress ring of a level */
+.ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
+.ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
+
+@media (max-width: 767.98px) {
+  .box { width: 2.9rem; height: 2.9rem; }
+  .box span { font-size: .8rem; }
+}

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn QATT</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <link rel="stylesheet" href="/learn/v2/course.css">
+  <script src="https://chunom.org/chunom/js/navigation.js"></script>
+  <script src="https://chunom.org/chunom/js/parser.js"></script>
+  <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
+  <script src="/js/learn.js"></script>
+  <script src="/learn/v2/course.js"></script>
+  <style>
+    .uhead { background: linear-gradient(180deg, var(--lv-bg) 0%, var(--bs-body-bg) 100%); border-bottom: 1px solid var(--lv-line); text-align: center; padding: 2rem 0 1.4rem; }
+    .uhead img { width: 4.6rem; height: 4.6rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+    .uhead .kicker { font-size: .85rem; color: var(--lv-text); margin-top: .6rem; }
+    .uhead h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.4rem); margin: .2rem 0 0; }
+    .steps2 { display: flex; justify-content: center; gap: .35rem; margin-top: 1rem; flex-wrap: wrap; }
+    .steps2 a { width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; text-decoration: none; color: var(--bs-body-color); border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); }
+    .steps2 a.done { background: var(--lv-line); }
+    .steps2 a.now { background: var(--lv); color: #fff; border-color: var(--lv); }
+    .steps2 .home { border: none; background: none; font-size: 1rem; }
+
+    .wrap { max-width: 50rem; }
+    .lead2 { text-align: center; color: var(--bs-secondary-color); max-width: 32rem; margin: -.4rem auto 1.2rem; }
+
+    /* Look: equations of tiles and glyphs */
+    .eqs { display: flex; flex-direction: column; align-items: center; gap: 1.1rem; }
+    .eq { display: flex; align-items: center; justify-content: center; gap: .6rem; flex-wrap: wrap; }
+    .eq .op { color: var(--bs-secondary-color); font-size: 1.3rem; }
+    .eq .arrow { color: var(--bs-secondary-color); font-size: 1.5rem; padding: 0 .4rem; }
+    .chip { min-width: 2.6rem; height: 2.6rem; padding: 0 .5rem; border-radius: .5rem; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 1.25rem; font-weight: 600; }
+    .chip.on { background: var(--on); } .chip.nu { background: var(--nu); } .chip.co { background: var(--co); } .chip.to { background: var(--to); }
+    .chip.chi { background: linear-gradient(135deg, var(--nu) 0 50%, var(--co) 50% 100%); }
+    .big { font-size: 3.4rem; }
+    .eq .word { font-weight: 600; font-size: 1.3rem; }
+    .eq .lbl { display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+    .eq .lbl small { font-size: .75rem; color: var(--bs-secondary-color); }
+    .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: center; max-width: 30rem; margin: 0 auto; }
+    .vs .side { border-radius: .9rem; padding: .8rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; background: var(--lv-bg); border: 1px solid var(--lv-line); }
+    .vs .side .name { font-size: .8rem; color: var(--lv-text); font-weight: 600; }
+    .vs .side .pair { display: flex; align-items: center; gap: .8rem; }
+
+    /* Try: tiles to tap */
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr)); gap: .55rem; }
+    .tile { border: 1px solid var(--lv-line); background: var(--bs-body-bg); border-radius: .8rem; padding: .6rem .3rem .45rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; cursor: pointer; transition: transform .12s, background .2s; color: inherit; }
+    .tile:hover { background: var(--lv-bg); }
+    .tile:active, .tile.hit { transform: scale(.95); background: var(--lv-bg); }
+    .tile .q { font-size: 2.3rem; }
+    .tile .r { font-weight: 600; font-size: 1rem; line-height: 1.1; }
+    .tile .r.nu { color: var(--nu); } .tile .r.co { color: var(--co); } .tile .r.on { color: var(--on); }
+    .tile .s { font-size: .72rem; color: var(--bs-secondary-color); line-height: 1.1; text-align: center; }
+    .tile.muted { opacity: .55; }
+    .tile.hide .r, .tile.hide .s { visibility: hidden; }
+    .seg { display: flex; justify-content: center; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .seg button { border: 1px solid var(--lv-line); background: var(--bs-body-bg); border-radius: 2rem; padding: .25rem .9rem; color: inherit; }
+    .seg button.on { background: var(--lv); color: #fff; border-color: var(--lv); }
+    .tbl { display: grid; gap: .35rem; align-items: stretch; }
+    .tbl .h { font-size: .85rem; font-weight: 600; text-align: center; align-self: end; color: var(--co); }
+    .tbl .rh { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+    .tbl .rh .q { font-size: 1.6rem; }
+    .tbl .rh b { color: var(--nu); }
+    .tbl .tile { padding: .35rem .2rem .3rem; }
+    .tbl .tile .q { font-size: 1.8rem; }
+    .tbl .tile .r { font-size: .85rem; }
+    .tbl .empty { border-radius: .8rem; background: color-mix(in srgb, var(--lv-bg) 40%, transparent); }
+    .sent { display: flex; flex-direction: column; gap: .8rem; align-items: center; }
+    .sent button { border: 1px solid var(--lv-line); background: var(--bs-body-bg); border-radius: .9rem; padding: .7rem 1.2rem; color: inherit; display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 14rem; }
+    .sent button .q { font-size: 2.4rem; letter-spacing: .1em; }
+    .sent button .r { visibility: hidden; font-size: 1.05rem; }
+    .sent button.open .r { visibility: visible; }
+    .hint { text-align: center; font-size: .8rem; color: var(--bs-secondary-color); margin-top: .7rem; }
+
+    /* Practice */
+    .quiz { max-width: 30rem; margin: 0 auto; text-align: center; }
+    .dots { display: flex; justify-content: center; gap: .3rem; margin-bottom: 1rem; }
+    .dots i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--soft); }
+    .dots i.ok { background: var(--bs-success); } .dots i.no { background: var(--bs-danger); } .dots i.now { outline: 2px solid var(--lv); outline-offset: 1px; }
+    .prompt { min-height: 6rem; display: flex; align-items: center; justify-content: center; border-radius: 1rem; background: var(--lv-bg); border: 1px solid var(--lv-line); margin-bottom: 1rem; }
+    .prompt .q { font-size: 4rem; }
+    .prompt .t { font-size: 2rem; font-weight: 600; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .opts button { border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); border-radius: .8rem; padding: .7rem .4rem; font-size: 1.25rem; font-weight: 600; color: inherit; min-height: 4.2rem; }
+    .opts button .q { font-size: 2.6rem; font-weight: 400; }
+    .opts button.ok { background: var(--bs-success-bg-subtle); border-color: var(--bs-success); }
+    .opts button.no { background: var(--bs-danger-bg-subtle); border-color: var(--bs-danger); }
+    .result { padding: 1.2rem; border-radius: 1rem; background: var(--lv-bg); border: 1px solid var(--lv-line); }
+    .result .score { font-size: 2.6rem; font-family: Georgia, serif; }
+    .pager2 { display: flex; justify-content: space-between; gap: .6rem; margin: 2.5rem 0 1rem; flex-wrap: wrap; }
+    .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 1rem 0; }
+    @media (max-width: 575.98px) {
+      .tiles { grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr)); }
+      .tile .q { font-size: 2rem; }
+      .big { font-size: 2.8rem; }
+      .tbl .tile .q { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<header class="uhead" id="head"></header>
+<main class="container py-3">
+  <div class="wrap mx-auto">
+    <h2 class="sec" data-vi="Xem">Look</h2>
+    <div id="look"></div>
+    <h2 class="sec" data-vi="Thử">Try</h2>
+    <div id="try"></div>
+    <h2 class="sec" data-vi="Luyện tập">Practice</h2>
+    <div id="quiz" class="quiz"></div>
+    <div class="pager2" id="pager"></div>
+    <p class="draft">Preview of the new course (not linked, not finished).</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const tr = (e, vi) => { e.setAttribute('data-vi', vi); return e; };
+  const t = (tag, cls, en, vi) => tr(el(tag, cls, en), vi);
+  const speak = text => { if (window.Learn && text) Learn.speak(text); };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  const n = Math.max(1, Math.min(Course.UNITS.length, parseInt(new URLSearchParams(location.search).get('u'), 10) || 1));
+  const U = Course.unit(n), L = U.level, lv = L.level;
+  document.body.classList.add('lv-' + L.key);
+  document.title = U.title + ' · Learn QATT';
+
+  const P3 = Course.P[3], SHAPES = VietnameseParser.SHAPES;
+  const code = s => s === 'z' ? '_' : s;
+  const W = (w, level = lv) => Course.write(w, level);
+  const shape = (s, m) => Course.shape(s, m);
+  const q = (text, cls) => el('span', 'q' + (cls ? ' ' + cls : ''), text);
+  const chip = (cls, text) => el('span', 'chip ' + cls, text);
+  const op = s => el('span', 'op', s);
+  const box = (kind, ...cells) => { const b = el('div', 'box ' + kind); cells.forEach(([c, x], i) => b.append(el('span', c + (kind === 'tb' && i === 0 ? ' top' : ''), x))); return b; };
+  const lbl = (node, en, vi) => { const d = el('div', 'lbl'); d.append(node); if (en) d.append(t('small', '', en, vi)); return d; };
+  const eq = (...parts) => { const d = el('div', 'eq'); d.append(...parts); return d; };
+
+  // a tile: glyph, reading, a small line; a tap reads it aloud
+  const tile = ({ g, r, rc, s, sVi, say, muted, hide }) => {
+    const b = el('button', 'tile' + (muted ? ' muted' : '') + (hide ? ' hide' : '')); b.type = 'button';
+    b.append(q(g || ''));
+    if (r != null) b.append(el('span', 'r' + (rc ? ' ' + rc : ''), r));
+    if (s) b.append(sVi ? t('span', 's', s, sVi) : el('span', 's', s));
+    b.addEventListener('click', () => { b.classList.remove('hide'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); speak(say || r); });
+    return b;
+  };
+  const tiles = list => { const d = el('div', 'tiles'); list.forEach(x => d.append(tile(x))); return d; };
+  const hint = (en, vi) => t('p', 'hint', en, vi);
+  const lead = (en, vi) => t('p', 'lead2', en, vi);
+  // two writings side by side: the level before and this one
+  const vs = (a, b) => {
+    const d = el('div', 'vs');
+    const side = ({ L: lev, box: bx, g, w }) => { const s = el('div', 'side lv-' + lev.key); s.append(t('span', 'name', lev.en, lev.vi)); const row = el('div', 'pair'); row.append(bx, q(g, 'big')); s.append(row, el('b', '', w)); return s; };
+    d.append(side(a), el('span', 'arrow', '→'), side(b));
+    return d;
+  };
+
+  // readings
+  const consonant = s => Learn.consonant(s);
+  const vowelOf = s => { const sh = code(s); return P3.toQuocNgu({ onset: '_', rhyme: sh, coda: '', tone: 0 }); };
+  const nucleusName = s => P3.simpleBack.nucleus[s];
+  // the rhyme of a nucleus shape and a coda shape in its spelling (anh, ay, ao …), or null
+  const rhymeOf = (s, c) => {   // only where Basic writes that rhyme with this very shape and final (anh is ơ + nh, not a + nh)
+    const r = P3.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && P3.parse(r);
+    return p && p.qatt === '_,' + code(s) + ',' + c + ',0' ? r : null;
+  };
+  const isHop = w => { const r = Course.P[1].parse(w); return !!(r && r.hop); };
+
+  const WORDS = 'xin chào cảm ơn việt nam tiếng nhà nước người đi ăn uống mẹ cha bạn trường sách viết đọc yêu trời mưa biển núi hoa cây chim cá mèo chó ngày đêm trăng sao gió lửa sông không có một hai ba bốn năm mười tôi anh em chị hôm nay đẹp học nhiều quê hương phở cơm bánh mì trà sữa xanh đỏ vàng trắng đen'.split(' ');
+  const SENTENCES = ['Xin chào bạn.', 'Tôi yêu tiếng Việt.', 'Hôm nay trời đẹp.', 'Em đi học.', 'Cảm ơn nhiều.'];
+  const wordPool = (level = lv) => WORDS.map(w => ({ g: W(w, level), r: w }));
+
+  // reading lessons: sentences to open, words to open, a quiz of words
+  const reading = (level, hintEn, hintVi) => ({
+    look(root) {
+      const d = el('div', 'sent');
+      for (const s of SENTENCES.slice(0, 3)) {
+        const b = el('button'); b.type = 'button'; b.append(q(W(s, level)), el('span', 'r', s));
+        b.addEventListener('click', () => { b.classList.toggle('open'); if (b.classList.contains('open')) speak(s); });
+        d.append(b);
+      }
+      root.append(d, hint(hintEn, hintVi));
+    },
+    try(root) {
+      root.append(tiles(shuffle(WORDS).slice(0, 24).map(w => ({ g: W(w, level), r: w, hide: true }))), hint('Read first, then tap.', 'Đọc trước, rồi chạm.'));
+      const d = el('div', 'sent mt-4');
+      for (const s of SENTENCES.slice(3)) { const b = el('button'); b.type = 'button'; b.append(q(W(s, level)), el('span', 'r', s)); b.addEventListener('click', () => { b.classList.toggle('open'); if (b.classList.contains('open')) speak(s); }); d.append(b); }
+      root.append(d);
+    },
+    pool: () => wordPool(level), modes: ['g2r']
+  });
+
+  const TONES = [['ngang', 'ngang'], ['sắc', 'sắc'], ['huyền', 'huyền'], ['hỏi', 'hỏi'], ['ngã', 'ngã'], ['nặng', 'nặng']];
+  const TONE_SETS = [['ma', 'má', 'mà', 'mả', 'mã', 'mạ'], ['ba', 'bá', 'bà', 'bả', 'bã', 'bạ'], ['con', 'cón', 'còn', 'cỏn', 'cõn', 'cọn'], ['tin', 'tín', 'tìn', 'tỉn', 'tĩn', 'tịn']];
+
+  // the lessons. look(root), try(root), pool() -> [{ g, r, group? }], modes: g2r (glyph -> reading) and/or r2g
+  const LESSONS = {
+    1: {
+      look(root) {
+        root.append(lead('Every consonant has a shape of its own.', 'Mỗi phụ âm có một hình riêng.'));
+        const e = el('div', 'eqs');
+        for (const s of ['c', 'b', 'm']) e.append(eq(chip('on', consonant(s).show), el('span', 'arrow', '→'), q(shape(s), 'big')));
+        root.append(e);
+      },
+      try(root) {
+        root.append(tiles(SHAPES.map(s => { const c = consonant(s); return { g: shape(s), r: c.show, rc: 'on', s: c.small || '', sVi: c.smallVi, say: c.speak }; })));
+        root.append(hint('ʔ: a word that begins with a vowel. Small: other spellings of the same sound.', 'ʔ: từ bắt đầu bằng nguyên âm. Chữ nhỏ: cách viết khác của cùng âm.'));
+      },
+      pool: () => SHAPES.map(s => ({ g: shape(s), r: consonant(s).show })), modes: ['g2r', 'r2g']
+    },
+    2: {
+      look(root) {
+        root.append(lead('The same 22 shapes also stand for the vowels. Consonant left, vowel right.', 'Cũng 22 hình đó là các nguyên âm. Phụ âm bên trái, nguyên âm bên phải.'));
+        const e = el('div', 'eqs');
+        e.append(eq(lbl(q(shape('ng'), 'big'), 'ng', 'ng'), el('span', 'arrow', '→'), lbl(q(shape('ng'), 'big'), 'a', 'a')));
+        e.append(eq(chip('on', 'b'), op('+'), chip('nu', 'a'), el('span', 'arrow', '→'), box('lr', ['on', 'b'], ['nu', 'a']), q(W('ba'), 'big'), el('span', 'word', 'ba')));
+        root.append(e);
+      },
+      try(root) {
+        root.append(tiles(SHAPES.map(s => {
+          const v = nucleusName(code(s) === '_' ? 'z' : s), alone = vowelOf(s);
+          return { g: shape(s), r: v, rc: 'nu', s: consonant(s).show + (alone ? '' : ' · +n: ' + rhymeOf(s, 'n')), say: alone || rhymeOf(s, 'n') };
+        })));
+        root.append(hint('Orange: the vowel. Small: the same shape as a consonant. â, ă (and uâ, oă) only with a final.', 'Cam: nguyên âm. Chữ nhỏ: cùng hình làm phụ âm. â, ă (và uâ, oă) chỉ đi với âm cuối.'));
+      },
+      pool: () => SHAPES.filter(s => vowelOf(s)).map(s => { const r = vowelOf(s); return { g: W(r), r }; }), modes: ['g2r', 'r2g']
+    },
+    3: {
+      look(root) {
+        root.append(lead('A final goes on top, again with the same shapes.', 'Âm cuối đặt lên trên, vẫn bằng các hình đó.'));
+        const e = el('div', 'eqs');
+        e.append(eq(chip('on', 'c'), op('+'), chip('nu', 'a'), op('+'), chip('co', 'm'), el('span', 'arrow', '→'), box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), q(W('cam'), 'big'), el('span', 'word', 'cam')));
+        e.append(eq(chip('on', 'c'), op('+'), chip('nu', 'a'), op('+'), chip('co', 'o'), el('span', 'arrow', '→'), box('tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']), q(W('cao'), 'big'), el('span', 'word', 'cao')));
+        root.append(e);
+      },
+      try(root) {
+        const F = [['m', 'm', 'nam'], ['n', 'n', 'sân'], ['ng', 'ng', 'sông'], ['nh', 'nh', 'xanh'], ['c', 'c', 'các'], ['ch', 'ch', 'sách'], ['t', 't', 'mát'], ['b', 'p', 'đẹp'], ['s', 'i · y', 'hai'], ['v', 'u · o', 'cao']];
+        const d = el('div', 'tiles');
+        for (const [s, f, w] of F) {
+          d.append(tile({ g: shape(s), r: f, rc: 'co', s: w, say: w }));
+        }
+        root.append(d, hint('Green: the final. p is written with the shape of b, i and y with the one of s, u and o with the one of v.', 'Xanh: âm cuối. p viết bằng hình b, i và y bằng hình s, u và o bằng hình v.'));
+        root.append(el('div', 'mt-3'), tiles(['nam', 'sân', 'sông', 'xanh', 'tay', 'cao'].map(w => ({ g: W(w), r: w }))));
+      },
+      pool: () => 'nam năm sân lên xanh trên mây đêm sông tim tin xinh kêu cao tay đau hai chim thơm con'.split(' ').map(w => ({ g: W(w), r: w })), modes: ['g2r', 'r2g']
+    },
+    4: {
+      look(root) {
+        root.append(lead('The tone mark comes after the syllable. No mark: ngang.', 'Dấu thanh đứng sau âm tiết. Không dấu: thanh ngang.'));
+        root.append(tiles(TONE_SETS[0].map((w, i) => ({ g: W(w), r: w, s: TONES[i][0] }))));
+      },
+      try(root) {
+        const seg = el('div', 'seg'), out = el('div');
+        const show = k => { seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === k)); out.replaceChildren(tiles(TONE_SETS[k].map((w, i) => ({ g: W(w), r: w, s: TONES[i][0] })))); };
+        TONE_SETS.forEach((set, k) => { const b = el('button', '', set[0]); b.type = 'button'; b.onclick = () => show(k); seg.append(b); });
+        root.append(seg, out); show(1);
+        root.append(hint('c, ch, t, p take sắc or nặng: các, mát, đẹp.', 'c, ch, t, p chỉ đi với sắc hoặc nặng: các, mát, đẹp.'));
+      },
+      pool: () => TONE_SETS.flatMap((set, k) => set.map(w => ({ g: W(w), r: w, group: k }))), modes: ['g2r', 'r2g']
+    },
+    5: reading(3, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
+    6: {
+      look(root) {
+        root.append(lead('Vowel and final m, n, ng, nh become one character: a Chi. A marking stroke on the shape of the vowel.', 'Nguyên âm và âm cuối m, n, ng, nh thành một chữ: Chi. Một nét đánh dấu trên hình của nguyên âm.'));
+        const B = Course.LEVELS[0];
+        root.append(vs({ L: B, box: box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), g: W('cam', 3), w: 'cam' }, { L, box: box('lr', ['on', 'c'], ['chi', 'am']), g: W('cam', 2), w: 'cam' }));
+      },
+      try(root) {
+        const C = [['m', 'm'], ['n', 'n'], ['ng', 'ng'], ['nh', 'nh']];
+        const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'auto repeat(4, minmax(0, 1fr))';
+        d.append(el('div'), ...C.map(([, f]) => el('div', 'h', f)));
+        for (const s of SHAPES) {
+          const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[2].parse(r); return { r, p }; });
+          if (!cells.some(x => x)) continue;
+          const rh = el('div', 'rh'); rh.append(q(shape(s)), el('b', '', nucleusName(code(s) === '_' ? 'z' : s))); d.append(rh);
+          for (const x of cells) {
+            if (!x) { d.append(el('div', 'empty')); continue; }
+            if (x.p && x.p.hop) { d.append(tile({ g: W(x.r, 3), r: x.r, s: 'Expert', muted: true })); continue; }
+            const rhyme = x.p && x.p.qatt && x.p.qatt.split(',')[1];
+            d.append(rhyme ? tile({ g: shape(rhyme.replace(/\d$/, ''), +rhyme.slice(-1)), r: x.r }) : el('div', 'empty'));
+          }
+        }
+        root.append(d, hint('Pale: ông, ong, ung, uông stay as in Basic until Expert.', 'Mờ: ông, ong, ung, uông giữ như cấp Cơ bản đến cấp Chuyên gia.'));
+      },
+      pool: () => {
+        const out = [];
+        for (const s of SHAPES) for (const c of ['m', 'n', 'ng', 'nh']) {
+          const r = rhymeOf(s, c); if (!r || isHop(r)) continue;
+          const p = Course.P[2].parse(r), rh = p && p.qatt && p.qatt.split(',')[1];
+          if (rh && /\d$/.test(rh)) out.push({ g: shape(rh.replace(/\d$/, ''), +rh.slice(-1)), r, group: 'r' });
+        }
+        return out;
+      }, modes: ['g2r', 'r2g']
+    },
+    7: {
+      look(root) {
+        root.append(lead('p, t, c, ch are written like m, n, ng, nh. Two more tone marks make the stop: 8 tones.', 'p, t, c, ch viết như m, n, ng, nh. Hai dấu thanh nữa biến chúng thành âm tắc: 8 thanh.'));
+        const e = el('div', 'eqs');
+        e.append(eq(lbl(q(W('man'), 'big'), 'man', 'man'), op('+'), chip('to', '6'), el('span', 'arrow', '→'), lbl(q(W('mát'), 'big'), 'mát', 'mát')));
+        e.append(eq(lbl(q(W('man'), 'big'), 'man', 'man'), op('+'), chip('to', '7'), el('span', 'arrow', '→'), lbl(q(W('mạt'), 'big'), 'mạt', 'mạt')));
+        root.append(e);
+      },
+      try(root) {
+        const S = [['n', 't', ['man', 'mát', 'mạt']], ['m', 'p', ['tam', 'táp', 'tạp']], ['ng', 'c', ['bang', 'bác', 'bạc']], ['nh', 'ch', ['xanh', 'xách', 'xạch']]];
+        const seg = el('div', 'seg'), out = el('div');
+        const show = k => { seg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === k)); const [, , ws] = S[k]; out.replaceChildren(tiles(ws.map((w, i) => ({ g: W(w), r: w, s: ['', '6', '7'][i] })))); };
+        S.forEach(([a, b], k) => { const x = el('button', '', a + ' → ' + b); x.type = 'button'; x.onclick = () => show(k); seg.append(x); });
+        root.append(seg, out); show(0);
+        root.append(hint('6 + 2 = 8 tones.', '6 + 2 = 8 thanh.'));
+      },
+      pool: () => [['man', 'mán', 'mạn', 'mát', 'mạt'], ['tam', 'tám', 'tạm', 'táp', 'tạp'], ['bang', 'báng', 'bạng', 'bác', 'bạc'], ['xanh', 'xánh', 'xạnh', 'xách', 'xạch'], ['tin', 'tín', 'tịn', 'tít', 'tịt']]
+        .flatMap((set, k) => set.map(w => ({ g: W(w), r: w, group: k }))), modes: ['g2r', 'r2g']
+    },
+    8: reading(2, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
+    9: {
+      look(root) {
+        root.append(lead('The finals i, y, u, o join the vowel too: the whole Chi table.', 'Âm cuối i, y, u, o cũng nhập vào nguyên âm: cả bảng Chi.'));
+        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']), g: W('cao', 2), w: 'cao' }, { L, box: box('lr', ['on', 'c'], ['chi', 'ao']), g: W('cao', 1), w: 'cao' }));
+      },
+      try(root) {
+        const C = [['s', 'i · y'], ['v', 'u · o']];
+        const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'auto repeat(2, minmax(0, 7rem))'; d.style.justifyContent = 'center';
+        d.append(el('div'), ...C.map(([, f]) => el('div', 'h', f)));
+        for (const s of SHAPES) {
+          const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[1].parse(r), rh = p && p.qatt && p.qatt.split(',')[1]; return rh && /\d$/.test(rh) ? { r, rh } : null; });
+          if (!cells.some(x => x)) continue;
+          const rh = el('div', 'rh'); rh.append(q(shape(s)), el('b', '', nucleusName(code(s) === '_' ? 'z' : s))); d.append(rh);
+          for (const x of cells) d.append(x ? tile({ g: shape(x.rh.replace(/\d$/, ''), +x.rh.slice(-1)), r: x.r }) : el('div', 'empty'));
+        }
+        root.append(d);
+      },
+      pool: () => {
+        const out = [];
+        for (const s of SHAPES) for (const c of ['s', 'v']) {
+          const r = rhymeOf(s, c); if (!r) continue;
+          const p = Course.P[1].parse(r), rh = p && p.qatt && p.qatt.split(',')[1];
+          if (rh && /\d$/.test(rh)) out.push({ g: shape(rh.replace(/\d$/, ''), +rh.slice(-1)), r });
+        }
+        return out;
+      }, modes: ['g2r', 'r2g']
+    },
+    10: {
+      look(root) {
+        root.append(lead('ông, ong, ung, uông: the shape of the consonant alone, with a marking stroke.', 'ông, ong, ung, uông: chỉ hình của phụ âm, thêm một nét đánh dấu.'));
+        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'ng'], ['on', 'kh'], ['nu', 'ô']), g: W('không', 2), w: 'không' }, { L, box: box('one', ['hop', 'không']), g: W('không', 1), w: 'không' }));
+      },
+      try(root) {
+        const R = ['ông', 'ong', 'ung', 'uông'], ON = ['b', 'c', 's', 'tr', 'l', 'm'];
+        const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+        d.append(...R.map(r => el('div', 'h', r)));
+        for (const o of ON) for (const r of R) {
+          const w = o + r;
+          const g = W(w, 1);
+          d.append(isHop(w) ? tile({ g, r: w }) : el('div', 'empty'));
+        }
+        root.append(d, hint('With 6 and 7 the same for ôc, oc, uc, uôc: học, đọc, cốc, thuốc.', 'Với dấu 6 và 7 cũng thế cho ôc, oc, uc, uôc: học, đọc, cốc, thuốc.'));
+        root.append(el('div', 'mt-3'), tiles(['học', 'đọc', 'cốc', 'thuốc'].map(w => ({ g: W(w, 1), r: w }))));
+      },
+      pool: () => 'không sông công bông trong long cong song cung rung trung sung buông muông luông học đọc cốc thuốc góc'.split(' ').filter(isHop).map(w => ({ g: W(w, 1), r: w })), modes: ['g2r', 'r2g']
+    },
+    11: reading(1, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.')
+  };
+
+  // ---------- the page ----------
+  const head = document.getElementById('head');
+  const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 74;
+  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth + ' · '), t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + n));
+  const steps = el('nav', 'steps2');
+  const home = el('a', 'home'); home.href = './'; home.title = 'Overview'; home.setAttribute('data-vi-title', 'Tổng quan'); home.append(el('i', 'bi bi-grid-3x3-gap-fill')); steps.append(home);
+  for (const u of Course.UNITS) { const a = el('a', 'lv-' + u.level.key + (u.n === n ? ' now' : Course.isDone(u.n) ? ' done' : ''), String(u.n)); a.href = '?u=' + u.n; a.title = u.title; steps.append(a); }
+  head.append(img, kicker, t('h1', '', U.title, U.vi), steps);
+
+  const lesson = LESSONS[n];
+  lesson.look(document.getElementById('look'));
+  lesson.try(document.getElementById('try'));
+
+  // practice: 10 questions, 4 choices; 7 right: the lesson is done
+  const ROUNDS = 10, PASS = 7;
+  const quizRoot = document.getElementById('quiz');
+  const startQuiz = () => {
+    const pool = lesson.pool().filter(x => x.g && x.r);
+    const items = []; let bag = [];
+    while (items.length < ROUNDS) { if (!bag.length) bag = shuffle(pool); items.push(bag.pop()); }
+    let i = 0, right = 0;
+    const dots = el('div', 'dots'), dotEls = items.map(() => el('i')); dots.append(...dotEls);
+    const prompt = el('div', 'prompt'), opts = el('div', 'opts');
+    quizRoot.replaceChildren(dots, prompt, opts);
+    const ask = () => {
+      dotEls.forEach((d, k) => d.classList.toggle('now', k === i));
+      const it = items[i], mode = lesson.modes[Math.floor(Math.random() * lesson.modes.length)];
+      const same = pool.filter(x => x.r !== it.r && x.g !== it.g && (it.group == null || x.group === it.group));
+      const other = pool.filter(x => x.r !== it.r && x.g !== it.g && !same.includes(x));
+      const picks = []; for (const x of [...shuffle(same), ...shuffle(other)]) { if (picks.length === 3) break; if (!picks.some(p => p.r === x.r || p.g === x.g)) picks.push(x); }
+      const choices = shuffle([it, ...picks]);
+      prompt.replaceChildren(mode === 'g2r' ? q(it.g) : el('span', 't', it.r));
+      if (mode === 'r2g') speak(it.r);
+      opts.replaceChildren(...choices.map(c => {
+        const b = el('button'); b.type = 'button';
+        b.append(mode === 'g2r' ? document.createTextNode(c.r) : q(c.g));
+        b.onclick = () => {
+          if (opts.dataset.lock) return; opts.dataset.lock = '1';
+          const ok = c === it; if (ok) right++;
+          b.classList.add(ok ? 'ok' : 'no');
+          if (!ok) [...opts.children][choices.indexOf(it)].classList.add('ok');
+          dotEls[i].classList.add(ok ? 'ok' : 'no');
+          speak(it.r);
+          setTimeout(() => { delete opts.dataset.lock; i++; i < ROUNDS ? ask() : finish(); }, ok ? 800 : 1600);
+        };
+        return b;
+      }));
+    };
+    const finish = () => {
+      const pass = right >= PASS; if (pass) Course.done(n);
+      const r = el('div', 'result');
+      r.append(el('div', 'score', right + ' / ' + ROUNDS), pass ? t('p', 'mb-3', 'Done.', 'Xong.') : t('p', 'mb-3', PASS + ' right answers finish the lesson.', 'Đúng ' + PASS + ' câu là xong bài.'));
+      const again = el('button', 'btn btn-pill btn-quiet me-2'); again.type = 'button'; again.append(el('i', 'bi bi-arrow-repeat me-1'), t('span', '', 'Again', 'Làm lại')); again.onclick = startQuiz;
+      r.append(again);
+      const next = Course.unit(n + 1);
+      if (pass && next) { const a = el('a', 'btn btn-pill btn-cinnabar'); a.href = '?u=' + next.n; a.append(t('span', '', next.title, next.vi), el('i', 'bi bi-arrow-right ms-1')); r.append(a); }
+      quizRoot.replaceChildren(dots, r);
+      steps.querySelectorAll('a[href^="?u="]').forEach(a => { const k = +a.textContent; if (k !== n) a.classList.toggle('done', Course.isDone(k)); });
+    };
+    ask();
+  };
+  const start = el('button', 'btn btn-pill btn-cinnabar'); start.type = 'button'; start.append(el('i', 'bi bi-play-fill me-1'), t('span', '', 'Start', 'Bắt đầu')); start.onclick = startQuiz;
+  quizRoot.append(start);
+
+  const pager = document.getElementById('pager');
+  const link = (u, cls, icon, after) => { const a = el('a', 'btn btn-pill ' + cls); a.href = u ? '?u=' + u.n : './'; const label = u ? t('span', '', u.n + ' · ' + u.title, u.n + ' · ' + u.vi) : t('span', '', 'Overview', 'Tổng quan'); const i = el('i', 'bi ' + icon); a.append(...(after ? [label, i] : [i, label])); return a; };
+  pager.append(link(Course.unit(n - 1), 'btn-quiet', 'bi-arrow-left me-1'), link(Course.unit(n + 1), 'btn-quiet', 'bi-arrow-right ms-1', true));
+})();
+</script>
+</body>
+</html>

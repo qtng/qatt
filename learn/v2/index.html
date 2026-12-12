@@ -8,9 +8,11 @@
   <meta name="robots" content="noindex">
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <link rel="stylesheet" href="/learn/v2/course.css">
   <script src="https://chunom.org/chunom/js/navigation.js"></script>
   <script src="https://chunom.org/chunom/js/parser.js"></script>
   <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
+  <script src="/learn/v2/course.js"></script>
   <style>
     /* the parts of a syllable have one colour on every page of the course */
     :root { --on: #3a6ea5; --nu: #d4812a; --co: #4c8a3e; --to: var(--cinnabar, #c0392b); --qfont: "Pen Medium";
@@ -68,6 +70,9 @@
     .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
     .units { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .15rem; }
     .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
+    .units li a { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; flex: 1; }
+    .units li a:hover span:last-child { text-decoration: underline; }
+    .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
     .ladder .head { border-radius: .6rem; padding: .35rem .2rem; background: var(--lv-bg); }
     .ladder .cell { background: color-mix(in srgb, var(--lv-bg) 45%, transparent); }
@@ -135,15 +140,7 @@
 
   document.getElementById('idea-glyph').textContent = write('cám', 3);
 
-  // the three levels (named, not numbered: the orthographies count the other way, I is the standard), their colour, their units, which say what they hold (not yet written)
-  const LEVELS = [
-    { key: 'basic', en: 'Basic', vi: 'Cơ bản', orth: 'III',
-      units: [['22 shapes for all sounds', '22 hình cho mọi âm'], ['The same shapes as vowels', 'Cùng hình làm nguyên âm'], ['… and as finals', '… và làm âm cuối'], ['6 tones', '6 thanh'], ['Reading: you write every word', 'Đọc: viết được mọi từ']] },
-    { key: 'extended', en: 'Advanced', vi: 'Nâng cao', orth: 'II',
-      units: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Twins for c ch t p, 8 tones', 'Chữ sinh đôi cho c ch t p, 8 thanh'], ['Reading', 'Đọc']] },
-    { key: 'complete', en: 'Expert', vi: 'Chuyên gia', orth: 'I',
-      units: [['Chi for i y u o', 'Chi cho i y u o'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông'], ['Reading', 'Đọc']] }
-  ];
+  const LEVELS = Course.LEVELS;
   // the same words: where the parts stand on each level (in a new place: marked)
   const WORDS = [
     { w: 'cam', l: { 3: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 1: ['lr', ['on', 'c'], ['chi', 'am']] } },
@@ -170,13 +167,13 @@
   for (const L of LEVELS) {
     const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
     title.append(tr(el('h3', '', L.en), L.vi), el('div', 'orth', 'qatt.org ' + L.orth));
-    const ring = el('div', 'ring'); ring.style.setProperty('--p', 0); ring.append(el('span', '', '0/' + L.units.length));
+    const ring = el('div', 'ring'); const k = Course.count(L); ring.style.setProperty('--p', Math.round(100 * k / L.units.length)); ring.append(el('span', '', k + '/' + L.units.length));
     const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84;
     title.className = 'flex-grow-1';
     card.append(pic);
     top.append(title, ring);
     const units = el('ol', 'units');
-    for (const [en, vi] of L.units) { const li = el('li'); li.append(el('span', 'num', String(++num)), tr(el('span', '', en), vi)); units.append(li); }
+    for (const [en, vi] of L.units) { const li = el('li'), a = el('a'); ++num; a.href = 'unit.html?u=' + num; if (Course.isDone(num)) li.className = 'done'; a.append(el('span', 'num', String(num)), tr(el('span', '', en), vi)); li.append(a); units.append(li); }
     card.append(top, units);
     levels.append(card);
   }
