@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learn QATT</title>
+  <meta name="description" content="Learn Quốc Âm Tân Tự in three levels: every level is a complete script.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <script src="https://chunom.org/chunom/js/navigation.js"></script>
+  <script src="https://chunom.org/chunom/js/parser.js"></script>
+  <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
+  <style>
+    /* the parts of a syllable have one colour on every page of the course */
+    :root { --on: #3a6ea5; --nu: #d4812a; --co: #4c8a3e; --to: var(--cinnabar, #c0392b); --qfont: "Pen Medium";
+            --soft: color-mix(in srgb, currentColor 14%, transparent); }
+    .hero { background: radial-gradient(60rem 22rem at 50% -6rem, color-mix(in srgb, var(--cinnabar) 10%, transparent), transparent 70%), linear-gradient(180deg, var(--paper, #f7efdc) 0%, var(--bs-body-bg) 100%); border-bottom: 1px solid var(--soft); }
+    .hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.2rem); }
+    .hero .lead { max-width: 32rem; color: var(--bs-secondary-color); }
+    .wrap { max-width: 58rem; }
+    .q { font-family: var(--qfont), sans-serif; line-height: 1; }
+    h2.sec { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; text-align: center; margin: 2.2rem 0 1.2rem; }
+
+    /* the idea: one syllable, four parts */
+    .idea { display: flex; align-items: center; justify-content: center; gap: 1.2rem 2rem; flex-wrap: wrap; }
+    .parts { display: flex; gap: .5rem; }
+    .part { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+    .part b { width: 3.4rem; height: 3.4rem; display: flex; align-items: center; justify-content: center; border-radius: .6rem; color: #fff; font-size: 1.6rem; }
+    .part small { font-size: .78rem; color: var(--bs-secondary-color); }
+    .part.on b { background: var(--on); } .part.nu b { background: var(--nu); } .part.co b { background: var(--co); } .part.to b { background: var(--to); position: relative; }
+    .part.to b i { width: 1.3rem; height: 1.3rem; border: 3px solid #fff; border-left-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: rotate(10deg); }
+    .plus { color: var(--bs-secondary-color); font-size: 1.3rem; align-self: flex-start; margin-top: .9rem; }
+
+    /* the scheme of a cell: where the parts stand, in their colours (a Chi: nucleus and final in one, both colours) */
+    .box { width: 3.6rem; height: 3.6rem; display: grid; gap: 3px; position: relative; flex: none; }
+    .box span { border-radius: .3rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: .95rem; }
+    .box.lr { grid-template-columns: 1fr 1fr; }
+    .box.tb { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .box.tb .top { grid-column: 1 / 3; }
+    .box .on { background: var(--on); } .box .nu { background: var(--nu); } .box .co { background: var(--co); }
+    .box .chi { background: linear-gradient(135deg, var(--nu) 0 50%, var(--co) 50% 100%); }
+
+    /* the same words on the three levels */
+    .ladder { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .8rem 1rem; align-items: center; max-width: 40rem; margin: 0 auto; }
+    .ladder .head { text-align: center; font-size: .85rem; color: var(--bs-secondary-color); }
+    .ladder .head b { display: block; color: var(--bs-body-color); font-size: 1rem; }
+    .ladder .w { font-weight: 600; font-size: 1.1rem; }
+    .ladder .cell { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .5rem; border-radius: .7rem; }
+    .ladder .cell .q { font-size: 2.6rem; color: var(--bs-body-color); }
+    .ladder .cell.new { background: color-mix(in srgb, var(--cinnabar) 9%, transparent); }
+    .ladder .cell.new .q { color: var(--cinnabar); }
+
+    /* the three levels, a staircase */
+    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
+    .level { border: 1px solid var(--soft); border-radius: 1rem; padding: 1.1rem 1.1rem 1rem; background: var(--bs-body-bg); display: flex; flex-direction: column; gap: .8rem; }
+    .level:nth-child(1) { min-height: 0; } .level:nth-child(2) { margin-top: 2rem; } .level:nth-child(3) { margin-top: 4rem; }
+    .level .top { display: flex; align-items: center; gap: .8rem; }
+    .ring { --p: 0; width: 3.2rem; height: 3.2rem; border-radius: 50%; flex: none; display: grid; place-items: center;
+            background: conic-gradient(var(--cinnabar) calc(var(--p) * 1%), var(--soft) 0); }
+    .ring span { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--bs-body-bg); display: grid; place-items: center; font-family: Georgia, serif; font-size: 1.4rem; }
+    .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.35rem; margin: 0; }
+    .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
+    .need { display: flex; flex-direction: column; gap: .55rem; }
+    .need .row1 { display: flex; flex-direction: column; gap: .2rem; }
+    .need .n { font-weight: 600; min-width: 4.6rem; font-size: .9rem; }
+    .need .n.add::before { content: "+ "; color: var(--cinnabar); }
+    .need .g { font-family: var(--qfont), sans-serif; font-size: 1.6rem; word-spacing: .2em; line-height: 1.15; letter-spacing: .05em; overflow-wrap: anywhere; }
+    .need .shapes { display: grid; grid-template-columns: repeat(11, 1fr); font-family: var(--qfont), sans-serif; font-size: 1.3rem; line-height: 1.35; text-align: center; }
+    .units { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--soft); padding-top: .6rem; display: flex; flex-direction: column; gap: .15rem; }
+    .units li { display: flex; align-items: center; gap: .55rem; font-size: .92rem; padding: .25rem .35rem; border-radius: .4rem; color: var(--bs-secondary-color); }
+    .units li .num { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1.5px solid var(--soft); display: grid; place-items: center; font-size: .75rem; flex: none; }
+    .level .done { font-size: .82rem; text-align: center; color: var(--bs-secondary-color); }
+    .level:nth-child(3) { border-color: color-mix(in srgb, var(--cinnabar) 40%, transparent); }
+    .goal { color: var(--cinnabar); font-size: .82rem; font-weight: 600; }
+
+    .ref { text-align: center; margin: 2.5rem 0 1rem; }
+    .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 1.5rem 0 1rem; }
+
+    @media (max-width: 767.98px) {
+      .levels { grid-template-columns: 1fr; }
+      .level:nth-child(n) { margin-top: 0; }
+      .ladder { gap: .6rem .4rem; }
+      .ladder .cell { flex-direction: column; gap: .35rem; padding: .4rem .2rem; }
+      .ladder .cell .q { font-size: 2.2rem; }
+      .box { width: 2.9rem; height: 2.9rem; }
+      .box span { font-size: .8rem; }
+    }
+  </style>
+</head>
+<body>
+<header class="hero pt-5 pb-4">
+  <div class="container text-center">
+    <h1 class="mb-3" data-vi="Học QATT">Learn QATT</h1>
+    <p class="lead mx-auto mb-0" data-vi="Một chữ viết, ba cấp độ. Cấp nào cũng đủ để viết mọi từ tiếng Việt.">One script, three levels. Every level is enough to write every Vietnamese word.</p>
+  </div>
+</header>
+
+<main class="container py-3">
+  <div class="wrap mx-auto">
+
+    <h2 class="sec" data-vi="Ý tưởng">The idea</h2>
+    <div class="idea">
+      <div class="parts">
+        <div class="part on"><b>c</b><small data-vi="phụ âm đầu">initial</small></div>
+        <span class="plus">+</span>
+        <div class="part nu"><b>a</b><small data-vi="nguyên âm">vowel</small></div>
+        <span class="plus">+</span>
+        <div class="part co"><b>m</b><small data-vi="âm cuối">final</small></div>
+        <span class="plus">+</span>
+        <div class="part to"><b><i></i></b><small data-vi="thanh">tone</small></div>
+      </div>
+      <div class="d-flex align-items-center gap-3"><span class="plus m-0">=</span><span class="q" style="font-size:3.4rem" id="idea-glyph"></span><b style="font-size:1.3rem">cám</b></div>
+    </div>
+
+    <h2 class="sec" data-vi="Cùng một từ, ba cấp độ">The same word on three levels</h2>
+    <div class="ladder" id="ladder"></div>
+
+    <h2 class="sec" data-vi="Lộ trình của bạn">Your path</h2>
+    <div class="levels" id="levels"></div>
+
+    <p class="ref"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
+    <p class="draft">Preview of the new course (not linked, not finished).</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const tr = (e, vi) => { e.setAttribute('data-vi', vi); return e; };
+  const P = { 3: new VietnameseParser('qa3'), 2: new VietnameseParser('qa2'), 1: new VietnameseParser('qatt') };   // level -> orthography
+  const write = (w, level) => QattText.word(w, P[level]) || '';
+  const box = (parts) => {   // [kind, ...[class, letter]]: lr left | right, tb top, then bottom left | right
+    const [kind, ...cells] = parts, b = el('div', 'box ' + kind);
+    cells.forEach(([cls, t], i) => b.append(el('span', cls + (kind === 'tb' && i === 0 ? ' top' : ''), t)));
+    return b;
+  };
+
+  document.getElementById('idea-glyph').textContent = write('cám', 3);
+
+  // the same words: where the parts stand on each level (in a new place: marked)
+  const WORDS = [
+    { w: 'cam', l: { 3: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 1: ['lr', ['on', 'c'], ['chi', 'am']] } },
+    { w: 'cao', l: { 3: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 2: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 1: ['lr', ['on', 'c'], ['chi', 'ao']] } },
+    { w: 'ca',  l: { 3: ['lr', ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['nu', 'a']], 1: ['lr', ['on', 'c'], ['nu', 'a']] } }
+  ];
+  const ladder = document.getElementById('ladder');
+  ladder.append(el('div'));
+  for (const [n, orth] of [[1, 'III'], [2, 'II'], [3, 'I']]) {
+    const h = el('div', 'head'); const b = tr(el('b', '', 'Level ' + n), 'Cấp ' + n); h.append(b, el('span', '', 'qatt.org ' + orth)); ladder.append(h);
+  }
+  for (const { w, l } of WORDS) {
+    ladder.append(el('div', 'w', w));
+    let prev = null;
+    for (const level of [3, 2, 1]) {
+      const g = write(w, level), cell = el('div', 'cell' + (prev !== null && g !== prev ? ' new' : ''));
+      cell.append(box(l[level]), el('span', 'q', g));
+      ladder.append(cell); prev = g;
+    }
+  }
+
+  // the three levels: what is needed, the units (not yet written)
+  const shapes = VietnameseParser.SHAPES.map(s => QattText.syllable((s === 'z' ? '_' : s) + ',,,0') || '');
+  const LEVELS = [
+    { n: 1, orth: 'III', need: [
+        { n: '22', en: 'shapes', vi: 'hình', shapes: true },
+        { n: '6', en: 'tones', vi: 'thanh', g: ['ma', 'má', 'mà', 'mả', 'mã', 'mạ'] } ],
+      units: [['The 22 shapes', '22 hình cơ bản'], ['Shapes as vowels', 'Hình làm nguyên âm'], ['Shapes as finals', 'Hình làm âm cuối'], ['Six tones', 'Sáu thanh'], ['Reading', 'Đọc']] },
+    { n: 2, orth: 'II', need: [
+        { n: 'Chi', en: 'for m n ng nh', vi: 'cho m n ng nh', add: true, g: ['cam', 'can', 'cang', 'canh'] },
+        { n: '2', en: 'tones', vi: 'thanh', add: true, g: ['các', 'cạc'] } ],
+      units: [['Chi: vowel and final in one', 'Chi: nguyên âm và âm cuối trong một chữ'], ['Twins and eight tones', 'Chữ sinh đôi và tám thanh'], ['Reading', 'Đọc']] },
+    { n: 3, orth: 'I', goal: true, need: [
+        { n: 'Chi', en: 'for i y u o', vi: 'cho i y u o', add: true, g: ['cai', 'cao', 'cây', 'câu'] },
+        { n: 'Hợp Thư', en: '', vi: '', add: true, g: ['không', 'cũng'] } ],
+      units: [['The other Chi', 'Các Chi còn lại'], ['Hợp Thư', 'Hợp Thư'], ['Reading', 'Đọc']] }
+  ];
+  const levels = document.getElementById('levels');
+  let num = 0;
+  for (const L of LEVELS) {
+    const card = el('section', 'level'), top = el('div', 'top'), ring = el('div', 'ring'), title = el('div');
+    ring.style.setProperty('--p', 0); ring.append(el('span', '', String(L.n)));
+    title.append(tr(el('h3', '', 'Level ' + L.n), 'Cấp ' + L.n), el('div', 'orth', 'qatt.org ' + L.orth));
+    top.append(ring, title);
+    if (L.goal) { const g = tr(el('div', 'goal', 'The standard'), 'Chuẩn'); title.append(g); }
+    const need = el('div', 'need');
+    for (const x of L.need) {
+      const row = el('div', 'row1'), label = el('div', 'n' + (x.add ? ' add' : ''));
+      label.append(document.createTextNode(x.n + ' '));
+      if (x.en) label.append(tr(el('span', 'fw-normal', x.en), x.vi));
+      row.append(label);
+      if (x.shapes) { const s = el('div', 'shapes'); shapes.forEach(c => s.append(el('span', '', c))); row.append(s); }
+      else row.append(el('div', 'g', x.g.map(w => write(w, L.n === 1 ? 3 : L.n === 2 ? 2 : 1)).join(' ')));
+      need.append(row);
+    }
+    const units = el('ol', 'units');
+    for (const [en, vi] of L.units) { const li = el('li'); li.append(el('span', 'num', String(++num)), tr(el('span', '', en), vi)); units.append(li); }
+    const done = tr(el('div', 'done', '0 of ' + L.units.length + ' done'), '0/' + L.units.length + ' bài');
+    card.append(top, need, units, done);
+    levels.append(card);
+  }
+})();
+</script>
+</body>
+</html>
