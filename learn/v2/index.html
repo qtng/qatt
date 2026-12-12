@@ -56,8 +56,8 @@
 
     /* the three levels side by side; each its pastel colour (Bootstrap's subtle colours) */
     .lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); }
-    .lv-extended { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); }
-    .lv-complete { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); }
+    .lv-advanced { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); }
+    .lv-classic { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); }
     .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
     .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
     .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
@@ -133,33 +133,32 @@
 (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const tr = (e, vi) => { e.setAttribute('data-vi', vi); return e; };
-  const P = { 3: new VietnameseParser('qa3'), 2: new VietnameseParser('qa2'), 1: new VietnameseParser('qatt') };   // level -> orthography
-  const write = (w, level) => QattText.word(w, P[level]) || '';
+  const write = (w, level) => Course.write(w, level);
   const box = (parts) => {   // [kind, ...[class, letter]]: lr left | right, tb top, then bottom left | right
     const [kind, ...cells] = parts, b = el('div', 'box ' + kind);
     cells.forEach(([cls, t], i) => b.append(el('span', cls + (kind === 'tb' && i === 0 ? ' top' : ''), t)));
     return b;
   };
 
-  document.getElementById('idea-glyph').textContent = write('cám', 3);
+  document.getElementById('idea-glyph').textContent = write('cám', 1);
 
   const LEVELS = Course.LEVELS;
   // the same words: where the parts stand on each level (in a new place: marked)
   const WORDS = [
-    { w: 'cam', l: { 3: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 1: ['lr', ['on', 'c'], ['chi', 'am']] } },
-    { w: 'cao', l: { 3: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 2: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 1: ['lr', ['on', 'c'], ['chi', 'ao']] } },
-    { w: 'ca',  l: { 3: ['lr', ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['nu', 'a']], 1: ['lr', ['on', 'c'], ['nu', 'a']] } }
+    { w: 'cam', l: { 1: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 3: ['lr', ['on', 'c'], ['chi', 'am']] } },
+    { w: 'cao', l: { 1: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 2: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 3: ['lr', ['on', 'c'], ['chi', 'ao']] } },
+    { w: 'ca',  l: { 1: ['lr', ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['nu', 'a']], 3: ['lr', ['on', 'c'], ['nu', 'a']] } }
   ];
   const ladder = document.getElementById('ladder');
   ladder.append(el('div'));
   for (const L of LEVELS) {
-    const h = el('div', 'head lv-' + L.key); h.append(tr(el('b', '', L.en), L.vi), el('span', '', 'qatt.org ' + L.orth)); ladder.append(h);
+    const h = el('div', 'head lv-' + L.key); h.append(tr(el('b', '', L.en), L.vi)); ladder.append(h);
   }
   for (const { w, l } of WORDS) {
     ladder.append(el('div', 'w', w));
     let prev = null;
-    for (const level of [3, 2, 1]) {
-      const g = write(w, level), cell = el('div', 'cell lv-' + LEVELS[3 - level].key + (prev !== null && g !== prev ? ' new' : ''));
+    for (const level of [1, 2, 3]) {
+      const g = write(w, level), cell = el('div', 'cell lv-' + LEVELS[level - 1].key + (prev !== null && g !== prev ? ' new' : ''));
       cell.append(box(l[level]), el('span', 'q', g));
       ladder.append(cell); prev = g;
     }
@@ -168,7 +167,8 @@
   const levels = document.getElementById('levels');
   for (const L of LEVELS) {
     const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
-    title.append(tr(el('h3', '', L.en), L.vi), el('div', 'orth', 'qatt.org ' + L.orth));
+    title.append(tr(el('h3', '', L.en), L.vi));
+    if (L.optional) title.append(tr(el('div', 'orth', 'Optional, for reference'), 'Tùy chọn, để tham khảo'));
     const ring = el('div', 'ring'); const k = Course.count(L); ring.style.setProperty('--p', Math.round(100 * k / L.units.length)); ring.append(el('span', '', k + '/' + L.units.length));
     const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84;
     title.className = 'flex-grow-1';

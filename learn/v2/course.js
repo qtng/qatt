@@ -1,22 +1,22 @@
 /*
 The new course "Learn QATT" (learn/v2/, a preview; it replaces learn/ when finished): what the overview (index.html) and the lessons (unit.html?u=N) share.
-Three levels, named (the orthographies count the other way: Basic writes qatt.org III, Advanced II, Expert I, the style guide).
+Three levels, the three orthographies of qatt.org: Basic (qa1), Advanced (qa2), Classic (qatt, optional: a reference rather than a goal).
 Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is kept here.
 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
-  Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (3, 2, 1); other characters stay
+  Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (1, 2, 3); other characters stay
   Course.shape(s, mark)       a shape alone (mark 1..6: with its marking stroke)
   Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn2)
 Needs parser.js and qatt-text.js.
 */
 const Course = (() => {
   const LEVELS = [
-    { key: 'basic', level: 3, en: 'Basic', vi: 'Cơ bản', orth: 'III',
+    { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản',
       units: [['22 shapes, 22 syllables', '22 hình, 22 âm tiết'], ['Two syllables, one character', 'Hai âm tiết, một chữ'], ['A third on top: the final', 'Âm tiết thứ ba ở trên: âm cuối'], ['6 tones', '6 thanh'], ['Reading: you write every word', 'Đọc: viết được mọi từ']] },
-    { key: 'extended', level: 2, en: 'Advanced', vi: 'Nâng cao', orth: 'II',
-      units: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Finals p t c ch, 8 tones', 'Âm cuối p t c ch, 8 thanh'], ['Reading', 'Đọc']] },
-    { key: 'complete', level: 1, en: 'Expert', vi: 'Chuyên gia', orth: 'I',
-      units: [['Chi for i y u o', 'Chi cho i y u o'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông'], ['Reading', 'Đọc']] }
+    { key: 'advanced', level: 2, en: 'Advanced', vi: 'Nâng cao',
+      units: [['Chi: the finals m and n in the character', 'Chi: âm cuối m và n trong chữ'], ['Reading', 'Đọc']] },
+    { key: 'classic', level: 3, en: 'Classic', vi: 'Cổ điển', optional: true,
+      units: [['Chi for ng, nh, i, y, u, o', 'Chi cho ng, nh, i, y, u, o'], ['Finals p t c ch, 8 tones', 'Âm cuối p t c ch, 8 thanh'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông'], ['Reading', 'Đọc']] }
   ];
   // every level has its own lessons, numbered from 1 (i); n counts through all of them (the key of the code of a lesson and of the progress)
   const UNITS = [];
@@ -28,16 +28,11 @@ const Course = (() => {
   const href = u => 'unit.html?l=' + u.level.key + '&n=' + u.i;
   const doneHref = L => 'done.html?l=' + L.key;
   // the table of the orthography of a level in the writer (editor.html?table=…)
-  const TABLE = { basic: 'qa3', extended: 'qa2', complete: 'qatt' };
+  const TABLE = { basic: 'qa1', advanced: 'qa2', classic: 'qatt' };
 
-  // one parser per level. Advanced (qatt.org II) writes ông, ong, ung, uông (and ôc, oc, uc, uôc) as in Basic, not in Hợp Thư (the plan for II; parser.js qa2 still has Hợp Thư)
-  const P = { 3: new VietnameseParser('qa3'), 2: new VietnameseParser('qa2'), 1: new VietnameseParser('qatt') };
-  const code = (w, level) => {
-    const r = P[level].parse(w);
-    if (!r) return null;
-    if (level === 2 && r.hop) return code(w, 3);
-    return r.qatt || r.hop || null;
-  };
+  // one parser per level: 1 Basic (qa1), 2 Advanced (qa2: Basic with the Chi of m and n), 3 Classic (qatt, the table nearest the source)
+  const P = { 1: new VietnameseParser('qa1'), 2: new VietnameseParser('qa2'), 3: new VietnameseParser('qatt') };
+  const code = (w, level) => { const r = P[level].parse(w); return r ? (r.qatt || r.hop || null) : null; };
   const syllable = (w, level) => { const c = code(w, level); return c ? QattText.syllable(c) : null; };
   const WORD = /[a-zA-ZàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵÀ-Ỹ]+/g;
   const write = (text, level) => text.normalize('NFC').replace(WORD, w => syllable(w, level) || w);

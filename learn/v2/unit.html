@@ -146,7 +146,7 @@
   document.body.classList.add('lv-' + L.key);
   document.title = U.title + ' · Learn QATT';
 
-  const P3 = Course.P[3], SHAPES = VietnameseParser.SHAPES;
+  const P1 = Course.P[1], SHAPES = VietnameseParser.SHAPES;
   const code = s => s === 'z' ? '_' : s;
   const W = (w, level = lv) => Course.write(w, level);
   const shape = (s, m) => Course.shape(s, m);
@@ -181,7 +181,7 @@
   // readings
   // every shape is one syllable: its own initial with its own rhyme (lơ, nga, bu …); â, uâ, ă, oă never stand alone in a word, their syllables are nâ, tuâ, thă, nhoă all the same
   const NAMES = { n: 'nâ', t: 'tuâ', th: 'thă', nh: 'nhoă' };
-  const nameOf = s => NAMES[s] || Course.P[1].toQuocNgu({ onset: code(s), rhyme: code(s), tone: 0 });
+  const nameOf = s => NAMES[s] || Course.P[3].toQuocNgu({ onset: code(s), rhyme: code(s), tone: 0 });
   // the name in two colours: initial (blue) and rhyme (orange); keep: only that part strong, the other pale
   const nameEl = (s, cls, keep) => {
     const nm = nameOf(s), m = /^(ngh|ng|gh|kh|ph|th|tr|ch|nh|đ|[bcdghklmnpqrstvx])?(.*)$/.exec(nm);
@@ -191,10 +191,34 @@
   };
   // the rhyme of a nucleus shape and a coda shape in its spelling (anh, ay, ao …), or null
   const rhymeOf = (s, c) => {   // only where Basic writes that rhyme with this very shape and final (anh is ơ + nh, not a + nh)
-    const r = P3.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && P3.parse(r);
+    const r = P1.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && P1.parse(r);
     return p && p.qatt === '_,' + code(s) + ',' + c + ',0' ? r : null;
   };
-  const isHop = w => { const r = Course.P[1].parse(w); return !!(r && r.hop); };
+  const isHop = w => { const r = Course.P[3].parse(w); return !!(r && r.hop); };
+  // the Chi of a row: shape s with the final of the coda shape c (Basic writes c on top) in the orthography of `level`: { g: the marked shape, name: the syllable with the
+  // initial of its shape (lơm, ngam …), rhyme, hop: written in Hợp Thư instead } or null (no such rhyme, or no Chi in that orthography)
+  const chiOf = (s, c, level) => {
+    const r = rhymeOf(s, c); if (!r) return null;
+    const p = Course.P[level].parse(r);
+    if (p && p.hop) return { hop: true, rhyme: r };
+    const rh = p && p.qatt && p.qatt.split(',')[1];
+    if (!rh || !/\d$/.test(rh)) return null;
+    return { g: shape(s, +rh.slice(-1)), name: Course.P[3].toQuocNgu({ onset: code(s), rhyme: rh, tone: 0 }), rhyme: r };
+  };
+  const chiName = (s, c, level, cls) => { const x = chiOf(s, c, level), d = el('span', 'nm' + (cls ? ' ' + cls : '') + ' keep-nu'); const m = /^(ngh|ng|gh|kh|ph|th|tr|ch|nh|đ|[bcdghklmnpqrstvx])?(.*)$/.exec(x.name); d.append(el('span', 'i', m[1] || ''), el('span', 'v', m[2])); return d; };
+  // the table of the Chi: a row for every shape (its syllable), a column for every final; cols: [[coda shape, heading]]
+  const chiTable = (level, cols) => {
+    const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'auto repeat(' + cols.length + ', minmax(0, ' + (cols.length > 2 ? '1fr' : '7rem') + '))'; d.style.justifyContent = 'center';
+    d.append(el('div'), ...cols.map(([, h]) => el('div', 'h', h)));
+    for (const s of SHAPES) {
+      const cells = cols.map(([c]) => chiOf(s, c, level));
+      if (!cells.some(x => x)) continue;
+      const rh = el('div', 'rh'); rh.append(q(shape(s)), nameEl(s)); d.append(rh);
+      for (const x of cells) d.append(!x ? el('div', 'empty') : x.hop ? tile({ g: W(x.rhyme, 3), r: x.rhyme, muted: true }) : tile({ g: x.g, r: x.name, s: x.rhyme }));
+    }
+    return d;
+  };
+  const chiPool = (level, codas) => { const out = []; for (const s of SHAPES) for (const c of codas) { const x = chiOf(s, c, level); if (x && !x.hop) out.push({ g: x.g, r: x.name, group: 'chi' }); } return out; };
 
   const WORDS = 'xin chào cảm ơn việt nam tiếng nhà nước người đi ăn uống mẹ cha bạn trường sách viết đọc yêu trời mưa biển núi hoa cây chim cá mèo chó ngày đêm trăng sao gió lửa sông không có một hai ba bốn năm mười tôi anh em chị hôm nay đẹp học nhiều quê hương phở cơm bánh mì trà sữa xanh đỏ vàng trắng đen'.split(' ');
   const SENTENCES = ['Xin chào bạn.', 'Tôi yêu tiếng Việt.', 'Hôm nay trời đẹp.', 'Em đi học.', 'Cảm ơn nhiều.'];
@@ -251,7 +275,7 @@
         const pick = { l: 'b', r: 'ng' };
         const out = el('div', 'built'), res = el('div', 'eq');
         const draw = () => {
-          const w = P3.toQuocNgu({ onset: code(pick.l), rhyme: code(pick.r), coda: '', tone: 0 });
+          const w = P1.toQuocNgu({ onset: code(pick.l), rhyme: code(pick.r), coda: '', tone: 0 });
           res.replaceChildren(nameEl(pick.l, 'word', 'on'), op('+'), nameEl(pick.r, 'word', 'nu'), el('span', 'arrow', '→'),
             q(QattText.syllable(code(pick.l) + ',' + code(pick.r) + ',,0'), 'big'), w ? el('span', 'word', w) : t('span', 'lbl-none', 'only with a final (lesson 3)', 'chỉ đi với âm cuối (bài 3)'));
           rows.l.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === pick.l));
@@ -301,47 +325,37 @@
       },
       pool: () => TONE_SETS.flatMap((set, k) => set.map(w => ({ g: W(w), r: w, group: k }))), modes: ['g2r', 'r2g']
     },
-    5: reading(3, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
+    5: reading(1, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
     6: {
       look(root) {
-        root.append(lead('Vowel and final m, n, ng, nh become one character: a Chi. A marking stroke on the shape of the vowel.', 'Nguyên âm và âm cuối m, n, ng, nh thành một chữ: Chi. Một nét đánh dấu trên hình của nguyên âm.'));
-        const B = Course.LEVELS[0];
-        root.append(vs({ L: B, box: box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), g: W('cam', 3), w: 'cam' }, { L, box: box('lr', ['on', 'c'], ['chi', 'am']), g: W('cam', 2), w: 'cam' }));
+        root.append(lead('The finals m and n move into the character: a Chi. Its mark is mostly on top for m, at the bottom for n.', 'Âm cuối m và n vào trong chữ: Chi. Dấu của nó phần lớn ở trên với m, ở dưới với n.'));
+        root.append(vs({ L: Course.LEVELS[0], box: box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), g: W('cam', 1), w: 'cam' }, { L, box: box('lr', ['on', 'c'], ['chi', 'am']), g: W('cam', 2), w: 'cam' }));
+        const e = el('div', 'eqs mt-4');
+        e.append(eq(lbl(q(shape('c'), 'big')), nameEl('c', 'word', 'on'), op('+'), lbl(q(chiOf('ng', 'm', 2).g, 'big')), chiName('ng', 'm', 2, 'word'), el('span', 'arrow', '→'), q(W('cam', 2), 'big'), el('span', 'word', 'cam')));
+        root.append(e, hint('A Chi is a syllable too, with the initial of its shape: in a character the right one gives its rhyme, as in Basic.', 'Chi cũng là một âm tiết, với phụ âm đầu của hình nó: trong chữ, âm tiết bên phải cho vần, như ở cấp Cơ bản.'));
+      },
+      try(root) { root.append(chiTable(2, [['m', 'm'], ['n', 'n']])); },
+      pool: () => [...chiPool(2, ['m', 'n']), ...'cam can nam năm sân lên đêm tim tin thơm con hơn mềm buồn'.split(' ').map(w => ({ g: W(w), r: w, group: 'w' }))], modes: ['g2r', 'r2g']
+    },
+    7: reading(2, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
+    8: {
+      look(root) {
+        root.append(lead('In Classic every final can be a Chi: ng, nh, and i, y, u, o too.', 'Ở cấp Cổ điển mọi âm cuối đều có thể là Chi: ng, nh, và cả i, y, u, o.'));
+        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']), g: W('cao', 2), w: 'cao' }, { L, box: box('lr', ['on', 'c'], ['chi', 'ao']), g: W('cao', 3), w: 'cao' }));
       },
       try(root) {
-        const C = [['m', 'm'], ['n', 'n'], ['ng', 'ng'], ['nh', 'nh']];
-        const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'auto repeat(4, minmax(0, 1fr))';
-        d.append(el('div'), ...C.map(([, f]) => el('div', 'h', f)));
-        for (const s of SHAPES) {
-          const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[2].parse(r); return { r, p }; });
-          if (!cells.some(x => x)) continue;
-          const rh = el('div', 'rh'); rh.append(q(shape(s)), nameEl(s, '', 'nu')); d.append(rh);
-          for (const x of cells) {
-            if (!x) { d.append(el('div', 'empty')); continue; }
-            if (x.p && x.p.hop) { d.append(tile({ g: W(x.r, 3), r: x.r, s: 'Expert', muted: true })); continue; }
-            const rhyme = x.p && x.p.qatt && x.p.qatt.split(',')[1];
-            d.append(rhyme ? tile({ g: shape(rhyme.replace(/\d$/, ''), +rhyme.slice(-1)), r: x.r }) : el('div', 'empty'));
-          }
-        }
-        root.append(d, hint('Pale: ông, ong, ung, uông stay as in Basic until Expert.', 'Mờ: ông, ong, ung, uông giữ như cấp Cơ bản đến cấp Chuyên gia.'));
+        root.append(chiTable(3, [['ng', 'ng'], ['nh', 'nh'], ['s', 'i · y'], ['v', 'u · o']]));
+        root.append(hint('Pale: ông, ong, ung, uông are written in Hợp Thư (lesson 3).', 'Mờ: ông, ong, ung, uông viết bằng Hợp Thư (bài 3).'));
       },
-      pool: () => {
-        const out = [];
-        for (const s of SHAPES) for (const c of ['m', 'n', 'ng', 'nh']) {
-          const r = rhymeOf(s, c); if (!r || isHop(r)) continue;
-          const p = Course.P[2].parse(r), rh = p && p.qatt && p.qatt.split(',')[1];
-          if (rh && /\d$/.test(rh)) out.push({ g: shape(rh.replace(/\d$/, ''), +rh.slice(-1)), r, group: 'r' });
-        }
-        return out;
-      }, modes: ['g2r', 'r2g']
+      pool: () => chiPool(3, ['ng', 'nh', 's', 'v']), modes: ['g2r', 'r2g']
     },
-    7: {
+    9: {
       look(root) {
         root.append(lead('p, t, c, ch are written like m, n, ng, nh. Two more tone marks make the stop: 8 tones.', 'p, t, c, ch viết như m, n, ng, nh. Hai dấu thanh nữa biến chúng thành âm tắc: 8 thanh.'));
         const e = el('div', 'eqs');
         e.append(eq(lbl(q(W('man'), 'big'), 'man', 'man'), op('+'), chip('to', '6'), el('span', 'arrow', '→'), lbl(q(W('mát'), 'big'), 'mát', 'mát')));
         e.append(eq(lbl(q(W('man'), 'big'), 'man', 'man'), op('+'), chip('to', '7'), el('span', 'arrow', '→'), lbl(q(W('mạt'), 'big'), 'mạt', 'mạt')));
-        root.append(e);
+        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 't'], ['on', 'm'], ['nu', 'a']), g: W('mát', 2), w: 'mát' }, { L, box: box('lr', ['on', 'm'], ['chi', 'an']), g: W('mát', 3), w: 'mát' }), el('div', 'mb-4'), e);
       },
       try(root) {
         const S = [['n', 't', ['man', 'mát', 'mạt']], ['m', 'p', ['tam', 'táp', 'tạp']], ['ng', 'c', ['bang', 'bác', 'bạc']], ['nh', 'ch', ['xanh', 'xách', 'xạch']]];
@@ -354,38 +368,10 @@
       pool: () => [['man', 'mán', 'mạn', 'mát', 'mạt'], ['tam', 'tám', 'tạm', 'táp', 'tạp'], ['bang', 'báng', 'bạng', 'bác', 'bạc'], ['xanh', 'xánh', 'xạnh', 'xách', 'xạch'], ['tin', 'tín', 'tịn', 'tít', 'tịt']]
         .flatMap((set, k) => set.map(w => ({ g: W(w), r: w, group: k }))), modes: ['g2r', 'r2g']
     },
-    8: reading(2, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.'),
-    9: {
-      look(root) {
-        root.append(lead('The finals i, y, u, o join the vowel too: the whole Chi table.', 'Âm cuối i, y, u, o cũng nhập vào nguyên âm: cả bảng Chi.'));
-        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']), g: W('cao', 2), w: 'cao' }, { L, box: box('lr', ['on', 'c'], ['chi', 'ao']), g: W('cao', 1), w: 'cao' }));
-      },
-      try(root) {
-        const C = [['s', 'i · y'], ['v', 'u · o']];
-        const d = el('div', 'tbl'); d.style.gridTemplateColumns = 'auto repeat(2, minmax(0, 7rem))'; d.style.justifyContent = 'center';
-        d.append(el('div'), ...C.map(([, f]) => el('div', 'h', f)));
-        for (const s of SHAPES) {
-          const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[1].parse(r), rh = p && p.qatt && p.qatt.split(',')[1]; return rh && /\d$/.test(rh) ? { r, rh } : null; });
-          if (!cells.some(x => x)) continue;
-          const rh = el('div', 'rh'); rh.append(q(shape(s)), nameEl(s, '', 'nu')); d.append(rh);
-          for (const x of cells) d.append(x ? tile({ g: shape(x.rh.replace(/\d$/, ''), +x.rh.slice(-1)), r: x.r }) : el('div', 'empty'));
-        }
-        root.append(d);
-      },
-      pool: () => {
-        const out = [];
-        for (const s of SHAPES) for (const c of ['s', 'v']) {
-          const r = rhymeOf(s, c); if (!r) continue;
-          const p = Course.P[1].parse(r), rh = p && p.qatt && p.qatt.split(',')[1];
-          if (rh && /\d$/.test(rh)) out.push({ g: shape(rh.replace(/\d$/, ''), +rh.slice(-1)), r });
-        }
-        return out;
-      }, modes: ['g2r', 'r2g']
-    },
     10: {
       look(root) {
         root.append(lead('ông, ong, ung, uông: the shape of the consonant alone, with a marking stroke.', 'ông, ong, ung, uông: chỉ hình của phụ âm, thêm một nét đánh dấu.'));
-        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'ng'], ['on', 'kh'], ['nu', 'ô']), g: W('không', 2), w: 'không' }, { L, box: box('one', ['hop', 'không']), g: W('không', 1), w: 'không' }));
+        root.append(vs({ L: Course.LEVELS[1], box: box('tb', ['co', 'ng'], ['on', 'kh'], ['nu', 'ô']), g: W('không', 2), w: 'không' }, { L, box: box('one', ['hop', 'không']), g: W('không', 3), w: 'không' }));
       },
       try(root) {
         const R = ['ông', 'ong', 'ung', 'uông'], ON = ['b', 'c', 's', 'tr', 'l', 'm'];
@@ -393,21 +379,21 @@
         d.append(...R.map(r => el('div', 'h', r)));
         for (const o of ON) for (const r of R) {
           const w = o + r;
-          const g = W(w, 1);
+          const g = W(w, 3);
           d.append(isHop(w) ? tile({ g, r: w }) : el('div', 'empty'));
         }
         root.append(d, hint('With 6 and 7 the same for ôc, oc, uc, uôc: học, đọc, cốc, thuốc.', 'Với dấu 6 và 7 cũng thế cho ôc, oc, uc, uôc: học, đọc, cốc, thuốc.'));
-        root.append(el('div', 'mt-3'), tiles(['học', 'đọc', 'cốc', 'thuốc'].map(w => ({ g: W(w, 1), r: w }))));
+        root.append(el('div', 'mt-3'), tiles(['học', 'đọc', 'cốc', 'thuốc'].map(w => ({ g: W(w, 3), r: w }))));
       },
-      pool: () => 'không sông công bông trong long cong song cung rung trung sung buông muông luông học đọc cốc thuốc góc'.split(' ').filter(isHop).map(w => ({ g: W(w, 1), r: w })), modes: ['g2r', 'r2g']
+      pool: () => 'không sông công bông trong long cong song cung rung trung sung buông muông luông học đọc cốc thuốc góc'.split(' ').filter(isHop).map(w => ({ g: W(w, 3), r: w })), modes: ['g2r', 'r2g']
     },
-    11: reading(1, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.')
+    11: reading(3, 'Tap a sentence to see it in Quốc Ngữ.', 'Chạm vào câu để xem chữ Quốc Ngữ.')
   };
 
   // ---------- the page ----------
   const head = document.getElementById('head');
   const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 74;
-  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · qatt.org ' + L.orth + ' · '), t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + U.i + ' / ' + LESS.length));
+  const kicker = el('div', 'kicker'); kicker.append(t('span', '', L.en, L.vi), document.createTextNode(' · '), t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + U.i + ' / ' + LESS.length));
   const steps = el('nav', 'steps2');
   const home = el('a', 'home'); home.href = './'; home.title = 'Overview'; home.setAttribute('data-vi-title', 'Tổng quan'); home.append(el('i', 'bi bi-grid-3x3-gap-fill')); steps.append(home);
   for (const u of LESS) { const a = el('a', (u.n === n ? 'now' : Course.isDone(u.n) ? 'done' : ''), String(u.i)); a.href = Course.href(u); a.title = u.title; a.dataset.n = u.n; steps.append(a); }
