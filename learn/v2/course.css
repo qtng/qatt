@@ -1,33 +1,73 @@
-/* The new course "Learn QATT" (learn/v2/, a preview): what the overview and the lessons share. */
+/* The new course "Learn QATT" (learn/v2/, a preview): the look of learn/ (css/learn.css of qtng/chunom: hero, steps, board, sentences, quiz, lesson cards),
+   here only the three levels and what learn/ does not have (the builder, the comparison, the end of a level). */
 
-/* the parts of a syllable have one colour on every page of the course */
-:root { --on: #3a6ea5; --nu: #d4812a; --co: #4c8a3e; --to: var(--cinnabar, #c0392b); --qfont: "Pen Medium";
-        --soft: color-mix(in srgb, currentColor 14%, transparent); }
-.q { font-family: var(--qfont), sans-serif; line-height: 1; }
-.wrap { max-width: 58rem; }
-h2.sec { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; text-align: center; margin: 2.2rem 0 1.2rem; }
-
-/* the three levels, each its pastel colour (Bootstrap's subtle colours) */
+/* the three levels, each its pastel colour (Bootstrap's subtle colours) and its picture */
 .lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); --lv-text: var(--bs-success-text-emphasis); }
 .lv-advanced { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); --lv-text: var(--bs-warning-text-emphasis); }
 .lv-classic { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); --lv-text: var(--bs-danger-text-emphasis); }
+.hero .lv-pic { width: 4.4rem; height: 4.4rem; display: block; margin: 0 auto .7rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+.hero .kicker .lv-name { color: var(--lv-text); font-weight: 600; }
+.qa { font-family: var(--qfont), sans-serif; line-height: 1; }
+.draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 2rem 0 1rem; }
 
-/* the scheme of a cell: where the parts stand, in their colours (a Chi: nucleus and final in one, both colours) */
-.box { width: 3.6rem; height: 3.6rem; display: grid; gap: 3px; position: relative; flex: none; }
-.box span { border-radius: .3rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: .95rem; }
-.box.lr { grid-template-columns: 1fr 1fr; }
-.box.tb { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.box.tb .top { grid-column: 1 / 3; }
-.box.one { grid-template-columns: 1fr; }
-.box .on { background: var(--on); } .box .nu { background: var(--nu); } .box .co { background: var(--co); }
-.box .chi { background: linear-gradient(135deg, var(--nu) 0 50%, var(--co) 50% 100%); }
-.box .hop { background: linear-gradient(135deg, var(--on) 0 50%, var(--nu) 50% 75%, var(--co) 75% 100%); }
+/* the comparison: the same word in the level before and in this one */
+.compare { display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1rem; margin: 1.2rem 0; color: var(--ink); }
+.compare .side { display: flex; flex-direction: column; align-items: center; gap: .2rem; min-width: 6rem; }
+.compare .side small { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--bs-secondary-color); }
+.compare .side .qa { font-size: 3.2rem; }
+.compare .side.now .qa { color: var(--cinnabar); }
+.compare .side b { font-family: Georgia, serif; font-weight: 400; font-size: 1.2rem; }
+.compare .arrow { color: var(--bs-secondary-color); font-size: 1.3rem; }
 
-/* the progress ring of a level */
-.ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
-.ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
+/* the builder: a syllable for the initial, one for the rhyme (and one for the final) */
+.built { display: flex; flex-direction: column; gap: .8rem; align-items: center; padding: 1.1rem .8rem; color: var(--ink); }
+.picker { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; align-items: center; }
+.picker .pk { width: 100%; text-align: center; font-size: .78rem; letter-spacing: .06em; color: var(--bs-secondary-color); }
+.picker button { width: 2.6rem; height: 2.6rem; border-radius: .6rem; border: 0; background: color-mix(in srgb, currentColor 6%, transparent); color: inherit; padding: 0; font-family: var(--qfont), sans-serif; font-size: 1.6rem; line-height: 1; transition: background-color .2s, color .2s; }
+.picker button:hover { color: var(--cinnabar); }
+.picker button.on { background: var(--cinnabar); color: #fff; }
+.picker button.gap { margin-right: .6rem; }   /* the end of a pair */
+.picker button.none { font-family: Georgia, serif; font-size: 1.2rem; }
+.built .res { display: flex; align-items: center; justify-content: center; gap: .8rem; flex-wrap: wrap; min-height: 5rem; margin-top: .3rem; font-family: Georgia, serif; }
+.built .res .names { font-size: 1.1rem; color: var(--bs-secondary-color); }
+.built .res .qa { font-size: 4rem; color: var(--cinnabar); }
+.built .res .w { font-size: 1.7rem; }
+.built .res .none { font-size: .9rem; color: var(--bs-secondary-color); font-family: var(--bs-body-font-family); }
+.built .res .usual { font-size: .85rem; color: var(--bs-secondary-color); font-family: var(--bs-body-font-family); display: flex; align-items: center; gap: .4rem; }
+.built .res .usual .qa { font-size: 1.8rem; color: var(--ink); }
 
-@media (max-width: 767.98px) {
-  .box { width: 2.9rem; height: 2.9rem; }
-  .box span { font-size: .8rem; }
+/* the overview: the levels */
+.lv-head { display: flex; align-items: center; gap: 1rem; max-width: 46rem; margin: 2.6rem auto 1rem; }
+.lv-head img { width: 4rem; height: 4rem; flex: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+.lv-head h2 { font-family: Georgia, serif; font-weight: 400; font-size: 1.8rem; margin: 0; color: var(--ink); }
+.lv-head p { margin: 0; font-size: .9rem; color: var(--bs-secondary-color); }
+.lv-head .opt { font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; padding: .05rem .45rem; border-radius: 1rem; background: var(--lv-bg); color: var(--lv-text); margin-left: .5rem; vertical-align: middle; }
+.lv-head .count { margin-left: auto; font-size: .8rem; color: var(--bs-secondary-color); white-space: nowrap; }
+#content .lesson-card .g { background: var(--lv-bg); }
+#content .lesson-card.mile .g { font-family: var(--bs-body-font-family); font-size: 1.6rem; color: var(--lv-text); }
+.ladder { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .5rem .8rem; align-items: center; max-width: 34rem; margin: 0 auto; padding: 1rem 1.2rem; color: var(--ink); }
+.ladder .head { text-align: center; font-size: .78rem; letter-spacing: .06em; color: var(--lv-text); }
+.ladder .w { font-family: Georgia, serif; font-size: 1.2rem; }
+.ladder .cell { text-align: center; font-family: var(--qfont), sans-serif; font-size: 2.4rem; line-height: 1.2; opacity: .55; }
+.ladder .cell.new { opacity: 1; color: var(--cinnabar); }
+
+/* the end of a level */
+.checks { list-style: none; padding: 0; margin: 1.5rem auto; max-width: 24rem; display: flex; flex-direction: column; gap: .35rem; }
+#content .checks li a { display: flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; }
+.checks .num { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; background: color-mix(in srgb, currentColor 10%, transparent); flex: none; }
+.checks li.done .num { background: color-mix(in srgb, var(--bs-success) 25%, transparent); color: var(--bs-success); }
+.sample-line { text-align: center; padding: 1.4rem 1rem; color: var(--ink); }
+.sample-line .qa { font-size: 2.8rem; letter-spacing: .06em; display: block; }
+.sample-line .r { color: var(--bs-secondary-color); font-family: Georgia, serif; margin-top: .5rem; display: block; }
+#content .next-lv { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; color: var(--ink); text-decoration: none; margin-top: 1.4rem; }
+.next-lv img { width: 3.4rem; height: 3.4rem; flex: none; }
+.next-lv small { color: var(--bs-secondary-color); display: block; }
+.next-lv b { font-family: Georgia, serif; font-weight: 400; font-size: 1.25rem; }
+
+@media (max-width: 576px) {
+  .pager .btn-quiet span { display: none; }   /* back: only the arrow; the next lesson keeps its name */
+  .pager .btn { min-width: 0; }
+  .picker button { width: 2.2rem; height: 2.2rem; font-size: 1.35rem; }
+  .picker button.gap { margin-right: .3rem; }
+  .built .res .qa { font-size: 3.2rem; }
 }

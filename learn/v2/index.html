@@ -9,176 +9,67 @@
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
+  <link rel="stylesheet" href="https://chunom.org/chunom/css/learn.css">
   <link rel="stylesheet" href="/learn/v2/course.css">
   <script src="https://chunom.org/chunom/js/navigation.js"></script>
   <script src="https://chunom.org/chunom/js/parser.js"></script>
   <script src="https://chunom.org/chunom/js/qatt-text.js"></script>
   <script src="/learn/v2/course.js"></script>
-  <style>
-    /* the parts of a syllable have one colour on every page of the course */
-    :root { --on: #3a6ea5; --nu: #d4812a; --co: #4c8a3e; --to: var(--cinnabar, #c0392b); --qfont: "Pen Medium";
-            --soft: color-mix(in srgb, currentColor 14%, transparent); }
-    .hero { background: radial-gradient(60rem 22rem at 50% -6rem, color-mix(in srgb, var(--cinnabar) 10%, transparent), transparent 70%), linear-gradient(180deg, var(--paper, #f7efdc) 0%, var(--bs-body-bg) 100%); border-bottom: 1px solid var(--soft); }
-    .hero h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.2rem); }
-    .hero .lead { max-width: 32rem; color: var(--bs-secondary-color); }
-    .wrap { max-width: 58rem; }
-    .q { font-family: var(--qfont), sans-serif; line-height: 1; }
-    h2.sec { font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; text-align: center; margin: 2.2rem 0 1.2rem; }
-
-    /* the idea: one syllable, four parts */
-    .idea { display: flex; align-items: center; justify-content: center; gap: 1.2rem 2rem; flex-wrap: wrap; }
-    .parts { display: flex; gap: .5rem; }
-    .part { display: flex; flex-direction: column; align-items: center; gap: .35rem; }
-    .part b { width: 3.4rem; height: 3.4rem; display: flex; align-items: center; justify-content: center; border-radius: .6rem; color: #fff; font-size: 1.6rem; }
-    .part small { font-size: .78rem; color: var(--bs-secondary-color); }
-    .part.on b { background: var(--on); } .part.nu b { background: var(--nu); } .part.co b { background: var(--co); } .part.to b { background: var(--to); position: relative; }
-    .part.to b i { width: 1.3rem; height: 1.3rem; border: 3px solid #fff; border-left-color: transparent; border-bottom-color: transparent; border-radius: 50%; transform: rotate(10deg); }
-    .plus { color: var(--bs-secondary-color); font-size: 1.3rem; align-self: flex-start; margin-top: .9rem; }
-
-    /* the scheme of a cell: where the parts stand, in their colours (a Chi: nucleus and final in one, both colours) */
-    .box { width: 3.6rem; height: 3.6rem; display: grid; gap: 3px; position: relative; flex: none; }
-    .box span { border-radius: .3rem; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: .95rem; }
-    .box.lr { grid-template-columns: 1fr 1fr; }
-    .box.tb { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-    .box.tb .top { grid-column: 1 / 3; }
-    .box .on { background: var(--on); } .box .nu { background: var(--nu); } .box .co { background: var(--co); }
-    .box .chi { background: linear-gradient(135deg, var(--nu) 0 50%, var(--co) 50% 100%); }
-
-    /* the same words on the three levels */
-    .ladder { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .8rem 1rem; align-items: center; max-width: 40rem; margin: 0 auto; }
-    .ladder .head { text-align: center; font-size: .85rem; color: var(--bs-secondary-color); }
-    .ladder .head b { display: block; color: var(--bs-body-color); font-size: 1rem; }
-    .ladder .w { font-weight: 600; font-size: 1.1rem; }
-    .ladder .cell { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .5rem; border-radius: .7rem; }
-    .ladder .cell .q { font-size: 2.6rem; color: var(--bs-body-color); }
-    .ladder .cell.new { background: var(--lv-bg); box-shadow: inset 0 0 0 1.5px var(--lv-line); }
-    .ladder .cell.new .q { color: var(--cinnabar); }
-
-    /* the three levels side by side; each its pastel colour (Bootstrap's subtle colours) */
-    .lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); }
-    .lv-advanced { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); }
-    .lv-classic { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); }
-    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
-    .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
-    .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
-    .level { position: relative; padding-top: 3.2rem !important; }
-    /* the picture of the level sits on the top edge of the card, centred: the edge runs through its middle */
-    .level .pic { position: absolute; top: -2.6rem; left: 50%; transform: translateX(-50%); width: 5.2rem; height: 5.2rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
-    .levels { margin-top: 3.4rem; row-gap: 3.8rem; }
-    .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0; }
-    .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
-    .ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
-    .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
-    .units { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .15rem; }
-    .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
-    .units li a { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; flex: 1; }
-    .units li a:hover span:last-child { text-decoration: underline; }
-    .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
-    .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
-    .ladder .head { border-radius: .6rem; padding: .35rem .2rem; background: var(--lv-bg); }
-    .ladder .cell { background: color-mix(in srgb, var(--lv-bg) 45%, transparent); }
-
-    .path-note { text-align: center; color: var(--bs-secondary-color); margin: -.6rem 0 0; }
-    .ref { text-align: center; margin: 2.5rem 0 1rem; }
-    .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 1.5rem 0 1rem; }
-
-    @media (max-width: 767.98px) {
-      .levels { grid-template-columns: 1fr; }
-      .ladder { gap: .6rem .4rem; }
-      .ladder .cell { flex-direction: column; gap: .35rem; padding: .4rem .2rem; }
-      .ladder .cell .q { font-size: 2.2rem; }
-      .box { width: 2.9rem; height: 2.9rem; }
-      .box span { font-size: .8rem; }
-    }
-  </style>
 </head>
 <body>
 <header class="hero pt-5 pb-4">
   <div class="container text-center">
     <h1 class="mb-3" data-vi="Học QATT">Learn QATT</h1>
-    <p class="lead mx-auto mb-0" data-vi="Một chữ viết, ba cấp độ. Cấp nào cũng đủ để viết mọi từ tiếng Việt.">One script, three levels. Every level is enough to write every Vietnamese word.</p>
+    <p class="lead mx-auto mb-0" data-vi="Một chữ viết, ba cấp độ. Cấp nào cũng đủ để viết mọi từ tiếng Việt: dừng ở cấp nào cũng được.">One script, three levels. Every level is enough to write every Vietnamese word: stop wherever you like.</p>
   </div>
 </header>
 
-<main class="container py-3">
-  <div class="wrap mx-auto">
-
-    <h2 class="sec" data-vi="Ý tưởng">The idea</h2>
-    <div class="idea">
-      <div class="parts">
-        <div class="part on"><b>c</b><small data-vi="phụ âm đầu">initial</small></div>
-        <span class="plus">+</span>
-        <div class="part nu"><b>a</b><small data-vi="nguyên âm">vowel</small></div>
-        <span class="plus">+</span>
-        <div class="part co"><b>m</b><small data-vi="âm cuối">final</small></div>
-        <span class="plus">+</span>
-        <div class="part to"><b><i></i></b><small data-vi="thanh">tone</small></div>
-      </div>
-      <div class="d-flex align-items-center gap-3"><span class="plus m-0">=</span><span class="q" style="font-size:3.4rem" id="idea-glyph"></span><b style="font-size:1.3rem">cám</b></div>
-    </div>
-
-    <h2 class="sec" data-vi="Cùng một từ, ba cấp độ">The same word on three levels</h2>
-    <div class="ladder" id="ladder"></div>
-
-    <h2 class="sec" data-vi="Lộ trình của bạn">Your path</h2>
-    <p class="path-note" data-vi="Mỗi cấp là một chữ viết đầy đủ: dừng ở cấp nào cũng được.">Every level is a complete script: stop wherever you like.</p>
-    <div class="levels" id="levels"></div>
-
-    <p class="ref"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
-    <p class="draft">Preview of the new course (not linked, not finished).</p>
-  </div>
+<main class="container py-4" id="content">
+  <div class="card-box ladder" id="ladder"></div>
+  <div id="levels"></div>
+  <p class="text-center mt-5"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
+  <p class="draft">Preview of the new course (not linked, not finished).</p>
 </main>
 
 <script>
 (() => {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const tr = (e, vi) => { e.setAttribute('data-vi', vi); return e; };
-  const write = (w, level) => Course.write(w, level);
-  const box = (parts) => {   // [kind, ...[class, letter]]: lr left | right, tb top, then bottom left | right
-    const [kind, ...cells] = parts, b = el('div', 'box ' + kind);
-    cells.forEach(([cls, t], i) => b.append(el('span', cls + (kind === 'tb' && i === 0 ? ' top' : ''), t)));
-    return b;
-  };
+  const t = (tag, cls, en, vi) => { const e = el(tag, cls, en); if (vi) e.setAttribute('data-vi', vi); return e; };
 
-  document.getElementById('idea-glyph').textContent = write('cám', 1);
-
-  const LEVELS = Course.LEVELS;
-  // the same words: where the parts stand on each level (in a new place: marked)
-  const WORDS = [
-    { w: 'cam', l: { 1: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 3: ['lr', ['on', 'c'], ['chi', 'am']] } },
-    { w: 'cao', l: { 1: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 2: ['tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']], 3: ['lr', ['on', 'c'], ['chi', 'ao']] } },
-    { w: 'ca',  l: { 1: ['lr', ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['nu', 'a']], 3: ['lr', ['on', 'c'], ['nu', 'a']] } }
-  ];
+  // the same words on the three levels (what is new in a level stands out)
   const ladder = document.getElementById('ladder');
-  ladder.append(el('div'));
-  for (const L of LEVELS) {
-    const h = el('div', 'head lv-' + L.key); h.append(tr(el('b', '', L.en), L.vi)); ladder.append(h);
-  }
-  for (const { w, l } of WORDS) {
+  ladder.append(el('div'), ...Course.LEVELS.map(L => { const h = t('div', 'head lv-' + L.key, L.en, L.vi); return h; }));
+  for (const w of ['ba', 'cam', 'sông', 'không', 'học']) {
     ladder.append(el('div', 'w', w));
     let prev = null;
-    for (const level of [1, 2, 3]) {
-      const g = write(w, level), cell = el('div', 'cell lv-' + LEVELS[level - 1].key + (prev !== null && g !== prev ? ' new' : ''));
-      cell.append(box(l[level]), el('span', 'q', g));
-      ladder.append(cell); prev = g;
-    }
+    for (const L of Course.LEVELS) { const g = Course.write(w, L.level); ladder.append(el('div', 'cell' + (prev !== null && g !== prev ? ' new' : ''), g)); prev = g; }
   }
 
-  const levels = document.getElementById('levels');
-  for (const L of LEVELS) {
-    const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
-    title.append(tr(el('h3', '', L.en), L.vi));
-    if (L.optional) title.append(tr(el('div', 'orth', 'Optional, for reference'), 'Tùy chọn, để tham khảo'));
-    const ring = el('div', 'ring'); const k = Course.count(L); ring.style.setProperty('--p', Math.round(100 * k / L.units.length)); ring.append(el('span', '', k + '/' + L.units.length));
-    const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84;
-    title.className = 'flex-grow-1';
-    card.append(pic);
-    top.append(title, ring);
-    const units = el('ol', 'units');
-    for (const u of Course.lessonsOf(L)) { const li = el('li'), a = el('a'); a.href = Course.href(u); if (Course.isDone(u.n)) li.className = 'done'; a.append(el('span', 'num', String(u.i)), tr(el('span', '', u.title), u.vi)); li.append(a); units.append(li); }
-    if (Course.count(L) === L.units.length) { const li = el('li', 'done'), a = el('a'); a.href = Course.doneHref(L); const f = el('span', 'num'); f.append(el('i', 'bi bi-flag-fill')); a.append(f, tr(el('span', '', 'Milestone', 'Cột mốc'), 'Cột mốc')); li.append(a); units.append(li); }
-    card.append(top, units);
-    levels.append(card);
+  // a level: its head and the cards of its lessons (learn/: .lesson-card), the milestone last
+  const root = document.getElementById('levels');
+  for (const L of Course.LEVELS) {
+    const sec = el('section', 'lv-' + L.key);
+    const head = el('div', 'lv-head');
+    const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 64;
+    const txt = el('div'), h2 = el('h2'); h2.append(t('span', '', L.en, L.vi)); if (L.optional) h2.append(t('span', 'opt', 'Optional, for reference', 'Tùy chọn, để tham khảo'));
+    txt.append(h2, t('p', '', L.about, L.aboutVi));
+    const LESS = Course.lessonsOf(L);
+    head.append(img, txt, t('span', 'count', Course.count(L) + ' / ' + LESS.length + ' done', 'Đã xong ' + Course.count(L) + ' / ' + LESS.length));
+    const grid = el('div', 'lessons mx-auto');
+    for (const u of LESS) {
+      const a = el('a', 'card-box lesson-card'); a.href = Course.href(u);
+      const text = el('div'); const no = el('div', 'no'); no.append(t('span', '', 'Lesson', 'Bài'), document.createTextNode(' ' + u.i));
+      text.append(no, t('h2', '', u.title, u.vi), t('p', '', u.about, u.aboutVi));
+      const check = el('i', 'bi bi-check-circle-fill check'); check.hidden = !Course.isDone(u.n);
+      a.append(el('div', 'g', Course.sampleOf(u)), text, check);
+      grid.append(a);
+    }
+    const m = el('a', 'card-box lesson-card mile'); m.href = Course.doneHref(L);
+    const mt = el('div'); mt.append(t('div', 'no', 'Milestone', 'Cột mốc'), t('h2', '', 'Start writing', 'Bắt đầu viết'), t('p', '', 'The writer with the writing of ' + L.en + '.', 'Trình soạn thảo với chữ viết cấp ' + L.vi + '.'));
+    const g = el('div', 'g'); g.append(el('i', 'bi bi-flag-fill'));
+    m.append(g, mt); grid.append(m);
+    sec.append(head, grid);
+    root.append(sec);
   }
 })();
 </script>
