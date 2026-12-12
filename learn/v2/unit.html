@@ -89,6 +89,10 @@
     .picker-l button.on { background: var(--on); color: #fff; border-color: var(--on); }
     .picker-r button.on { background: var(--nu); color: #fff; border-color: var(--nu); }
     .built .eq { min-height: 4.2rem; margin-top: .4rem; }
+    .picker-c button.on { background: var(--co); color: #fff; border-color: var(--co); }
+    .picker button.none { font-weight: 600; }
+    .cover-bar { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; align-items: center; margin-bottom: 1rem; }
+    .tile { position: relative; } .tile.hide::after { content: '?'; position: absolute; bottom: .45rem; left: 0; right: 0; text-align: center; font-weight: 600; color: var(--bs-secondary-color); opacity: .6; }
     .lbl-none { font-size: .85rem; color: var(--bs-secondary-color); }
 
     /* Practice */
@@ -220,6 +224,38 @@
   };
   const chiPool = (level, codas) => { const out = []; for (const s of SHAPES) for (const c of codas) { const x = chiOf(s, c, level); if (x && !x.hop) out.push({ g: x.g, r: x.name, group: 'chi' }); } return out; };
 
+  // the builder: a syllable for the left (initial) and one for the right (rhyme), with `c` also one for the top (final); shows the character and its reading in Basic
+  const FINALS = ['m', 'n', 'ng', 'nh', 'c', 'ch', 't', 'b', 's', 'v'];
+  const builder = (root, pick) => {
+    const out = el('div', 'built'), res = el('div', 'eq'), rows = {};
+    const sides = pick.c !== undefined ? ['c', 'l', 'r'] : ['l', 'r'];
+    const draw = (say) => {
+      const c = pick.c ? code(pick.c) : '';
+      const w = P1.toQuocNgu({ onset: code(pick.l), rhyme: code(pick.r), coda: c, tone: 0 });
+      const parts = [nameEl(pick.l, 'word', 'on'), op('+'), nameEl(pick.r, 'word', 'nu')];
+      if (pick.c) parts.push(op('+'), nameEl(pick.c, 'word', 'co'));
+      const built = code(pick.l) + ',' + code(pick.r) + ',' + c + ',0', p = w && P1.parse(w);
+      // a syllable that Basic writes with other shapes (anh is lơ + nh, not nga + nh): the reading with the usual writing
+      const other = p && p.qatt && p.qatt !== built ? (() => { const d = el('span', 'lbl-none'); d.append(t('span', '', 'usually written', 'thường viết'), document.createTextNode(' '), q(W(w, 1))); return d; })() : null;
+      res.replaceChildren(...parts, el('span', 'arrow', '→'), q(QattText.syllable(built), 'big'),
+        w ? el('span', 'word', w) : pick.c !== undefined ? t('span', 'lbl-none', 'no such syllable', 'không có âm tiết này') : t('span', 'lbl-none', 'only with a final (lesson 3)', 'chỉ đi với âm cuối (bài 3)'));
+      if (other) res.append(other);
+      for (const side of sides) rows[side].querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === (pick[side] || '')));
+      if (w && say) speak(w);
+    };
+    const LABEL = { l: ['Initial from', 'Phụ âm đầu từ'], r: ['Rhyme from', 'Vần từ'], c: ['Final from (on top)', 'Âm cuối từ (ở trên)'] };
+    for (const side of sides) {
+      const row = el('div', 'picker picker-' + side);
+      row.append(t('span', 'pk', ...LABEL[side]));
+      if (side === 'c') { const b = el('button', 'none', '–'); b.type = 'button'; b.dataset.s = ''; b.title = 'no final'; b.onclick = () => { pick.c = ''; draw(true); }; row.append(b); }
+      for (const s of side === 'c' ? FINALS : SHAPES) { const b = el('button'); b.type = 'button'; b.dataset.s = s; b.title = nameOf(s); b.append(q(shape(s))); b.onclick = () => { pick[side] = s; draw(true); }; row.append(b); }
+      rows[side] = row;
+    }
+    out.append(...sides.map(x => rows[x]), res);
+    root.append(out);
+    draw(false);
+  };
+
   const WORDS = 'xin chào cảm ơn việt nam tiếng nhà nước người đi ăn uống mẹ cha bạn trường sách viết đọc yêu trời mưa biển núi hoa cây chim cá mèo chó ngày đêm trăng sao gió lửa sông không có một hai ba bốn năm mười tôi anh em chị hôm nay đẹp học nhiều quê hương phở cơm bánh mì trà sữa xanh đỏ vàng trắng đen'.split(' ');
   const SENTENCES = ['Xin chào bạn.', 'Tôi yêu tiếng Việt.', 'Hôm nay trời đẹp.', 'Em đi học.', 'Cảm ơn nhiều.'];
   const wordPool = (level = lv) => WORDS.map(w => ({ g: W(w, level), r: w }));
@@ -236,7 +272,7 @@
       root.append(d, hint(hintEn, hintVi));
     },
     try(root) {
-      root.append(tiles(shuffle(WORDS).slice(0, 24).map(w => ({ g: W(w, level), r: w, hide: true }))), hint('Read first, then tap.', 'Đọc trước, rồi chạm.'));
+      root.append(tiles(shuffle(WORDS).slice(0, 24).map(w => ({ g: W(w, level), r: w }))));
       const d = el('div', 'sent mt-4');
       for (const s of SENTENCES.slice(3)) { const b = el('button'); b.type = 'button'; b.append(q(W(s, level)), el('span', 'r', s)); b.addEventListener('click', () => { b.classList.toggle('open'); if (b.classList.contains('open')) speak(s); }); d.append(b); }
       root.append(d);
@@ -271,27 +307,7 @@
         root.append(e);
       },
       try(root) {
-        // pick a syllable for the left and one for the right: the character and its reading
-        const pick = { l: 'b', r: 'ng' };
-        const out = el('div', 'built'), res = el('div', 'eq');
-        const draw = () => {
-          const w = P1.toQuocNgu({ onset: code(pick.l), rhyme: code(pick.r), coda: '', tone: 0 });
-          res.replaceChildren(nameEl(pick.l, 'word', 'on'), op('+'), nameEl(pick.r, 'word', 'nu'), el('span', 'arrow', '→'),
-            q(QattText.syllable(code(pick.l) + ',' + code(pick.r) + ',,0'), 'big'), w ? el('span', 'word', w) : t('span', 'lbl-none', 'only with a final (lesson 3)', 'chỉ đi với âm cuối (bài 3)'));
-          rows.l.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === pick.l));
-          rows.r.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === pick.r));
-          if (w) speak(w);
-        };
-        const rows = {};
-        for (const side of ['l', 'r']) {
-          const row = el('div', 'picker picker-' + side);
-          row.append(t('span', 'pk', side === 'l' ? 'Initial from' : 'Rhyme from', side === 'l' ? 'Phụ âm đầu từ' : 'Vần từ'));
-          for (const s of SHAPES) { const b = el('button'); b.type = 'button'; b.dataset.s = s; b.title = nameOf(s); b.append(q(shape(s))); b.onclick = () => { pick[side] = s; draw(); }; row.append(b); }
-          rows[side] = row;
-        }
-        out.append(rows.l, rows.r, res);
-        root.append(out);
-        draw();
+        builder(root, { l: 'b', r: 'ng' });
       },
       pool: () => 'ba ca xe đi mưa hoa cô thu nghe quê khi vua me bê tre'.split(' ').map(w => ({ g: W(w), r: w })), modes: ['g2r', 'r2g']
     },
@@ -305,7 +321,8 @@
       },
       try(root) {
         const F = [['m', '', 'nam'], ['n', '', 'sân'], ['ng', '', 'sông'], ['nh', '', 'xanh'], ['c', 'c', 'các'], ['ch', '', 'sách'], ['t', '', 'mát'], ['b', 'p', 'đẹp'], ['s', 'i · y', 'hai'], ['v', 'u · o', 'cao']];
-        root.append(tiles(F.map(([s, qn, w]) => ({ g: shape(s), node: nameEl(s, '', 'co'), s: qn, say: nameOf(s) }))));
+        builder(root, { l: 'c', r: 'ng', c: 'm' });
+        root.append(el('div', 'mt-4'), tiles(F.map(([s, qn, w]) => ({ g: shape(s), node: nameEl(s, '', 'co'), s: qn, say: nameOf(s) }))));
         root.append(hint('Small: how Quốc Ngữ spells that final (c, p, u or o, i or y).', 'Chữ nhỏ: cách Quốc Ngữ viết âm cuối đó (c, p, u hoặc o, i hoặc y).'));
         root.append(el('div', 'mt-3'), tiles(F.map(([, , w]) => w).concat(['tay']).map(w => ({ g: W(w), r: w }))));
       },
@@ -402,7 +419,22 @@
 
   const lesson = LESSONS[n];
   lesson.look(document.getElementById('look'));
-  lesson.try(document.getElementById('try'));
+  const tryRoot = document.getElementById('try');
+  lesson.try(tryRoot);
+  // Try: the readings of the tiles are covered; read first, then tap to check (and hear it); "Cover again" starts over
+  const covered = () => tryRoot.querySelectorAll('.tile:not(.muted)');
+  if (covered().length) {
+    covered().forEach(b => b.classList.add('hide'));
+    const bar = el('div', 'cover-bar');
+    const again = el('button', 'btn btn-pill btn-quiet btn-sm'); again.type = 'button'; again.append(el('i', 'bi bi-eye-slash me-1'), t('span', '', 'Cover again', 'Che lại'));
+    again.onclick = () => covered().forEach(b => b.classList.add('hide'));
+    const all = el('button', 'btn btn-pill btn-quiet btn-sm'); all.type = 'button'; all.append(el('i', 'bi bi-eye me-1'), t('span', '', 'Show all', 'Hiện tất cả'));
+    all.onclick = () => covered().forEach(b => b.classList.remove('hide'));
+    bar.append(t('span', 'hint m-0', 'Read first, then tap to check.', 'Đọc trước, rồi chạm để kiểm tra.'), again, all);
+    tryRoot.prepend(bar);
+    // tiles drawn later (tone sets, stop sets) are covered too
+    new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && n.querySelectorAll && n.querySelectorAll('.tile:not(.muted)').forEach(b => b.classList.add('hide'))))).observe(tryRoot, { childList: true, subtree: true });
+  }
 
   // practice: 10 questions, 4 choices; 7 right: the lesson is done
   const ROUNDS = 10, PASS = 7;
