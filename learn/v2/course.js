@@ -12,7 +12,7 @@ Needs parser.js and qatt-text.js.
 const Course = (() => {
   const LEVELS = [
     { key: 'basic', level: 3, en: 'Basic', vi: 'Cơ bản', orth: 'III',
-      units: [['22 shapes for all sounds', '22 hình cho mọi âm'], ['The same shapes as vowels', 'Cùng hình làm nguyên âm'], ['… and as finals', '… và làm âm cuối'], ['6 tones', '6 thanh'], ['Reading: you write every word', 'Đọc: viết được mọi từ']] },
+      units: [['22 shapes, 22 syllables', '22 hình, 22 âm tiết'], ['Two syllables, one character', 'Hai âm tiết, một chữ'], ['A third on top: the final', 'Âm tiết thứ ba ở trên: âm cuối'], ['6 tones', '6 thanh'], ['Reading: you write every word', 'Đọc: viết được mọi từ']] },
     { key: 'extended', level: 2, en: 'Advanced', vi: 'Nâng cao', orth: 'II',
       units: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Finals p t c ch, 8 tones', 'Âm cuối p t c ch, 8 thanh'], ['Reading', 'Đọc']] },
     { key: 'complete', level: 1, en: 'Expert', vi: 'Chuyên gia', orth: 'I',

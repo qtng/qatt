@@ -75,6 +75,22 @@
     .sent button.open .r { visibility: visible; }
     .hint { text-align: center; font-size: .8rem; color: var(--bs-secondary-color); margin-top: .7rem; }
 
+    /* the name of a shape: initial blue, rhyme orange; keep-x: only that part strong */
+    .nm .i { color: var(--on); } .nm .v { color: var(--nu); }
+    .nm.keep-on .v, .nm.keep-nu .i, .nm.keep-co .v { opacity: .3; }
+    .nm.keep-co .i { color: var(--co); }
+    .nm.word { font-weight: 600; font-size: 1.3rem; }
+    .tbl .rh .nm { font-weight: 600; }
+    .built { display: flex; flex-direction: column; gap: .7rem; align-items: center; }
+    .picker { display: flex; flex-wrap: wrap; gap: .25rem; justify-content: center; align-items: center; max-width: 44rem; }
+    .picker .pk { width: 100%; text-align: center; font-size: .8rem; color: var(--bs-secondary-color); }
+    .picker button { width: 2.6rem; height: 2.6rem; border-radius: .5rem; border: 1px solid var(--lv-line); background: var(--bs-body-bg); color: inherit; padding: 0; }
+    .picker button .q { font-size: 1.6rem; }
+    .picker-l button.on { background: var(--on); color: #fff; border-color: var(--on); }
+    .picker-r button.on { background: var(--nu); color: #fff; border-color: var(--nu); }
+    .built .eq { min-height: 4.2rem; margin-top: .4rem; }
+    .lbl-none { font-size: .85rem; color: var(--bs-secondary-color); }
+
     /* Practice */
     .quiz { max-width: 30rem; margin: 0 auto; text-align: center; }
     .dots { display: flex; justify-content: center; gap: .3rem; margin-bottom: 1rem; }
@@ -140,10 +156,11 @@
   const eq = (...parts) => { const d = el('div', 'eq'); d.append(...parts); return d; };
 
   // a tile: glyph, reading, a small line; a tap reads it aloud
-  const tile = ({ g, r, rc, s, sVi, say, muted, hide }) => {
+  const tile = ({ g, r, rc, node, s, sVi, say, muted, hide }) => {
     const b = el('button', 'tile' + (muted ? ' muted' : '') + (hide ? ' hide' : '')); b.type = 'button';
     b.append(q(g || ''));
     if (r != null) b.append(el('span', 'r' + (rc ? ' ' + rc : ''), r));
+    if (node) { node.classList.add('r'); b.append(node); }
     if (s) b.append(sVi ? t('span', 's', s, sVi) : el('span', 's', s));
     b.addEventListener('click', () => { b.classList.remove('hide'); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 180); speak(say || r); });
     return b;
@@ -160,9 +177,16 @@
   };
 
   // readings
-  const consonant = s => Learn.consonant(s);
-  const vowelOf = s => { const sh = code(s); return P3.toQuocNgu({ onset: '_', rhyme: sh, coda: '', tone: 0 }); };
-  const nucleusName = s => P3.simpleBack.nucleus[s];
+  // every shape is one syllable: its own initial with its own rhyme (lơ, nga, bu …); â, uâ, ă, oă never stand alone in a word, their syllables are nâ, tuâ, thă, nhoă all the same
+  const NAMES = { n: 'nâ', t: 'tuâ', th: 'thă', nh: 'nhoă' };
+  const nameOf = s => NAMES[s] || Course.P[1].toQuocNgu({ onset: code(s), rhyme: code(s), tone: 0 });
+  // the name in two colours: initial (blue) and rhyme (orange); keep: only that part strong, the other pale
+  const nameEl = (s, cls, keep) => {
+    const nm = nameOf(s), m = /^(ngh|ng|gh|kh|ph|th|tr|ch|nh|đ|[bcdghklmnpqrstvx])?(.*)$/.exec(nm);
+    const d = el('span', 'nm' + (cls ? ' ' + cls : '') + (keep ? ' keep-' + keep : ''));
+    d.append(el('span', 'i', m[1] || ''), el('span', 'v', m[2]));
+    return d;
+  };
   // the rhyme of a nucleus shape and a coda shape in its spelling (anh, ay, ao …), or null
   const rhymeOf = (s, c) => {   // only where Basic writes that rhyme with this very shape and final (anh is ơ + nh, not a + nh)
     const r = P3.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && P3.parse(r);
@@ -201,50 +225,63 @@
   const LESSONS = {
     1: {
       look(root) {
-        root.append(lead('Every consonant has a shape of its own.', 'Mỗi phụ âm có một hình riêng.'));
+        root.append(lead('Every shape is one syllable.', 'Mỗi hình là một âm tiết.'));
         const e = el('div', 'eqs');
-        for (const s of ['c', 'b', 'm']) e.append(eq(chip('on', consonant(s).show), el('span', 'arrow', '→'), q(shape(s), 'big')));
+        for (const s of ['b', 'm', 'ng']) e.append(eq(q(shape(s), 'big'), el('span', 'arrow', '→'), nameEl(s, 'word')));
         root.append(e);
       },
       try(root) {
-        root.append(tiles(SHAPES.map(s => { const c = consonant(s); return { g: shape(s), r: c.show, rc: 'on', s: c.small || '', sVi: c.smallVi, say: c.speak }; })));
-        root.append(hint('ʔ: a word that begins with a vowel. Small: other spellings of the same sound.', 'ʔ: từ bắt đầu bằng nguyên âm. Chữ nhỏ: cách viết khác của cùng âm.'));
+        root.append(tiles(SHAPES.map(s => ({ g: shape(s), node: nameEl(s), say: nameOf(s) }))));
+        root.append(hint('Blue: the initial of the syllable. Orange: its rhyme.', 'Xanh dương: phụ âm đầu của âm tiết. Cam: vần của nó.'));
       },
-      pool: () => SHAPES.map(s => ({ g: shape(s), r: consonant(s).show })), modes: ['g2r', 'r2g']
+      pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s) })), modes: ['g2r', 'r2g']
     },
     2: {
       look(root) {
-        root.append(lead('The same 22 shapes also stand for the vowels. Consonant left, vowel right.', 'Cũng 22 hình đó là các nguyên âm. Phụ âm bên trái, nguyên âm bên phải.'));
+        root.append(lead('Two syllables, one character: from the left one its initial, from the right one its rhyme.', 'Hai âm tiết, một chữ: lấy phụ âm đầu của âm tiết bên trái, vần của âm tiết bên phải.'));
         const e = el('div', 'eqs');
-        e.append(eq(lbl(q(shape('ng'), 'big'), 'ng', 'ng'), el('span', 'arrow', '→'), lbl(q(shape('ng'), 'big'), 'a', 'a')));
-        e.append(eq(chip('on', 'b'), op('+'), chip('nu', 'a'), el('span', 'arrow', '→'), box('lr', ['on', 'b'], ['nu', 'a']), q(W('ba'), 'big'), el('span', 'word', 'ba')));
+        e.append(eq(lbl(q(shape('b'), 'big')), nameEl('b', 'word', 'on'), op('+'), lbl(q(shape('ng'), 'big')), nameEl('ng', 'word', 'nu'), el('span', 'arrow', '→'), box('lr', ['on', 'b'], ['nu', 'a']), q(W('ba'), 'big'), el('span', 'word', 'ba')));
+        e.append(eq(lbl(q(shape('m'), 'big')), nameEl('m', 'word', 'on'), op('+'), lbl(q(shape('tr'), 'big')), nameEl('tr', 'word', 'nu'), el('span', 'arrow', '→'), box('lr', ['on', 'm'], ['nu', 'ư']), q(W('mư'), 'big'), el('span', 'word', 'mư')));
         root.append(e);
       },
       try(root) {
-        root.append(tiles(SHAPES.map(s => {
-          const v = nucleusName(code(s) === '_' ? 'z' : s), alone = vowelOf(s);
-          return { g: shape(s), r: v, rc: 'nu', s: consonant(s).show + (alone ? '' : ' · +n: ' + rhymeOf(s, 'n')), say: alone || rhymeOf(s, 'n') };
-        })));
-        root.append(hint('Orange: the vowel. Small: the same shape as a consonant. â, ă (and uâ, oă) only with a final.', 'Cam: nguyên âm. Chữ nhỏ: cùng hình làm phụ âm. â, ă (và uâ, oă) chỉ đi với âm cuối.'));
+        // pick a syllable for the left and one for the right: the character and its reading
+        const pick = { l: 'b', r: 'ng' };
+        const out = el('div', 'built'), res = el('div', 'eq');
+        const draw = () => {
+          const w = P3.toQuocNgu({ onset: code(pick.l), rhyme: code(pick.r), coda: '', tone: 0 });
+          res.replaceChildren(nameEl(pick.l, 'word', 'on'), op('+'), nameEl(pick.r, 'word', 'nu'), el('span', 'arrow', '→'),
+            q(QattText.syllable(code(pick.l) + ',' + code(pick.r) + ',,0'), 'big'), w ? el('span', 'word', w) : t('span', 'lbl-none', 'only with a final (lesson 3)', 'chỉ đi với âm cuối (bài 3)'));
+          rows.l.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === pick.l));
+          rows.r.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.s === pick.r));
+          if (w) speak(w);
+        };
+        const rows = {};
+        for (const side of ['l', 'r']) {
+          const row = el('div', 'picker picker-' + side);
+          row.append(t('span', 'pk', side === 'l' ? 'Initial from' : 'Rhyme from', side === 'l' ? 'Phụ âm đầu từ' : 'Vần từ'));
+          for (const s of SHAPES) { const b = el('button'); b.type = 'button'; b.dataset.s = s; b.title = nameOf(s); b.append(q(shape(s))); b.onclick = () => { pick[side] = s; draw(); }; row.append(b); }
+          rows[side] = row;
+        }
+        out.append(rows.l, rows.r, res);
+        root.append(out);
+        draw();
       },
-      pool: () => SHAPES.filter(s => vowelOf(s)).map(s => { const r = vowelOf(s); return { g: W(r), r }; }), modes: ['g2r', 'r2g']
+      pool: () => 'ba ca xe đi mưa hoa cô thu nghe quê khi vua me bê tre'.split(' ').map(w => ({ g: W(w), r: w })), modes: ['g2r', 'r2g']
     },
     3: {
       look(root) {
-        root.append(lead('A final goes on top, again with the same shapes.', 'Âm cuối đặt lên trên, vẫn bằng các hình đó.'));
+        root.append(lead('A third syllable on top: its initial becomes the final.', 'Âm tiết thứ ba ở trên: phụ âm đầu của nó thành âm cuối.'));
         const e = el('div', 'eqs');
-        e.append(eq(chip('on', 'c'), op('+'), chip('nu', 'a'), op('+'), chip('co', 'm'), el('span', 'arrow', '→'), box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), q(W('cam'), 'big'), el('span', 'word', 'cam')));
-        e.append(eq(chip('on', 'c'), op('+'), chip('nu', 'a'), op('+'), chip('co', 'o'), el('span', 'arrow', '→'), box('tb', ['co', 'o'], ['on', 'c'], ['nu', 'a']), q(W('cao'), 'big'), el('span', 'word', 'cao')));
+        e.append(eq(nameEl('c', 'word', 'on'), op('+'), nameEl('ng', 'word', 'nu'), op('+'), nameEl('m', 'word', 'co'), el('span', 'arrow', '→'), box('tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']), q(W('cam'), 'big'), el('span', 'word', 'cam')));
+        e.append(eq(nameEl('c', 'word', 'on'), op('+'), nameEl('ng', 'word', 'nu'), op('+'), nameEl('v', 'word', 'co'), el('span', 'arrow', '→'), box('tb', ['co', 'v'], ['on', 'c'], ['nu', 'a']), q(W('cao'), 'big'), el('span', 'word', 'cao')));
         root.append(e);
       },
       try(root) {
-        const F = [['m', 'm', 'nam'], ['n', 'n', 'sân'], ['ng', 'ng', 'sông'], ['nh', 'nh', 'xanh'], ['c', 'c', 'các'], ['ch', 'ch', 'sách'], ['t', 't', 'mát'], ['b', 'p', 'đẹp'], ['s', 'i · y', 'hai'], ['v', 'u · o', 'cao']];
-        const d = el('div', 'tiles');
-        for (const [s, f, w] of F) {
-          d.append(tile({ g: shape(s), r: f, rc: 'co', s: w, say: w }));
-        }
-        root.append(d, hint('Green: the final. p is written with the shape of b, i and y with the one of s, u and o with the one of v.', 'Xanh: âm cuối. p viết bằng hình b, i và y bằng hình s, u và o bằng hình v.'));
-        root.append(el('div', 'mt-3'), tiles(['nam', 'sân', 'sông', 'xanh', 'tay', 'cao'].map(w => ({ g: W(w), r: w }))));
+        const F = [['m', '', 'nam'], ['n', '', 'sân'], ['ng', '', 'sông'], ['nh', '', 'xanh'], ['c', 'c', 'các'], ['ch', '', 'sách'], ['t', '', 'mát'], ['b', 'p', 'đẹp'], ['s', 'i · y', 'hai'], ['v', 'u · o', 'cao']];
+        root.append(tiles(F.map(([s, qn, w]) => ({ g: shape(s), node: nameEl(s, '', 'co'), s: qn, say: nameOf(s) }))));
+        root.append(hint('Small: how Quốc Ngữ spells that final (c, p, u or o, i or y).', 'Chữ nhỏ: cách Quốc Ngữ viết âm cuối đó (c, p, u hoặc o, i hoặc y).'));
+        root.append(el('div', 'mt-3'), tiles(F.map(([, , w]) => w).concat(['tay']).map(w => ({ g: W(w), r: w }))));
       },
       pool: () => 'nam năm sân lên xanh trên mây đêm sông tim tin xinh kêu cao tay đau hai chim thơm con'.split(' ').map(w => ({ g: W(w), r: w })), modes: ['g2r', 'r2g']
     },
@@ -276,7 +313,7 @@
         for (const s of SHAPES) {
           const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[2].parse(r); return { r, p }; });
           if (!cells.some(x => x)) continue;
-          const rh = el('div', 'rh'); rh.append(q(shape(s)), el('b', '', nucleusName(code(s) === '_' ? 'z' : s))); d.append(rh);
+          const rh = el('div', 'rh'); rh.append(q(shape(s)), nameEl(s, '', 'nu')); d.append(rh);
           for (const x of cells) {
             if (!x) { d.append(el('div', 'empty')); continue; }
             if (x.p && x.p.hop) { d.append(tile({ g: W(x.r, 3), r: x.r, s: 'Expert', muted: true })); continue; }
@@ -328,7 +365,7 @@
         for (const s of SHAPES) {
           const cells = C.map(([c]) => { const r = rhymeOf(s, c); if (!r) return null; const p = Course.P[1].parse(r), rh = p && p.qatt && p.qatt.split(',')[1]; return rh && /\d$/.test(rh) ? { r, rh } : null; });
           if (!cells.some(x => x)) continue;
-          const rh = el('div', 'rh'); rh.append(q(shape(s)), el('b', '', nucleusName(code(s) === '_' ? 'z' : s))); d.append(rh);
+          const rh = el('div', 'rh'); rh.append(q(shape(s)), nameEl(s, '', 'nu')); d.append(rh);
           for (const x of cells) d.append(x ? tile({ g: shape(x.rh.replace(/\d$/, ''), +x.rh.slice(-1)), r: x.r }) : el('div', 'empty'));
         }
         root.append(d);
