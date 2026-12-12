@@ -58,7 +58,10 @@
     .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
     .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
     .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
-    .level .pic { width: 4rem; height: 4rem; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.15)); }
+    .level { position: relative; padding-top: 3.2rem !important; }
+    /* the picture of the level sits on the top edge of the card, centred: the edge runs through its middle */
+    .level .pic { position: absolute; top: -2.6rem; left: 50%; transform: translateX(-50%); width: 5.2rem; height: 5.2rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+    .levels { margin-top: 3.4rem; row-gap: 3.8rem; }
     .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0; }
     .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
     .goal { color: var(--bs-danger-text-emphasis); font-size: .82rem; font-weight: 600; }
@@ -176,9 +179,10 @@
     title.append(tr(el('h3', '', L.en), L.vi), el('div', 'orth', 'qatt.org ' + L.orth));
     if (L.goal) title.append(tr(el('div', 'goal', 'The standard'), 'Chuẩn'));
     const ring = el('div', 'ring'); ring.style.setProperty('--p', 0); ring.append(el('span', '', '0/' + L.units.length));
-    const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 64;
+    const pic = el('img', 'pic'); pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84;
     title.className = 'flex-grow-1';
-    top.append(pic, title, ring);
+    card.append(pic);
+    top.append(title, ring);
     const points = el('ul', 'points');
     for (const [en, vi] of L.points) points.append(tr(el('li', '', en), vi));
     const units = el('ol', 'units');
