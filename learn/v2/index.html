@@ -48,38 +48,35 @@
     .ladder .w { font-weight: 600; font-size: 1.1rem; }
     .ladder .cell { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .5rem; border-radius: .7rem; }
     .ladder .cell .q { font-size: 2.6rem; color: var(--bs-body-color); }
-    .ladder .cell.new { background: color-mix(in srgb, var(--cinnabar) 9%, transparent); }
+    .ladder .cell.new { background: var(--lv-bg); box-shadow: inset 0 0 0 1.5px var(--lv-line); }
     .ladder .cell.new .q { color: var(--cinnabar); }
 
-    /* the three levels, a staircase */
-    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end; }
-    .level { border: 1px solid var(--soft); border-radius: 1rem; padding: 1.1rem 1.1rem 1rem; background: var(--bs-body-bg); display: flex; flex-direction: column; gap: .8rem; }
-    .level:nth-child(1) { min-height: 0; } .level:nth-child(2) { margin-top: 2rem; } .level:nth-child(3) { margin-top: 4rem; }
-    .level .top { display: flex; align-items: center; gap: .8rem; }
-    .ring { --p: 0; width: 3.2rem; height: 3.2rem; border-radius: 50%; flex: none; display: grid; place-items: center;
-            background: conic-gradient(var(--cinnabar) calc(var(--p) * 1%), var(--soft) 0); }
-    .ring span { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--bs-body-bg); display: grid; place-items: center; font-family: Georgia, serif; font-size: 1.4rem; }
-    .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.35rem; margin: 0; }
+    /* the three levels side by side; each its pastel colour (Bootstrap's subtle colours) */
+    .lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); }
+    .lv-extended { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); }
+    .lv-complete { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); }
+    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+    .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
+    .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+    .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0; }
     .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
-    .need { display: flex; flex-direction: column; gap: .55rem; }
-    .need .row1 { display: flex; flex-direction: column; gap: .2rem; }
-    .need .n { font-weight: 600; min-width: 4.6rem; font-size: .9rem; }
-    .need .n.add::before { content: "+ "; color: var(--cinnabar); }
-    .need .g { font-family: var(--qfont), sans-serif; font-size: 1.6rem; word-spacing: .2em; line-height: 1.15; letter-spacing: .05em; overflow-wrap: anywhere; }
-    .need .shapes { display: grid; grid-template-columns: repeat(11, 1fr); font-family: var(--qfont), sans-serif; font-size: 1.3rem; line-height: 1.35; text-align: center; }
-    .units { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--soft); padding-top: .6rem; display: flex; flex-direction: column; gap: .15rem; }
-    .units li { display: flex; align-items: center; gap: .55rem; font-size: .92rem; padding: .25rem .35rem; border-radius: .4rem; color: var(--bs-secondary-color); }
-    .units li .num { width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1.5px solid var(--soft); display: grid; place-items: center; font-size: .75rem; flex: none; }
-    .level .done { font-size: .82rem; text-align: center; color: var(--bs-secondary-color); }
-    .level:nth-child(3) { border-color: color-mix(in srgb, var(--cinnabar) 40%, transparent); }
-    .goal { color: var(--cinnabar); font-size: .82rem; font-weight: 600; }
+    .goal { color: var(--bs-danger-text-emphasis); font-size: .82rem; font-weight: 600; }
+    .ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
+    .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
+    .points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .35rem; }
+    .points li { position: relative; padding-left: 1.2rem; font-size: .95rem; line-height: 1.35; }
+    .points li::before { content: ""; position: absolute; left: .1rem; top: .45em; width: .5rem; height: .5rem; border-radius: 50%; background: var(--lv); }
+    .units { list-style: none; padding: .7rem 0 0; margin: 0; border-top: 1px solid var(--lv-line); display: flex; flex-direction: column; gap: .15rem; }
+    .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; color: var(--bs-secondary-color); }
+    .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
+    .ladder .head { border-radius: .6rem; padding: .35rem .2rem; background: var(--lv-bg); }
+    .ladder .cell { background: color-mix(in srgb, var(--lv-bg) 45%, transparent); }
 
     .ref { text-align: center; margin: 2.5rem 0 1rem; }
     .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 1.5rem 0 1rem; }
 
     @media (max-width: 767.98px) {
       .levels { grid-template-columns: 1fr; }
-      .level:nth-child(n) { margin-top: 0; }
       .ladder { gap: .6rem .4rem; }
       .ladder .cell { flex-direction: column; gap: .35rem; padding: .4rem .2rem; }
       .ladder .cell .q { font-size: 2.2rem; }
@@ -138,6 +135,18 @@
 
   document.getElementById('idea-glyph').textContent = write('cám', 3);
 
+  // the three levels (named, not numbered: the orthographies count the other way, I is the standard), their colour, what they hold, their units (not yet written)
+  const LEVELS = [
+    { key: 'basic', en: 'Basic', vi: 'Cơ bản', orth: 'III',
+      points: [['22 shapes for all sounds', '22 hình cho mọi âm'], ['Vowels and finals with the same shapes', 'Nguyên âm và âm cuối cùng hình'], ['6 tones', '6 thanh'], ['Already writes every word', 'Đã viết được mọi từ']],
+      units: [['The 22 shapes', '22 hình cơ bản'], ['Shapes as vowels', 'Hình làm nguyên âm'], ['Shapes as finals', 'Hình làm âm cuối'], ['Six tones', 'Sáu thanh'], ['Reading', 'Đọc']] },
+    { key: 'extended', en: 'Extended', vi: 'Mở rộng', orth: 'II',
+      points: [['Chi: vowel and final m n ng nh in one character', 'Chi: nguyên âm và âm cuối m n ng nh trong một chữ'], ['Twins for c ch t p', 'Chữ sinh đôi cho c ch t p'], ['8 tones', '8 thanh']],
+      units: [['Chi: vowel and final in one', 'Chi: nguyên âm và âm cuối trong một chữ'], ['Twins and eight tones', 'Chữ sinh đôi và tám thanh'], ['Reading', 'Đọc']] },
+    { key: 'complete', en: 'Complete', vi: 'Hoàn chỉnh', orth: 'I', goal: true,
+      points: [['Chi for i y u o', 'Chi cho i y u o'], ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông']],
+      units: [['The other Chi', 'Các Chi còn lại'], ['Hợp Thư', 'Hợp Thư'], ['Reading', 'Đọc']] }
+  ];
   // the same words: where the parts stand on each level (in a new place: marked)
   const WORDS = [
     { w: 'cam', l: { 3: ['tb', ['co', 'm'], ['on', 'c'], ['nu', 'a']], 2: ['lr', ['on', 'c'], ['chi', 'am']], 1: ['lr', ['on', 'c'], ['chi', 'am']] } },
@@ -146,57 +155,32 @@
   ];
   const ladder = document.getElementById('ladder');
   ladder.append(el('div'));
-  for (const [n, orth] of [[1, 'III'], [2, 'II'], [3, 'I']]) {
-    const h = el('div', 'head'); const b = tr(el('b', '', 'Level ' + n), 'Cấp ' + n); h.append(b, el('span', '', 'qatt.org ' + orth)); ladder.append(h);
+  for (const L of LEVELS) {
+    const h = el('div', 'head lv-' + L.key); h.append(tr(el('b', '', L.en), L.vi), el('span', '', 'qatt.org ' + L.orth)); ladder.append(h);
   }
   for (const { w, l } of WORDS) {
     ladder.append(el('div', 'w', w));
     let prev = null;
     for (const level of [3, 2, 1]) {
-      const g = write(w, level), cell = el('div', 'cell' + (prev !== null && g !== prev ? ' new' : ''));
+      const g = write(w, level), cell = el('div', 'cell lv-' + LEVELS[3 - level].key + (prev !== null && g !== prev ? ' new' : ''));
       cell.append(box(l[level]), el('span', 'q', g));
       ladder.append(cell); prev = g;
     }
   }
 
-  // the three levels: what is needed, the units (not yet written)
-  const shapes = VietnameseParser.SHAPES.map(s => QattText.syllable((s === 'z' ? '_' : s) + ',,,0') || '');
-  const LEVELS = [
-    { n: 1, orth: 'III', need: [
-        { n: '22', en: 'shapes', vi: 'hình', shapes: true },
-        { n: '6', en: 'tones', vi: 'thanh', g: ['ma', 'má', 'mà', 'mả', 'mã', 'mạ'] } ],
-      units: [['The 22 shapes', '22 hình cơ bản'], ['Shapes as vowels', 'Hình làm nguyên âm'], ['Shapes as finals', 'Hình làm âm cuối'], ['Six tones', 'Sáu thanh'], ['Reading', 'Đọc']] },
-    { n: 2, orth: 'II', need: [
-        { n: 'Chi', en: 'for m n ng nh', vi: 'cho m n ng nh', add: true, g: ['cam', 'can', 'cang', 'canh'] },
-        { n: '2', en: 'tones', vi: 'thanh', add: true, g: ['các', 'cạc'] } ],
-      units: [['Chi: vowel and final in one', 'Chi: nguyên âm và âm cuối trong một chữ'], ['Twins and eight tones', 'Chữ sinh đôi và tám thanh'], ['Reading', 'Đọc']] },
-    { n: 3, orth: 'I', goal: true, need: [
-        { n: 'Chi', en: 'for i y u o', vi: 'cho i y u o', add: true, g: ['cai', 'cao', 'cây', 'câu'] },
-        { n: 'Hợp Thư', en: '', vi: '', add: true, g: ['không', 'cũng'] } ],
-      units: [['The other Chi', 'Các Chi còn lại'], ['Hợp Thư', 'Hợp Thư'], ['Reading', 'Đọc']] }
-  ];
   const levels = document.getElementById('levels');
   let num = 0;
   for (const L of LEVELS) {
-    const card = el('section', 'level'), top = el('div', 'top'), ring = el('div', 'ring'), title = el('div');
-    ring.style.setProperty('--p', 0); ring.append(el('span', '', String(L.n)));
-    title.append(tr(el('h3', '', 'Level ' + L.n), 'Cấp ' + L.n), el('div', 'orth', 'qatt.org ' + L.orth));
-    top.append(ring, title);
-    if (L.goal) { const g = tr(el('div', 'goal', 'The standard'), 'Chuẩn'); title.append(g); }
-    const need = el('div', 'need');
-    for (const x of L.need) {
-      const row = el('div', 'row1'), label = el('div', 'n' + (x.add ? ' add' : ''));
-      label.append(document.createTextNode(x.n + ' '));
-      if (x.en) label.append(tr(el('span', 'fw-normal', x.en), x.vi));
-      row.append(label);
-      if (x.shapes) { const s = el('div', 'shapes'); shapes.forEach(c => s.append(el('span', '', c))); row.append(s); }
-      else row.append(el('div', 'g', x.g.map(w => write(w, L.n === 1 ? 3 : L.n === 2 ? 2 : 1)).join(' ')));
-      need.append(row);
-    }
+    const card = el('section', 'level lv-' + L.key), top = el('div', 'top'), title = el('div');
+    title.append(tr(el('h3', '', L.en), L.vi), el('div', 'orth', 'qatt.org ' + L.orth));
+    if (L.goal) title.append(tr(el('div', 'goal', 'The standard'), 'Chuẩn'));
+    const ring = el('div', 'ring'); ring.style.setProperty('--p', 0); ring.append(el('span', '', '0/' + L.units.length));
+    top.append(title, ring);
+    const points = el('ul', 'points');
+    for (const [en, vi] of L.points) points.append(tr(el('li', '', en), vi));
     const units = el('ol', 'units');
     for (const [en, vi] of L.units) { const li = el('li'); li.append(el('span', 'num', String(++num)), tr(el('span', '', en), vi)); units.append(li); }
-    const done = tr(el('div', 'done', '0 of ' + L.units.length + ' done'), '0/' + L.units.length + ' bài');
-    card.append(top, need, units, done);
+    card.append(top, points, units);
     levels.append(card);
   }
 })();
