@@ -10,7 +10,7 @@ A note is { id, text, created, updated } (milliseconds) and may have format: { f
   NotesCore.exportJSON(notes)                 the file { version: 1, notes }
   NotesCore.parseImport(json)                 { ok: true, notes } or { ok: false, error }; nothing partial: one bad note refuses the file
   NotesCore.upgrade(note)                     the note with the name of its table: before sg: 2 a note without decoding was written in the table qatt (the style guide, now
-                                              qatt.org Style Guide; before sg: 1 "qatt" meant the decoding qatt.org: such notes became the style guide); qa3 was renamed qa1 (2026-12-12); a table that Notes offers stays,
+                                              Style Guide Classic; before sg: 1 "qatt" meant the decoding qatt.org: such notes became the style guide); qa3 was renamed qa1 (2026-12-12); a table that Notes offers stays,
                                               any other becomes qatt; the default (VietnameseParser.DEFAULT, qa2) is not stored; the text does not change; then sg: 2 (new notes have it). The note itself if it has sg
   NotesCore.merge(existing, incoming)         by id, the larger `updated` wins (equal: the existing one stays), sorted by `updated` descending: { notes, added, updated }
 */
