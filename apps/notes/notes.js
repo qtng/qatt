@@ -462,7 +462,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
     useDecoding(f.decoding);
   }
 
-  // the tables of parser.js (VietnameseParser.TABLES): the three orthographies (Basic, Advanced, Style Guide), then the decodings; the choice belongs to the note
+  // the tables of parser.js (VietnameseParser.TABLES): the three orthographies (Style Guide Basic, Advanced, Classic), then the decodings; the choice belongs to the note
   // only the tables offered (not the hidden ones of TABLES; NotesCore.upgrade gives a note with another one the default)
   for (const [name, label, vi, hidden] of VietnameseParser.TABLES) { if (hidden) continue; const o = new Option(label, name); o.setAttribute('data-vi', vi); $('set-decoding').append(o); }
   function useDecoding(name) {   // the reading of the note: only the table changes, the text stays as it is
