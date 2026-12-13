@@ -1,6 +1,6 @@
 /*
 The new course "Learn QATT" (learn/v2/, a preview; it replaces learn/ when finished): what the overview (index.html) and the lessons (unit.html?u=N) share.
-Three levels, the three orthographies of qatt.org: Basic (qa1), Advanced (qa2), Classic (qatt, optional: a reference rather than a goal).
+Three levels, the three orthographies of qatt.org: Basic (qa1), Advanced (qa2), Style Guide (qatt, optional: a reference rather than a goal).
 Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is kept here.
 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
@@ -25,7 +25,7 @@ const Course = (() => {
       units: [
         ['Chi: the finals m and n in the character', 'Chi: âm cuối m và n trong chữ', 'A marking stroke instead of a third syllable.', 'Một nét đánh dấu thay cho âm tiết thứ ba.', 'cam'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'năm']] },
-    { key: 'classic', level: 3, en: 'Classic', vi: 'Cổ điển', optional: true,
+    { key: 'styleguide', level: 3, en: 'Style Guide', vi: 'Sổ tay chính tả', optional: true,
       about: 'The whole Chi table, Hợp Thư and 8 tones: the writing nearest the source.', aboutVi: 'Cả bảng Chi, Hợp Thư và 8 thanh: cách viết gần bản gốc nhất.',
       units: [
         ['Chi for ng, nh, i, y, u, o', 'Chi cho ng, nh, i, y, u, o', 'Every final can be a Chi.', 'Mọi âm cuối đều có thể là Chi.', 'cao'],
@@ -43,9 +43,9 @@ const Course = (() => {
   const href = u => 'unit.html?l=' + u.level.key + '&n=' + u.i;
   const doneHref = L => 'done.html?l=' + L.key;
   // the table of the orthography of a level in the writer (editor.html?table=…)
-  const TABLE = { basic: 'qa1', advanced: 'qa2', classic: 'qatt' };
+  const TABLE = { basic: 'qa1', advanced: 'qa2', styleguide: 'qatt' };
 
-  // one parser per level: 1 Basic (qa1), 2 Advanced (qa2: Basic with the Chi of m and n), 3 Classic (qatt, the table nearest the source)
+  // one parser per level: 1 Basic (qa1), 2 Advanced (qa2: Basic with the Chi of m and n), 3 Style Guide (qatt, the table nearest the source)
   const P = { 1: new VietnameseParser('qa1'), 2: new VietnameseParser('qa2'), 3: new VietnameseParser('qatt') };
   const code = (w, level) => { const r = P[level].parse(w); return r ? (r.qatt || r.hop || null) : null; };
   const syllable = (w, level) => { const c = code(w, level); return c ? QattText.syllable(c) : null; };

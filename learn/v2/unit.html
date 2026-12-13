@@ -254,8 +254,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     8: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {
-        root.append(intro('In Classic every final can be a Chi: ng, nh, and i, y, u, o too. The rows of a tab: ng, nh, i or y, u or o. ông, ong, ung, uông are written in Hợp Thư instead (lesson 3).',
-          'Ở cấp Cổ điển mọi âm cuối đều có thể là Chi: ng, nh, và cả i, y, u, o. Các dòng của một thẻ: ng, nh, i hoặc y, u hoặc o. ông, ong, ung, uông thì viết bằng Hợp Thư (bài 3).'));
+        root.append(intro('In the Style Guide every final can be a Chi: ng, nh, and i, y, u, o too. The rows of a tab: ng, nh, i or y, u or o. ông, ong, ung, uông are written in Hợp Thư instead (lesson 3).',
+          'Ở cấp Sổ tay chính tả mọi âm cuối đều có thể là Chi: ng, nh, và cả i, y, u, o. Các dòng của một thẻ: ng, nh, i hoặc y, u hoặc o. ông, ong, ung, uông thì viết bằng Hợp Thư (bài 3).'));
         compare(root, 'cao', 2);
         board(root, { tabRows: 2, build: () => PAIRS.map(([a, b]) => ({ label: nameOf(a), sample: shape(a), rows: ['ng', 'nh', 's', 'v'].map(c => [chiItem(a, c, 3), chiItem(b, c, 3)]).filter(r => r.some(i => i.glyph)) })) });
       },
