@@ -54,7 +54,7 @@
     wrap.append(el('div', 'ring2'));
     for (let k = 0; k < 16; k++) { const s = el('i', 'spark'); s.style.setProperty('--a', (k * 22.5) + 'deg'); wrap.append(s); }
   }
-  const kicker = el('div', 'kicker mb-2'); kicker.append(t('span', '', 'Style Guide', 'Sổ tay chính tả'), document.createTextNode(' '), t('span', 'lv-name', L.en, L.vi));
+  const kicker = el('div', 'kicker mb-2'); kicker.append(t('span', '', 'Style Guide', 'Sổ tay chính tả'), document.createTextNode(' ('), t('span', 'lv-name', L.en, L.vi.toLowerCase()), document.createTextNode(')'));
   mile.append(wrap, kicker,
     all ? t('h1', 'mb-3', 'Milestone reached', 'Đã đạt cột mốc') : t('h1', 'mb-3', 'Almost there', 'Sắp xong rồi'),
     t('p', 'lead mx-auto mb-0', ...SAYS[L.key]));
