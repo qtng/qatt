@@ -20,7 +20,7 @@ const Learn = (() => {
     { id: 'hop-thu', en: 'Hợp Thư', vi: 'Hợp Thư', sample: 'không', about: 'ông, ong, ung and uông in their short forms.', aboutVi: 'ông, ong, ung và uông viết gọn.' },
     { id: 'reading', en: 'Reading', vi: 'Đọc', sample: 'đọc', about: 'Read words and short sentences.', aboutVi: 'Đọc từ và câu ngắn.' },
   ];
-  const BASE = '/learn/';
+  const BASE = '/learn/v1/';   // the old course, kept at learn/v1/ for a while (2026-12-15)
   const href = l => BASE + l.id + '.html';
   const PRACTICE = { en: 'Practice: Spell it!', vi: 'Luyện tập: Đánh vần!', href: '/spell.html' };
 

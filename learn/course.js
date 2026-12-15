@@ -1,5 +1,5 @@
 /*
-The new course "Learn QATT" (learn/v2/, a preview; it replaces learn/ when finished): what the overview (index.html) and the lessons (unit.html?u=N) share.
+The new course "Learn QATT" (learn/, since 2026-12-15; the old course is at learn/v1/): what the overview (index.html) and the lessons (unit.html?u=N) share.
 Three levels, the three levels of the Style Guide of qatt.org: Basic (qa1), Advanced (qa2), Style Guide Classic (qatt, optional: a reference rather than a goal).
 Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is kept here.
 
