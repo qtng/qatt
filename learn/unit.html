@@ -189,14 +189,14 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const NO_FINAL = ['ba', 'xe', 'đi', 'mưa', 'hoa', 'quê', 'khi', 'vua', 'ca', 'me', 'thu', 'cô', 'nghe', 'tre', 'bê', 'xa'];
   const LESSONS = {
     basic1: {
-      lead: ['Which sound is this?', 'Hình này đọc là gì?'],
+      lead: ['What is this sign called?', 'Hình này tên là gì?'],
       build(root) {
         const ex = pairsOf(SHAPES)[1];
-        root.append(intro('Every sign does two jobs. Alone it is the initial of a syllable: ' + onsetOf(ex[0]) + ', ' + onsetOf(ex[1]) + '. With a tone mark behind it (next lesson) the same sign is the rhyme: ' + nucleusOf(ex[0]) + ', ' + nucleusOf(ex[1]) + '. The 22 signs come in 11 pairs: on the right mostly the same vowel with o or u before it. Read each pair yourself before the band reaches it, then listen.',
-          'Mỗi hình có hai việc. Đứng một mình, nó là phụ âm đầu của âm tiết: ' + onsetOf(ex[0]) + ', ' + onsetOf(ex[1]) + '. Có dấu thanh đứng sau (bài sau), cũng hình đó là vần: ' + nucleusOf(ex[0]) + ', ' + nucleusOf(ex[1]) + '. 22 hình đi thành 11 cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước. Hãy tự đọc mỗi cặp trước khi dải sáng tới, rồi nghe.'));
-        board(root, { build: () => [{ label: 'Signs', vi: 'Hình', rows: PAIRS.map(pr => pr.map(s => ({ glyph: shape(s), show: onsetOf(s), small: 'rhyme ' + nucleusOf(s), smallVi: 'vần ' + nucleusOf(s), speak: nameOf(s) }))) }] });
+        root.append(intro('Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds. The 22 signs come in 11 pairs: on the right mostly the same vowel with o or u before it. Read each pair yourself before the band reaches it, then listen. The next lesson shows how a tone mark tells which sign is the rhyme.',
+          'Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm. 22 hình đi thành 11 cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước. Hãy tự đọc mỗi cặp trước khi dải sáng tới, rồi nghe. Bài sau cho thấy dấu thanh chỉ ra hình nào là vần.'));
+        board(root, { build: () => [{ label: 'Signs', vi: 'Hình', rows: PAIRS.map(pr => pr.map(s => ({ glyph: shape(s), show: nameOf(s), speak: nameOf(s) }))) }] });
       },
-      pool: () => SHAPES.flatMap(s => [{ g: shape(s), r: onsetOf(s), partner: onsetOf(partner(s)), group: 'on' }, { g: asRhyme(s), r: nucleusOf(s), partner: nucleusOf(partner(s)), group: 'rh' }])
+      pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },
     basic2: {
       lead: ['Which word is this?', 'Từ này là gì?'],

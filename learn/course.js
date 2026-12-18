@@ -13,9 +13,9 @@ const Course = (() => {
   // a lesson: [title, vi, about, about vi, sample (a word, or [shape, mark])]
   const LEVELS = [
     { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản', plain: true,
-      about: 'Every sign on its own: 22 signs and the tones.', aboutVi: 'Mỗi hình đứng riêng: 22 hình và các thanh.',
+      about: 'Every sign on its own: 22 signs with their names, and the tones.', aboutVi: 'Mỗi hình đứng riêng: 22 hình cùng tên của chúng, và các thanh.',
       units: [
-        ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Alone a sign is an initial; with a tone it is a rhyme.', 'Đứng một mình, hình là phụ âm đầu; có thanh thì là vần.', ['ng']],
+        ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
         ['Tones: the mark of the rhyme', 'Thanh: dấu của vần', 'The tone follows the rhyme, so it shows which sign is the rhyme.', 'Thanh đứng sau vần, nên cho biết hình nào là vần.', 'má'],
         ['Building syllables', 'Ghép âm tiết', 'Initial, rhyme with its tone, final: one after another.', 'Phụ âm đầu, vần có thanh, âm cuối: lần lượt từng hình.', 'cam'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
