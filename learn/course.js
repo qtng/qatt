@@ -16,7 +16,7 @@ const Course = (() => {
       about: 'Every sign on its own: a tone makes a word, a sign in front or behind modifies it.', aboutVi: 'Mỗi hình đứng riêng: dấu thanh tạo thành từ, hình đứng trước hoặc sau điều chỉnh từ đó.',
       units: [
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
-        ['Tone makes the word', 'Thanh tạo thành từ', 'A sign with a tone mark is a word; a sign in front swaps its initial.', 'Hình có dấu thanh là một từ; hình đứng trước thay phụ âm đầu.', 'ba'],
+        ['Tone makes the word', 'Thanh tạo thành từ', 'The tone mark makes the core of the word; the sign in front gives the beginning.', 'Dấu thanh tạo lõi của từ; hình đứng trước cho phần đầu.', 'ba'],
         ['A sign after: the final', 'Hình đứng sau: âm cuối', 'An optional sign after the tone mark adds the final.', 'Hình tùy chọn đứng sau dấu thanh thêm âm cuối.', 'cam'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
     { key: 'intermediate', level: 2, en: 'Intermediate', vi: 'Trung cấp',
