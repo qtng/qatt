@@ -23,14 +23,15 @@
     .level { position: relative; padding-top: 3.2rem !important; }
     .level .pic { position: absolute; top: -2.6rem; left: 50%; transform: translateX(-50%); width: 5.2rem; height: 5.2rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
     .levels { margin-top: 3.4rem; row-gap: 3.8rem; }
+    .level { cursor: pointer; transition: box-shadow .2s, transform .2s; }
+    .level:hover { box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); transform: translateY(-2px); }
+    .level .card-link { position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
     .level h3 { font-family: Georgia, serif; font-weight: 400; font-size: 1.5rem; margin: 0; }
     .level .orth { font-size: .8rem; color: var(--bs-secondary-color); }
     .ring { --p: 0; width: 3rem; height: 3rem; border-radius: 50%; flex: none; display: grid; place-items: center; background: conic-gradient(var(--lv) calc(var(--p) * 1%), color-mix(in srgb, var(--lv) 20%, transparent) 0); }
     .ring span { width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--lv-bg); display: grid; place-items: center; font-size: .75rem; color: var(--bs-secondary-color); }
     .units { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .15rem; }
     .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
-    .units li a { display: flex; align-items: center; gap: .55rem; color: inherit; text-decoration: none; flex: 1; }
-    .units li a:hover span:last-child { text-decoration: underline; }
     .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
     @media (max-width: 991.98px) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -78,8 +79,11 @@
     if (pic) card.append(pic);
     top.append(title, ring);
     const units = el('ol', 'units');
-    for (const u of Course.lessonsOf(L)) { const li = el('li'), a = el('a'); a.href = Course.href(u); if (Course.isDone(u.n)) li.className = 'done'; a.append(el('span', 'num', String(u.i)), tr(el('span', '', u.title), u.vi)); li.append(a); units.append(li); }
-    if (Course.count(L) === L.units.length) { const li = el('li', 'done'), a = el('a'); a.href = Course.doneHref(L); const f = el('span', 'num'); f.append(el('i', 'bi bi-flag-fill')); a.append(f, tr(el('span', '', 'Milestone', 'Cột mốc'), 'Cột mốc')); li.append(a); units.append(li); }
+    for (const u of Course.lessonsOf(L)) { const li = el('li'); if (Course.isDone(u.n)) li.className = 'done'; li.append(el('span', 'num', String(u.i)), tr(el('span', '', u.title), u.vi)); units.append(li); }
+    if (Course.count(L) === L.units.length) { const li = el('li', 'done'), f = el('span', 'num'); f.append(el('i', 'bi bi-flag-fill')); li.append(f, tr(el('span', '', 'Milestone'), 'Cột mốc')); units.append(li); }
+    // the whole card opens the first lesson of the level
+    const first = Course.lessonsOf(L)[0], open = el('a', 'card-link'); open.href = Course.href(first); open.setAttribute('aria-label', L.en + ': ' + first.title);
+    card.append(open);
     card.append(top, units);
     levels.append(card);
   }
