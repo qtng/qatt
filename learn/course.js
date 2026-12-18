@@ -1,6 +1,6 @@
 /*
 The new course "Learn QATT" (learn/, since 2026-12-15; the old course is at learn/v1/): what the overview (index.html) and the lessons (unit.html?u=N) share.
-Three levels (2026-12-18, Intermediate left out): Basic (qt1), Advanced (qt3), Classic (qatt, optional: a reference rather than a goal); before: four levels (qt2 Intermediate), before 2026-12-16 three (qa1, qa2, qatt).
+Three levels (2026-12-18, Intermediate left out): Basic (qt1), Advanced (qt2; until 2026-12-18 qt3), Classic (qatt, optional: a reference rather than a goal); before: four levels (qt2 Intermediate), before 2026-12-16 three (qa1, qa2, qatt).
 Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is kept here.
 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
@@ -45,10 +45,10 @@ const Course = (() => {
   const href = u => 'unit.html?l=' + u.level.key + '&n=' + u.i;
   const doneHref = L => 'done.html?l=' + L.key;
   // the table of the orthography of a level in the writer (editor.html?table=…)
-  const TABLE = { basic: 'qt1', advanced: 'qt3', classic: 'qatt' };
+  const TABLE = { basic: 'qt1', advanced: 'qt2', classic: 'qatt' };
 
-  // one parser per level: 1 Basic (qt1: every sign on its own), 2 Intermediate (qt2: pairs and a final on top), 3 Advanced (qt3: Intermediate with the Chi of m and n), 4 Classic (qatt, the table nearest the source)
-  const P = { 1: new VietnameseParser('qt1'), 2: new VietnameseParser('qt2'), 3: new VietnameseParser('qt3'), 4: new VietnameseParser('qatt') };
+  // one parser per level number: 1 Basic (qt1), 2 the stack alone (an inner table: what Advanced writes but for the Chi of m and n; not a level), 3 Advanced (qt2), 4 Classic (qatt)
+  const P = { 1: new VietnameseParser('qt1'), 2: new VietnameseParser('stack'), 3: new VietnameseParser('qt2'), 4: new VietnameseParser('qatt') };
   const code = (w, level) => { const r = P[level].parse(w); return r ? (r.qatt || r.hop || null) : null; };
   const syllable = (w, level) => { const c = code(w, level); return c ? QattText.syllable(c) : null; };
   const WORD = /[a-zA-ZàáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵÀ-Ỹ]+/g;

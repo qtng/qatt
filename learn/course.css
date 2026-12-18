@@ -93,3 +93,5 @@
 .frame .fb { display: inline-block; }
 .frame .fr { font-family: Georgia, serif; font-size: 1.9rem; }
 .frame .hl { color: var(--cinnabar); }
+.still [data-k="controls"], .still [data-k="hint"], .still .band { display: none !important; }   /* d-flex would win over hidden */
+.no-tools .tools { display: none !important; }   /* the font select once on a page */

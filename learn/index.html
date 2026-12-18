@@ -34,8 +34,8 @@
     .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
     .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
-    @media (max-width: 991.98px) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 575.98px) { .levels { grid-template-columns: 1fr; } }
+    /* the levels side by side, in order (each builds on the one before); on the phone one below the other */
+    @media (max-width: 767.98px) { .levels { grid-template-columns: 1fr; max-width: 26rem !important; } }
   </style>
 </head>
 <body>

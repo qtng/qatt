@@ -184,8 +184,11 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const OPEN_TONES = [['ma', ['má', 'mạ', 'mả', 'mã', 'ma', 'mà']], ['ba', ['bá', 'bạ', 'bả', 'bã', 'ba', 'bà']]];
   const PREFIXED = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'mơ', 'bơ', 'cô', 'mê', 'bê', 'thu'];
 
-  // Advanced 1: words without m, n (those are a Chi in Advanced, lesson 2)
-  const ONTOP = ['ba', 'hoa', 'đi', 'sông', 'xanh', 'các', 'sách', 'mát', 'đẹp', 'hai', 'cao', 'sáu'];
+  // Advanced 1: words without m, n (those are a Chi in Advanced, lesson 2), in three groups
+  const ADV_GROUPS = [
+    ['No final: no mark for ngang', 'Không âm cuối: thanh ngang không có dấu', 'Only the mark of ngang falls away; the other marks stay.', 'Chỉ dấu của thanh ngang bỏ đi; các dấu khác giữ nguyên.', ['ba', 'hoa', 'đi', 'xe', 'mẹ', 'cá']],
+    ['A final: on top', 'Có âm cuối: ở trên', 'The sign after goes on top of the pair.', 'Hình đứng sau đặt lên trên cặp hình.', ['sông', 'xanh', 'hai', 'cao', 'sáu', 'nhanh']],
+    ['The stops c, ch, t, p', 'Âm tắc c, ch, t, p', 'On top as well, and still only sắc or nặng.', 'Cũng đặt lên trên, và vẫn chỉ có sắc hoặc nặng.', ['các', 'học', 'sách', 'mạch', 'mát', 'một', 'đẹp', 'họp']]];
   const LESSONS = {
     basic1: {
       lead: ['What is this sign called?', 'Hình này tên là gì?'],
@@ -237,9 +240,15 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         root.append(intro('To save room the sign after goes on top: the whole word becomes one square. And the mark of ngang falls away: a word without a tone mark is ngang. The signs and the other tone marks stay as in Basic.',
           'Để tiết kiệm chỗ, hình đứng sau đặt lên trên: cả từ thành một ô. Và dấu của thanh ngang bỏ đi: từ không có dấu thanh là thanh ngang. Các hình và các dấu thanh khác vẫn như ở cấp Cơ bản.'));
         compare(root, 'cao', 1);
-        board(root, { build: () => [{ label: 'Words', vi: 'Từ', rows: ONTOP.filter(w => reads(w, 1) && reads(w, 3)).map(w => [{ glyph: W(w, 1), show: w, small: 'Basic', smallVi: 'Cơ bản', speak: w }, { glyph: W(w, 3), show: w, small: 'Advanced', smallVi: 'Nâng cao', speak: w }]) }] });
+        // three still lists, Basic on the left, Advanced on the right: the mark of ngang, the final on top, the stops
+        const pairsRows = ws => ws.filter(w => reads(w, 1) && reads(w, 3)).map(w => [{ glyph: W(w, 1), show: w, small: 'Basic', smallVi: 'Cơ bản', speak: w }, { glyph: W(w, 3), show: w, small: 'Advanced', smallVi: 'Nâng cao', speak: w }]);
+        ADV_GROUPS.forEach(([en, vi, leadEn, leadVi, ws], k) => {
+          part(root, en, vi, leadEn, leadVi);
+          board(root, { still: true, build: () => [{ label: en, vi, rows: pairsRows(ws) }] });
+          if (k) root.lastElementChild.classList.add('no-tools');   // the font select once
+        });
       },
-      pool: () => ONTOP.filter(w => reads(w)).map(w => ({ g: W(w), r: w }))
+      pool: () => ADV_GROUPS.flatMap(([, , , , ws], k) => ws.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: k })))
     },
     advanced2: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
