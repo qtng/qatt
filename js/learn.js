@@ -137,7 +137,7 @@ const Learn = (() => {
   const speak = text => { if (sound && text) withSpeaker(sp => sp.speak(text, 'auto', 0.8)); };   // read aloud (unless the sound of the board is off)
 
   // the board
-  const board = (root, { build, step = 2500, lesson = current, onRebuild, tabRows = 1 } = {}) => {
+  const board = (root, { build, step = 2500, lesson = current, onRebuild, tabRows = 1, still = false } = {}) => {   // still: only the list, no band, no playing, no reading aloud
     root.style.setProperty('--step', step / 1000 + 's');
     const html = `
       <div class="d-flex justify-content-center align-items-center gap-2 tools mb-3">
@@ -151,15 +151,16 @@ const Learn = (() => {
           <div class="tick" data-k="tick"></div>
         </div>
       </div>
-      <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+      <div class="d-flex justify-content-center align-items-center gap-3 mt-4" data-k="controls">
         <button type="button" class="btn btn-quiet round" data-k="prev" aria-label="Previous row" data-vi-aria-label="Dòng trước"><i class="bi bi-skip-backward-fill"></i></button>
         <button type="button" class="btn btn-cinnabar play" data-k="play" aria-label="Play" data-vi-aria-label="Phát"><i class="bi bi-play-fill"></i></button>
         <button type="button" class="btn btn-quiet round" data-k="next" aria-label="Next row" data-vi-aria-label="Dòng sau"><i class="bi bi-skip-forward-fill"></i></button>
         <button type="button" class="btn btn-quiet round" data-k="sound" aria-label="Sound on or off" data-vi-aria-label="Bật hoặc tắt tiếng"><i class="bi bi-volume-up-fill"></i></button>
       </div>
-      <p class="hint text-center mt-3 mb-0"><span data-vi="Nhấn vào một dòng để đến đó. Phím cách: phát / dừng, mũi tên: dòng và thẻ.">Click a row to go there. Space: play / pause, arrows: row and tab.</span></p>`;
+      <p class="hint text-center mt-3 mb-0" data-k="hint"><span data-vi="Nhấn vào một dòng để đến đó. Phím cách: phát / dừng, mũi tên: dòng và thẻ.">Click a row to go there. Space: play / pause, arrows: row and tab.</span></p>`;
     root.innerHTML = html;
     const $ = k => root.querySelector(`[data-k="${k}"]`);
+    if (still) { root.classList.add('still'); $('controls').hidden = $('hint').hidden = $('band').hidden = true; }
     let tabs = [], tabEls = [], rowEls = [], tab = 0, row = 0, playing = false, timer = null, started = false;   // started: the first click on a row or a tab also starts playing
 
     const restart = (e, cls) => { e.classList.remove(cls); void e.offsetWidth; e.classList.add(cls); };
@@ -190,7 +191,7 @@ const Learn = (() => {
         const cells = pair.map(item => { const c = el('div', 'g'); drawGlyph(c, item); return c; });
         const mid = el('div', 'pair'); mid.append(reading(pair[0]), el('span', 'dot', '·'), reading(pair[1]));
         div.append(cells[0], mid, cells[1]);
-        div.addEventListener('click', () => { row = r; pick(); });
+        if (!still) div.addEventListener('click', () => { row = r; pick(); });
         $('board').append(div);
         if (animate) restart(div, 'in');
         return { div, mid };
@@ -207,7 +208,7 @@ const Learn = (() => {
       tabEls = tabs.map((t, i) => {
         const b = el('button'); b.type = 'button'; b.setAttribute('role', 'tab');
         b.append(el('span', 'g', t.sample || ''), tr('span', 'n', t.label, t.vi));
-        b.addEventListener('click', () => { setTab(i, true); row = first(); pick(); });
+        b.addEventListener('click', () => { setTab(i, true); row = first(); if (!still) pick(); });
         $('marks').append(b);
         return b;
       });
@@ -271,7 +272,7 @@ const Learn = (() => {
     };
     const rebuild = animate => {
       tabs = build(parser).filter(t => t.rows.length);
-      drawTabs(); setTab(Math.min(tab, tabs.length - 1), animate); if (!started) row = first(); show(false, false);
+      drawTabs(); setTab(Math.min(tab, tabs.length - 1), animate); if (!started) row = first(); if (!still) show(false, false);
       if (onRebuild) onRebuild(parser);
     };
 
@@ -282,7 +283,7 @@ const Learn = (() => {
       sound = !sound; showSound();
       try { localStorage.setItem('qattLearnSound', sound ? '1' : '0'); } catch (e) {}
     });
-    document.addEventListener('keydown', e => {
+    if (!still) document.addEventListener('keydown', e => {
       if (e.target.closest('select, input, textarea, a, button')) return;   // a focused button gets Space itself
       if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
       else if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
