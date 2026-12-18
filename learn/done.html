@@ -17,6 +17,7 @@
   <style>
     .hero .badge-wrap { position: relative; width: 7.5rem; height: 7.5rem; margin: 0 auto 1rem; }
     .hero .badge-wrap img { width: 7.5rem; height: 7.5rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,.2)); animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+    .plain-badge { width: 7.5rem; height: 7.5rem; border-radius: 50%; background: var(--lv-bg); border: 3px solid var(--lv-line); color: var(--lv-text); display: grid; place-items: center; font-size: 3rem; animation: pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
     .badge-wrap .ring2 { position: absolute; inset: -.6rem; border-radius: 50%; border: 3px solid var(--cinnabar); animation: ring 1.2s ease-out .25s both; }
     .spark { position: absolute; left: 50%; top: 50%; width: .55rem; height: .55rem; border-radius: 50%; background: var(--cinnabar); animation: fly 1.1s ease-out .3s both; }
     @keyframes pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
@@ -41,15 +42,16 @@
 
   // what the level gives (all three are complete scripts)
   const SAYS = {
-    basic: ['You can write every Vietnamese word now, with 22 shapes and 6 tones.', 'Bây giờ bạn viết được mọi từ tiếng Việt, với 22 hình và 6 thanh.'],
+    basic: ['You can write every Vietnamese word now, with 22 signs and the tones, every sign on its own.', 'Bây giờ bạn viết được mọi từ tiếng Việt, với 22 hình và các thanh, mỗi hình đứng riêng.'],
+    intermediate: ['Shorter writing: initial and rhyme side by side in one square, the final on top.', 'Viết gọn hơn: phụ âm đầu và vần cạnh nhau trong một ô, âm cuối ở trên.'],
     advanced: ['Shorter writing: the finals m and n inside the character.', 'Viết gọn hơn: âm cuối m và n nằm trong chữ.'],
     classic: ['You read and write the whole Chi table and Hợp Thư, the writing nearest the table of the source.', 'Bạn đọc và viết cả bảng Chi và Hợp Thư, cách viết gần bảng gốc nhất.']
   };
 
   const mile = document.getElementById('mile');
   const wrap = el('div', 'badge-wrap');
-  const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 144;
-  wrap.append(img);
+  if (L.plain) { const c = el('div', 'plain-badge'); c.append(el('i', 'bi bi-flag-fill')); wrap.append(c); }   // the first level has no picture
+  else { const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 144; wrap.append(img); }
   if (all) {
     wrap.append(el('div', 'ring2'));
     for (let k = 0; k < 16; k++) { const s = el('i', 'spark'); s.style.setProperty('--a', (k * 22.5) + 'deg'); wrap.append(s); }
