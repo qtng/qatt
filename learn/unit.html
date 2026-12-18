@@ -149,93 +149,41 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     draw(false);
   };
 
-  // ---------- the stage (Basic 2 and 3): one word in qt1, its parts coloured by what they do (as animation 1 of chunom admin/animations.html):
-  // the sign in front (blue), the core sign with the tone mark (red, the mark amber), the sign after (green, Basic 3); a change slides the part in
-  const TONE_SET = [8, 1, 2, 3, 4, 5];   // qt1: 8 ngang, 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng
-  const TONE_LABEL = { 8: 'ngang', 1: 'sắc', 2: 'huyền', 3: 'hỏi', 4: 'ngã', 5: 'nặng' };
-  const STOP = new Set(['c', 'ch', 't', 'b']);   // the finals c, ch, t, p: only sắc or nặng
-  const PART = ['p-front', 'p-core', 'p-tone', 'p-after'];
-  // a qt1 glyph in coloured parts (also the quiz of Basic 2 and 3)
-  // the core and its tone mark stay in one box (the font sets the mark onto the core); every part is a span of its own
-  const paint = g => {
-    const cps = [...g], sp = k => el('span', PART[k], cps[k] || '');
-    const core = el('span', 'p-box'); core.append(sp(1), sp(2));
-    return [el('span', 'p-box', '').appendChild(sp(0)).parentNode, core, ...(cps[3] ? [el('span', 'p-box', '').appendChild(sp(3)).parentNode] : [])];
-  };
-  const stage = (root, { start, story, after = false }) => {
-    const st = { a: '', ...start };
-    const box = el('div', 'card-box stage');
-    const cap = el('p', 'stage-cap'), glyph = el('div', 'stage-glyph qa'), read = el('div', 'stage-read'), ctl = el('div', 'stage-ctl');
-    const nav = el('div', 'stage-nav');
+  // ---------- the frames (Basic 2 and 3): a short series of words, one below the other, as in a picture book; only what changed against the frame before
+  // is red (in the glyph and in the reading) and slides in when the frame comes into view (after animation 1 of chunom admin/animations.html); a tap reads the word
+  const frames = (root, steps) => {
+    const list = el('div', 'frames');
+    let prev = null;
     const glyphOf = x => QattText.syllable('~' + code(x.f) + ',' + code(x.c) + ',' + (x.a ? code(x.a) : '') + ',' + x.t);
     const readOf = x => { const g = glyphOf(x), w = g && QattText.reading(g, PB); return w && w !== '?' ? w : null; };
-    // the reading, its beginning blue and its end green where they can be told apart
-    const drawRead = w => {
-      read.replaceChildren();
-      if (!w) { read.append(t('span', 'none', 'no such word', 'không có từ này')); return; }
+    for (const [ch, en, vi] of steps) {
+      const st = { a: '', ...(prev || {}), ...ch }, w = readOf(st), g = glyphOf(st);
+      const changed = prev ? Object.keys(st).filter(k => st[k] !== prev[k]) : [];
+      const cps = [...g];
+      // the glyph: the sign in front, the core with its mark (one box: the font sets the mark onto the core), the sign after
+      const box = (...ks) => { const b = el('span', 'fb'); for (const k of ks) { const i = { f: 0, c: 1, t: 2, a: 3 }[k]; if (cps[i]) b.append(el('span', changed.includes(k) ? 'hl' : '', cps[i])); } return b; };
+      const glyph = el('div', 'fg qa'); glyph.append(box('f'), box('c', 't'), ...(st.a ? [box('a')] : []));
+      // the reading: its beginning (what the sign in front gives), the middle, the end (what the sign after gives)
       const rest = readOf({ ...st, f: 'z' }), core = st.a ? readOf({ ...st, a: '' }) : null;
-      let head = '', mid = w, tail = '';
-      if (rest && w.endsWith(rest) && rest !== w) { head = w.slice(0, w.length - rest.length); mid = rest; }
-      if (core && w.startsWith(core) && core !== w && (!head || core.startsWith(head))) { tail = w.slice(core.length); mid = mid.slice(0, mid.length - tail.length); }
-      read.append(el('span', 'p-front', head), el('span', 'p-core', mid), el('span', 'p-after', tail));
-      read.lang = 'vi';
-    };
-    const FROM = { f: [-.6, 0], c: [.6, 0], t: [0, -.5], a: [.6, 0] };
-    const draw = (changed = [], say = false) => {
-      if (st.a && STOP.has(st.a) && st.t !== 1 && st.t !== 5) st.t = 1;
-      const g = glyphOf(st), w = readOf(st);
-      glyph.replaceChildren(...paint(g || ''));
-      const box3 = { f: 0, c: 1, a: 2 };
-      for (const k of changed) {
-        if (k === 't') { const m = glyph.querySelector('.p-tone'); if (m) m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, easing: 'ease-out' }); continue; }   // the mark sits on the core: it fades in
-        const sp = glyph.children[box3[k]]; if (!sp) continue;
-        const [dx, dy] = FROM[k];
-        sp.animate([{ opacity: 0, transform: `translate(${dx}em, ${dy}em)` }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' });
-      }
-      box.classList.remove('glow'); void box.offsetWidth; box.classList.add('glow');
-      drawRead(w);
-      for (const c of controls) c.sync();
-      if (say && w) speak(w);
-    };
-    // a control: a label, the current value, arrows
-    const controls = [];
-    const control = (key, en, vi, values, show) => {
-      const row = el('div', 'spin ' + { f: 'p-front', c: 'p-core', t: 'p-tone', a: 'p-after' }[key]);
-      const prev = el('button', 'btn btn-quiet round'), next = el('button', 'btn btn-quiet round'), val = el('div', 'val');
-      prev.type = next.type = 'button'; prev.append(el('i', 'bi bi-chevron-left')); next.append(el('i', 'bi bi-chevron-right'));
-      prev.setAttribute('aria-label', en + ' −'); next.setAttribute('aria-label', en + ' +');
-      const allowed = () => key === 't' && st.a && STOP.has(st.a) ? [1, 5] : values;
-      const step = d => { const vs = allowed(), i = vs.indexOf(st[key]); st[key] = vs[(i + d + vs.length) % vs.length]; draw([key], true); };
-      prev.onclick = () => step(-1); next.onclick = () => step(1);
-      row.append(t('span', 'lab', en, vi), prev, val, next);
-      controls.push({ sync: () => val.replaceChildren(...show(st[key])) });
-      ctl.append(row);
-    };
-    const signShow = s => s ? [el('span', 'qa', shape(s)), el('span', 'nm', nameOf(s))] : [el('span', 'nm', '–')];
-    control('f', 'Sign in front', 'Hình đứng trước', SHAPES, signShow);
-    control('c', 'Core sign', 'Hình lõi', SHAPES, signShow);
-    control('t', 'Tone', 'Thanh', TONE_SET, k => { const g = el('span', 'qa'); g.append(el('span', 'mute', shape(st.c)), el('span', 'p-tone', [...QattText.syllable('~_,_,,' + k)][2])); return [g, el('span', 'nm', TONE_LABEL[k])]; });
-    if (after) control('a', 'Sign after', 'Hình đứng sau', ['', 'm', 'n', 'ng', 'nh', 'c', 'ch', 't', 'b', 's', 'v'], signShow);
-    // the story: a few steps, then the learner's own turn
-    let at = 0;
-    const back = el('button', 'btn btn-quiet btn-pill'), fwd = el('button', 'btn btn-cinnabar btn-pill');
-    back.type = fwd.type = 'button';
-    back.append(el('i', 'bi bi-arrow-left')); fwd.append(t('span', '', 'Next', 'Tiếp'), document.createTextNode(' '), el('i', 'bi bi-arrow-right'));
-    const go = (k, say) => {
-      at = k; const [ch, en, vi] = story[at];
-      // the story steps build on each other: apply all steps up to here
-      const prevSt = { ...st };
-      Object.assign(st, { a: '', ...start }); for (let i = 0; i <= at; i++) Object.assign(st, story[i][0]);
-      cap.replaceChildren(el('span', 'stage-num', (at + 1) + ' / ' + story.length), t('span', '', en, vi));
-      back.disabled = at === 0; fwd.disabled = at === story.length - 1;
-      draw(Object.keys(st).filter(k => st[k] !== prevSt[k]), say);
-    };
-    back.onclick = () => go(at - 1, true); fwd.onclick = () => go(at + 1, true);
-    nav.append(back, fwd);
-    glyph.title = 'Listen'; glyph.onclick = () => speak(readOf(st));
-    box.append(cap, glyph, read, nav, ctl);
-    root.append(box);
-    go(0, false);
+      let head = '', mid = w || '', tail = '';
+      if (rest && w && w.endsWith(rest) && rest !== w) { head = w.slice(0, w.length - rest.length); mid = rest; }
+      if (core && w && w.startsWith(core) && core !== w) { tail = w.slice(core.length); mid = mid.slice(0, mid.length - tail.length); }
+      const read = el('div', 'fr'); read.lang = 'vi';
+      read.append(el('span', changed.includes('f') ? 'hl' : '', head), el('span', changed.some(k => k === 'c' || k === 't') ? 'hl' : '', mid), el('span', changed.includes('a') ? 'hl' : '', tail));
+      const fr = el('div', 'frame');
+      fr.append(t('p', 'fc', en, vi), glyph, read);
+      fr.addEventListener('click', () => speak(w));
+      list.append(fr);
+      prev = st;
+    }
+    root.append(list);
+    // what changed slides in once, when the frame comes into view
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; io.unobserve(e.target);
+      e.target.querySelectorAll('.fg .hl').forEach(h => h.parentNode.animate([{ opacity: 0, transform: 'translateY(-.25em)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+      e.target.querySelectorAll('.fr .hl').forEach(h => h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 650, fill: 'backwards' }));
+    }), { threshold: .6 });
+    list.querySelectorAll('.frame').forEach(f => io.observe(f));
   };
 
   // ---------- the lessons: build(root) draws the page, pool() -> [{ g, r, group? }] for the quiz ----------
@@ -290,20 +238,17 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },
     basic2: {
-      lead: ['Which word is this?', 'Từ này là gì?'], paint: true,
+      lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('A word is two signs side by side, the second with a tone mark. The marked sign is the core of the word. The sign in front gives the beginning: the same sign twice reads its name, another sign in front swaps the beginning. Every word has a tone mark, ngang too (a small half circle).',
-          'Một từ là hai hình đứng cạnh nhau, hình thứ hai có dấu thanh. Hình có dấu là lõi của từ. Hình đứng trước cho phần đầu: cùng một hình hai lần thì đọc tên của nó, một hình khác đứng trước thì thay phần đầu. Từ nào cũng có dấu thanh, cả thanh ngang (một nửa vòng tròn nhỏ).'));
-        stage(root, {
-          start: { f: 'ng', c: 'ng', t: 8 },
-          story: [
-            [{ f: 'ng', c: 'ng', t: 8 }, 'nga in front of nga with a tone mark: the word is the name, nga.', 'nga đứng trước nga có dấu thanh: từ là tên của nó, nga.'],
-            [{ t: 2 }, 'Another tone mark: ngà.', 'Một dấu thanh khác: ngà.'],
-            [{ f: 'b' }, 'Another sign in front swaps the beginning: bu in front makes bà.', 'Một hình khác đứng trước thay phần đầu: bu đứng trước thành bà.'],
-            [{ f: 'm' }, 'mô in front: mà.', 'mô đứng trước: mà.'],
-            [{ c: 'm', t: 8 }, 'Another core: mô in front of mô reads its name, mô.', 'Một lõi khác: mô đứng trước mô đọc tên của nó, mô.'],
-            [{ f: 'b', t: 2 }, 'bu in front, huyền: bồ. Now try it yourself.', 'bu đứng trước, thanh huyền: bồ. Bây giờ bạn tự thử.']]
-        });
+        root.append(intro('A word is two signs side by side, the second with a tone mark. The marked sign is the core of the word. The sign in front gives the beginning: the same sign twice reads its name, another sign in front swaps the beginning. Every word has a tone mark, ngang too (a small half circle). Tap a word to hear it.',
+          'Một từ là hai hình đứng cạnh nhau, hình thứ hai có dấu thanh. Hình có dấu là lõi của từ. Hình đứng trước cho phần đầu: cùng một hình hai lần thì đọc tên của nó, một hình khác đứng trước thì thay phần đầu. Từ nào cũng có dấu thanh, cả thanh ngang (một nửa vòng tròn nhỏ). Nhấn vào một từ để nghe.'));
+        frames(root, [
+          [{ f: 'ng', c: 'ng', t: 8 }, 'The same sign twice, the second with a tone mark: the word is the name of the sign.', 'Cùng một hình hai lần, hình thứ hai có dấu thanh: từ là tên của hình.'],
+          [{ t: 2 }, 'Another tone mark: another tone.', 'Một dấu thanh khác: một thanh khác.'],
+          [{ f: 'b' }, 'Another sign in front: another beginning.', 'Một hình khác đứng trước: một phần đầu khác.'],
+          [{ f: 'm' }, 'And another one.', 'Thêm một hình nữa.'],
+          [{ c: 'm', f: 'm', t: 8 }, 'Another sign twice: its name.', 'Một hình khác hai lần: tên của nó.'],
+          [{ f: 'b', t: 2 }, 'Sign in front and tone changed.', 'Đổi hình đứng trước và thanh.']]);
       },
       pool: () => [...SHAPES.map(s => nameOf(s)), ...PREFIXED, ...OPEN_TONES.flatMap(([, ws]) => ws)].filter(w => reads(w))
         .map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
@@ -455,8 +400,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       grid.append(b);
       return b;
     });
-    const askEl = el('div', 'ask'); if (lesson.paint) askEl.append(...paint(item.g)); else askEl.textContent = item.g;
-    quizRoot.replaceChildren(count, dots, askEl, grid);
+    quizRoot.replaceChildren(count, dots, el('div', 'ask', item.g), grid);
   };
   const finish = dots => {
     const right = quiz.marks.filter(Boolean).length, passed = right >= PASS;

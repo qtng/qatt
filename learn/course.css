@@ -86,27 +86,11 @@
 .row-pair.one .pair { justify-content: flex-start; padding-left: 1.2rem; }
 .row-pair.one .r { align-items: flex-start; }
 
-/* the stage of Basic 2 and 3: one word, its parts coloured by what they do (as animation 1 of the admin page animations.html) */
-.p-front { color: #2a7fb8; } .p-core { color: #c0392b; } .p-tone { color: #d08a12; } .p-after { color: #2e8b57; }
-.stage { position: relative; text-align: center; padding: 1.2rem 1rem 1.4rem; margin: 1.2rem 0; color: var(--ink); }
-.stage::before { content: ""; position: absolute; left: 50%; top: 5.5rem; width: 16rem; height: 10rem; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(ellipse, color-mix(in srgb, #c0392b 14%, transparent), transparent 70%); opacity: 0; pointer-events: none; }
-.stage.glow::before { animation: stageGlow 1.4s ease-out; }
-@keyframes stageGlow { 30% { opacity: 1; } 100% { opacity: 0; } }
-.stage-cap { min-height: 3rem; margin: 0 auto .4rem; max-width: 30rem; font-size: .9rem; color: var(--bs-secondary-color); display: flex; gap: .6rem; justify-content: center; align-items: baseline; }
-.stage-num { font-size: .72rem; letter-spacing: .08em; color: var(--bs-secondary-color); white-space: nowrap; }
-.learn .stage-glyph { font-size: 7rem; line-height: 1.15; padding-bottom: .25em; cursor: pointer; position: relative; }
-.stage-glyph .p-box { display: inline-block; }
-.spin .mute { opacity: .3; }
-.stage-read { font-family: Georgia, serif; font-size: 2.4rem; min-height: 3.2rem; position: relative; }
-.stage-read .none { font-size: 1rem; color: var(--bs-secondary-color); font-family: var(--bs-body-font-family); }
-.stage-nav { display: flex; justify-content: center; gap: .6rem; margin: .6rem 0 1.2rem; }
-.stage-ctl { display: flex; flex-direction: column; gap: .4rem; align-items: center; border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent); padding-top: 1rem; }
-.spin { display: grid; grid-template-columns: 8.5rem 2.4rem 8rem 2.4rem; align-items: center; gap: .4rem; }
-.spin .lab { text-align: right; font-size: .82rem; color: var(--bs-secondary-color); }
-.spin .round { width: 2.4rem; height: 2.4rem; border-radius: 50%; padding: 0; }
-.spin .val { display: flex; align-items: center; justify-content: center; gap: .5rem; font-family: Georgia, serif; font-size: 1.15rem; }
-.learn .spin .val .qa { font-size: 2rem; }
-.spin.p-front .val, .spin.p-core .val, .spin.p-tone .val, .spin.p-after .val { color: inherit; }
-.spin .nm { min-width: 3rem; text-align: left; }
-@media (max-width: 576px) { .learn .stage-glyph { font-size: 5rem; } .spin { grid-template-columns: 6.2rem 2.2rem 6.6rem 2.2rem; } .spin .lab { font-size: .75rem; } }
-@media (prefers-reduced-motion: reduce) { .stage.glow::before { animation: none; } }
+/* the frames of Basic 2 and 3: one word each, one below the other; what changed against the frame before is red */
+.frames { display: flex; flex-direction: column; gap: 1rem; margin: 1.6rem auto; max-width: 26rem; }
+.frame { text-align: center; padding: 1rem 1rem 1.2rem; border-radius: 1rem; background: color-mix(in srgb, currentColor 3%, transparent); cursor: pointer; color: var(--ink); }
+.frame .fc { font-size: .9rem; color: var(--bs-secondary-color); margin: 0 0 .3rem; }
+.learn .frame .fg { font-size: 4.6rem; line-height: 1.1; padding-bottom: .2em; }
+.frame .fb { display: inline-block; }
+.frame .fr { font-family: Georgia, serif; font-size: 1.9rem; }
+.frame .hl { color: var(--cinnabar); }
