@@ -2,8 +2,7 @@
    here only the three levels and what learn/ does not have (the builder, the comparison, the end of a level). */
 
 /* the three levels, each its pastel colour (Bootstrap's subtle colours) and its picture */
-.lv-basic { --lv: var(--bs-secondary); --lv-bg: var(--bs-secondary-bg-subtle); --lv-line: var(--bs-border-color); --lv-text: var(--bs-secondary-color); }
-.lv-intermediate { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); --lv-text: var(--bs-success-text-emphasis); }
+.lv-basic { --lv: var(--bs-success); --lv-bg: var(--bs-success-bg-subtle); --lv-line: var(--bs-success-border-subtle); --lv-text: var(--bs-success-text-emphasis); }
 .lv-advanced { --lv: var(--bs-warning); --lv-bg: var(--bs-warning-bg-subtle); --lv-line: var(--bs-warning-border-subtle); --lv-text: var(--bs-warning-text-emphasis); }
 .lv-classic { --lv: var(--bs-danger); --lv-bg: var(--bs-danger-bg-subtle); --lv-line: var(--bs-danger-border-subtle); --lv-text: var(--bs-danger-text-emphasis); }
 .hero .lv-pic { width: 4.4rem; height: 4.4rem; display: block; margin: 0 auto .7rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
@@ -50,7 +49,7 @@
 .lv-head .count { margin-left: auto; font-size: .8rem; color: var(--bs-secondary-color); white-space: nowrap; }
 #content .lesson-card .g { background: var(--lv-bg); }
 #content .lesson-card.mile .g { font-family: var(--bs-body-font-family); font-size: 1.6rem; color: var(--lv-text); }
-.ladder { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: .5rem .8rem; align-items: center; max-width: 42rem; margin: 0 auto; padding: 1rem 1.2rem; color: var(--ink); }
+.ladder { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: .5rem .8rem; align-items: center; max-width: 42rem; margin: 0 auto; padding: 1rem 1.2rem; color: var(--ink); }
 .ladder .head { text-align: center; font-size: .78rem; letter-spacing: .06em; color: var(--lv-text); }
 .ladder .w { font-family: Georgia, serif; font-size: 1.2rem; }
 .ladder .cell { text-align: center; font-family: var(--qfont), sans-serif; font-size: 2rem; line-height: 1.2; opacity: .55; }

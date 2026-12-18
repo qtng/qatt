@@ -42,16 +42,15 @@
 
   // what the level gives (all three are complete scripts)
   const SAYS = {
-    basic: ['You can write every Vietnamese word now, with 22 signs and the tones, every sign on its own.', 'Bây giờ bạn viết được mọi từ tiếng Việt, với 22 hình và các thanh, mỗi hình đứng riêng.'],
-    intermediate: ['Shorter writing: initial and rhyme side by side in one square, the final on top.', 'Viết gọn hơn: phụ âm đầu và vần cạnh nhau trong một ô, âm cuối ở trên.'],
-    advanced: ['Shorter writing: the finals m and n inside the character.', 'Viết gọn hơn: âm cuối m và n nằm trong chữ.'],
+    basic: ['You can write every Vietnamese word now: 22 signs, a tone mark on every word, a sign in front or after where it is needed.', 'Bây giờ bạn viết được mọi từ tiếng Việt: 22 hình, dấu thanh trên mỗi từ, hình đứng trước hoặc sau khi cần.'],
+    advanced: ['Shorter writing: the final on top, the finals m and n inside the character.', 'Viết gọn hơn: âm cuối ở trên, âm cuối m và n nằm trong chữ.'],
     classic: ['You read and write the whole Chi table and Hợp Thư, the writing nearest the table of the source.', 'Bạn đọc và viết cả bảng Chi và Hợp Thư, cách viết gần bảng gốc nhất.']
   };
 
   const mile = document.getElementById('mile');
   const wrap = el('div', 'badge-wrap');
   if (L.plain) { const c = el('div', 'plain-badge'); c.append(el('i', 'bi bi-flag-fill')); wrap.append(c); }   // the first level has no picture
-  else { const img = el('img'); img.src = 'img/' + L.key + '.webp'; img.alt = ''; img.width = img.height = 144; wrap.append(img); }
+  else { const img = el('img'); img.src = Course.pic(L); img.alt = ''; img.width = img.height = 144; wrap.append(img); }
   if (all) {
     wrap.append(el('div', 'ring2'));
     for (let k = 0; k < 16; k++) { const s = el('i', 'spark'); s.style.setProperty('--a', (k * 22.5) + 'deg'); wrap.append(s); }
