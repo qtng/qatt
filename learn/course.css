@@ -80,3 +80,8 @@
 /* a board that is only a list (Learn.board still: true): no band, nothing is muted, nothing is clickable */
 .still .row-pair { cursor: default; }
 .still .row-pair .pair { opacity: 1; }
+
+/* a row of one item (a list instead of a pairing): the glyph on the left, its reading on the right */
+.row-pair.one { grid-template-columns: 1fr 1fr; }
+.row-pair.one .pair { justify-content: flex-start; padding-left: 1.2rem; }
+.row-pair.one .r { align-items: flex-start; }

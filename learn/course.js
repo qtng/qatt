@@ -13,11 +13,11 @@ const Course = (() => {
   // a lesson: [title, vi, about, about vi, sample (a word, or [shape, mark])]
   const LEVELS = [
     { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản', plain: true,
-      about: 'Every sign on its own: 22 signs with their names, and the tones.', aboutVi: 'Mỗi hình đứng riêng: 22 hình cùng tên của chúng, và các thanh.',
+      about: 'Every sign on its own: a tone makes a word, a sign in front or behind modifies it.', aboutVi: 'Mỗi hình đứng riêng: dấu thanh tạo thành từ, hình đứng trước hoặc sau điều chỉnh từ đó.',
       units: [
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
-        ['Tones: the mark of the rhyme', 'Thanh: dấu của vần', 'The tone follows the rhyme, so it shows which sign is the rhyme.', 'Thanh đứng sau vần, nên cho biết hình nào là vần.', 'má'],
-        ['Building syllables', 'Ghép âm tiết', 'Initial, rhyme with its tone, final: one after another.', 'Phụ âm đầu, vần có thanh, âm cuối: lần lượt từng hình.', 'cam'],
+        ['Tone makes the word', 'Thanh tạo thành từ', 'A sign with a tone mark is a word; a sign in front swaps its initial.', 'Hình có dấu thanh là một từ; hình đứng trước thay phụ âm đầu.', 'ba'],
+        ['A sign after: the final', 'Hình đứng sau: âm cuối', 'An optional sign after the tone mark adds the final.', 'Hình tùy chọn đứng sau dấu thanh thêm âm cuối.', 'cam'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
     { key: 'intermediate', level: 2, en: 'Intermediate', vi: 'Trung cấp',
       about: 'Shorter: initial and rhyme side by side in one square, the final on top.', aboutVi: 'Gọn hơn: phụ âm đầu và vần cạnh nhau trong một ô, âm cuối ở trên.',
