@@ -277,14 +277,14 @@ const NotesEditor = (() => {
   function convertText(text, parser) {
     const IDS_STACK = '\u2FF1', SEP = ' \u200C', COMBINER_CHAR = String.fromCodePoint(COMBINER), NEUTRAL_CHAR = String.fromCodePoint(NEUTRAL);
     // the QATT characters of a text read as Quốc Ngữ (after the decoding chosen): every cell by its reading, separated by SEP (a space and a zero width non-joiner U+200C behind it: the way back deletes this pair, a typed space has no ZWNJ and stays); other text as it is
-    // the orthographies qa1, qa2 write a stack of three: there a stack is one syllable and is read whole
+    // the orthographies qt2, qt3 write a stack of three: there a stack is one syllable and is read whole (qt1 has no stacks)
     const stacks = text => parser.simple || parser.hybrid ? [text] : text.split(COMBINER_CHAR);
     const readAsQuocNgu = text => stacks(text).map(piece => {
       let out = '', afterCell = false;
       for (const [part] of piece.matchAll(QattText.CELL_ANY)) {
         const read = /^[\u{F0000}-\u{F0099}]/u.test(part) ? QattText.reading(part, parser) : '?';
         const isCell = read !== '?';   // a cell without a reading (e.g. a pair with a letter of stroke 1) stays as it is, like any other character
-        if (isCell) out += (afterCell ? SEP : '') + read + (part.endsWith(NEUTRAL_CHAR) ? NEUTRAL_CHAR : '');   // the mark of the neutral tone stays behind the word
+        if (isCell) out += (afterCell ? SEP : '') + read + (part.endsWith(NEUTRAL_CHAR) && !(parser.simple && parser.simple.separate) ? NEUTRAL_CHAR : '');   // the mark of the neutral tone stays behind the word
         else out += (afterCell && /[\p{L}\p{N}]/u.test(part) ? SEP : '') + part;
         afterCell = isCell;
       }
