@@ -76,3 +76,7 @@
   .picker button.gap { margin-right: .3rem; }
   .built .res .qa { font-size: 3.2rem; }
 }
+
+/* a board that is only a list (Learn.board still: true): no band, nothing is muted, nothing is clickable */
+.still .row-pair { cursor: default; }
+.still .row-pair .pair { opacity: 1; }
