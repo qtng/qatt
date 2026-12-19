@@ -36,20 +36,21 @@
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
     /* the levels side by side, in order (each builds on the one before); on the phone one below the other */
     @media (max-width: 767.98px) { .levels { grid-template-columns: 1fr; max-width: 26rem !important; } }
-    /* the calligraphy course: a small card under Advanced, an arrow leads to it; rice paper, brush characters lying slanted behind a gradient (like the head of the Durand page) */
-    .calli { position: relative; overflow: hidden; display: block; text-decoration: none; color: #3a3226;
-      border: 2px solid #d9cfbb; border-radius: 1rem; padding: 1rem 1.2rem; min-height: 5.6rem; background: #f4efe4; transition: box-shadow .2s, transform .2s; }
-    .calli:hover { color: #3a3226; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); transform: translateY(-2px); }
+    /* the calligraphy course: a small card under Advanced, an arrow leads to it; like the head of the Durand page: brush characters on a sheet lying
+       in front of the reader, a shadow from the top, the title on the light part below */
     .calli-cell { grid-column: 2; grid-row: 2; margin-top: -2.2rem; justify-self: center; width: 86%; position: relative; }
     .calli-cell::before { content: "\2193"; position: absolute; top: -1.45rem; left: 50%; transform: translateX(-50%); color: var(--bs-secondary-color); font-size: 1.15rem; line-height: 1; }
-    .calli { isolation: isolate; }
-    .calli .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; }
-    .calli .deco .row { position: absolute; right: -1.6rem; top: -.4rem; display: flex; flex-wrap: nowrap; width: max-content; gap: .1rem; transform: rotate(-8deg) skewX(-18deg) scaleY(.78); transform-origin: 100% 0; }
-    .calli .deco img { width: 4.4rem; height: 4.4rem; filter: brightness(1.12) contrast(1.35); }
-    .calli .veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgba(244,239,228,1) 0%, rgba(244,239,228,.95) 45%, rgba(250,248,243,.55) 75%, rgba(255,255,255,.3) 100%); }
+    .calli { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; min-height: 8rem; text-decoration: none; color: #3a3226;
+      border: 2px solid #d9cfbb; border-radius: 1rem; padding: .8rem 1.2rem; background: #f4efe4; transition: box-shadow .2s, transform .2s; }
+    .calli:hover { color: #3a3226; box-shadow: 0 .3rem 1rem rgba(0,0,0,.12); transform: translateY(-2px); }
+    .calli .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; perspective: 360px; perspective-origin: 50% 0; mix-blend-mode: multiply; opacity: .8; }
+    .calli .deco .sheet { position: absolute; left: 50%; bottom: -1.2rem; display: grid; grid-template-columns: repeat(5, 5.4rem); gap: .2rem .8rem; transform: translateX(-50%) rotateX(32deg) rotateZ(-2deg); transform-origin: 50% 100%; }
+    .calli .deco img { width: 5.4rem; height: 5.4rem; filter: brightness(1.12) contrast(1.35); }
+    .calli .veil { position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(40,34,26,.55) 0%, rgba(58,50,38,.15) 35%, rgba(244,239,228,.35) 52%, rgba(250,248,243,.94) 68%, #fbfaf6 100%); }
     .calli .txt { position: relative; z-index: 2; }
-    .calli b { font-family: Georgia, serif; font-weight: 400; font-size: 1.3rem; display: block; }
-    .calli small { color: #7a6e5a; font-size: .85rem; }
+    .calli b { font-family: Georgia, serif; font-weight: 400; font-size: 1.3rem; display: block; line-height: 1.1; }
+    .calli small { color: #6a5f4c; font-size: .85rem; }
     .levels > .lv-classic { grid-column: 3; grid-row: 1; }
     @media (max-width: 767.98px) { .calli-cell, .levels > .lv-classic { grid-column: auto; grid-row: auto; } }
   </style>
@@ -105,8 +106,8 @@
     // after Advanced: the calligraphy course (requires Advanced)
     if (L.key === 'advanced') {
       const c = el('a', 'calli'); c.href = '/learn/calligraphy.html';
-      const deco = el('div', 'deco'), row = el('div', 'row');
-      for (const k of ['example-hai', 'example-làm', 'example-an', 'example-em']) { const i = el('img'); i.src = '/img/can/' + k + '.jpg'; i.alt = ''; row.append(i); }
+      const deco = el('div', 'deco'), row = el('div', 'sheet');
+      for (const k of ['example-em', 'example-hai', 'example-làm', 'example-an', 'example-ai', 'example-an', 'example-ai', 'example-em', 'example-hai', 'example-làm']) { const i = el('img'); i.src = '/img/can/' + k + '.jpg'; i.alt = ''; row.append(i); }
       deco.append(row); deco.setAttribute('aria-hidden', 'true');
       const tx = el('div', 'txt'); tx.append(tr(el('b', '', 'Calligraphy'), 'Thư pháp'), el('small', '', 'Văn Đạo'));
       c.append(deco, el('div', 'veil'), tx); const cell = el('div', 'calli-cell'); cell.append(c); levels.append(cell);
