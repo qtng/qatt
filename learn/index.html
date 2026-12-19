@@ -109,7 +109,7 @@
       const deco = el('div', 'deco'), row = el('div', 'row');
       for (const k of ['example-hai', 'example-làm', 'example-an', 'example-em']) { const i = el('img'); i.src = '/img/can/' + k + '.jpg'; i.alt = ''; row.append(i); }
       deco.append(row); deco.setAttribute('aria-hidden', 'true');
-      const tx = el('div', 'txt'); tx.append(tr(el('b', '', 'Calligraphy'), 'Thư pháp'), el('small', '', 'Văn Đạo'));
+      const tx = el('div', 'txt'); tx.append(tr(el('b', '', 'Calligraphy'), 'Thư pháp'));
       c.append(deco, el('div', 'veil'), tx); const cell = el('div', 'calli-cell'); cell.append(c); levels.append(cell);
     }
   }
