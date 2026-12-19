@@ -163,3 +163,16 @@
 .v3 .blk.ex .item .disc { border-radius: 1.3rem; width: auto; min-width: 5.6rem; padding: 0 .8rem; }
 .v3 .blk.ex .item .disc.wide { border-radius: 1.3rem; }
 .v3 .blk.ex .items.fixed .disc { width: min(5.6rem, 18.5cqi); min-width: 0; height: min(4.8rem, 16cqi); padding: 0; border-radius: min(1.3rem, 4.6cqi); }
+
+/* Advanced 1 and 2: the comparison in a black box like the animations; signs without a Chi are greyed out */
+.merge-box.cmpbox { flex-direction: row; align-items: center; justify-content: center; gap: 1.6rem; cursor: default; }
+.cmpbox .side { text-align: center; }
+.cmpbox .side small { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: #fff; opacity: .6; margin-bottom: .2rem; }
+.learn .cmpbox .side .qa { display: block; font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.05; color: #fff; }
+.learn .cmpbox .side.now .qa { color: #9be15d; }
+.cmpbox .side b { font-family: Georgia, serif; font-weight: 400; font-size: 1.1rem; color: #fff; opacity: .6; }
+.cmpbox .arrow { color: #fff; opacity: .5; font-size: 1.5rem; }
+.items .item.off { opacity: .3; }
+/* the last row stands in the middle (Advanced 1 and 2: 22 signs in 6 columns) */
+.items.fixed.center { display: flex; flex-wrap: wrap; justify-content: center; }
+.items.fixed.center .item { flex: 0 0 calc(100% / var(--cols)); }

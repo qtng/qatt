@@ -60,7 +60,7 @@
   // the same words on the three levels (what is new in a level stands out)
   const ladder = document.getElementById('ladder');
   ladder.append(el('div'), ...Course.LEVELS.map(L => { const h = t('div', 'head lv-' + L.key, L.en, L.vi); return h; }));
-  for (const w of ['ba', 'cam', 'sông', 'học']) {
+  for (const w of ['ba', 'cam', 'tin', 'sông', 'học']) {
     ladder.append(el('div', 'w', w));
     let prev = null;
     for (const L of Course.LEVELS) { const g = Course.write(w, L.level); ladder.append(el('div', 'cell' + (prev !== null && g !== prev ? ' new' : ''), g)); prev = g; }

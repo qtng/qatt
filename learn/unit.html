@@ -171,7 +171,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   // the items: a glyph in a circle (a rounded box when it is wider than one em), its reading, a small line below
   const items = (parent, list, cols) => {   // cols: a fixed number of columns (the sizes then follow the width of the block)
     const g = el('div', 'items' + (cols ? ' fixed' : ''));
-    if (cols) g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+    if (cols) { g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; g.style.setProperty('--cols', cols); }
     for (const x of list) {
       const it = el('div', 'item'), d = el('div', 'disc'), q = x.node || el('span', 'qa', x.g), r = el('b', '', x.r);
       r.lang = 'vi'; d.append(q); it.append(d, r);
@@ -373,6 +373,37 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     ['Numbers', 'Số', ['một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười']],
   ];
   const wordItems = (words, level = lv) => words.filter(w => reads(w, level)).map(w => ({ glyph: W(w, level), show: w, speak: w }));
+  // Advanced 1 and 2 (the new look): one final inside the character. A black box compares a word in Basic and in Advanced; the components are all the signs with the
+  // mark of the final (a sign without such a Chi is greyed out); then examples
+  const chiLesson = (c, cap, word, words) => ({
+    quiet: true,
+    lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
+    build(root) {
+      const cmp = section(root, 'Basic and Advanced', 'Cơ bản và Nâng cao', 'blk-intro');
+      const box = el('div', 'merge-box cmpbox');
+      const side = (level, now) => { const L = Course.byLevel(level), d = el('div', 'side' + (now ? ' now' : '')); d.append(t('small', '', L.en, L.vi), el('div', 'qa', W(word, level)), el('b', '', word)); return d; };
+      box.append(side(1), el('span', 'arrow', '→'), side(lv, true));
+      cmp.append(box);
+      cmp.append(c === 'm'
+        ? intro('The final m moves into the character: a marking stroke on the sign, a Chi, instead of a sign on top. A Chi is a syllable too, with the initial of its sign: lơm, ngam.',
+          'Âm cuối m vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: lơm, ngam.')
+        : intro('The final n moves into the character as well: a marking stroke, mostly at the bottom, instead of a sign on top. Again a Chi is a syllable with the initial of its sign: lơn, ngan.',
+          'Âm cuối n cũng vào trong chữ: một nét đánh dấu, phần lớn ở dưới, thay cho hình ở trên. Chi lại là một âm tiết với phụ âm đầu của hình nó: lơn, ngan.'));
+      const comp = section(root, 'Signs with the ' + cap + ' mark', 'Các hình có dấu ' + cap);
+      const list = PAIRS.flat().map(sh => {
+        const x = chiOf(sh, c, 3);
+        return x && !x.hop ? { g: x.g, r: x.name, small: x.rhyme } : { g: shape(sh), r: nameOf(sh), off: true };
+      });
+      const g = items(comp, list, 6);
+      g.classList.add('center');   // the last row stands in the middle
+      [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
+      if (list.some(x => x.off)) comp.append(intro('Signs in grey have no Chi with ' + c + ': the final stays a sign on top, as in Basic.', 'Các hình màu xám không có Chi với ' + c + ': âm cuối vẫn là hình ở trên, như ở cấp Cơ bản.'));
+      const ex = section(root, 'Examples', 'Ví dụ', 'ex');
+      items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
+    },
+    pool: () => [...chiPool(3, [c]), ...words.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
+  });
+
   const reading = level => ({
     lead: ['Which word is this?', 'Từ này là gì?'],
     build(root) {
@@ -460,21 +491,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       },
       pool: () => TONE_SETS.flatMap((set, k) => set.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: k })))
     },
-    advanced1: {
-      lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
-      build(root) {
-        root.append(intro('The finals m and n move into the character: a marking stroke on the sign, a Chi, instead of a sign on top. The mark is mostly on top for m, at the bottom for n. A Chi is a syllable too, with the initial of its sign: ngam, ngan. Everything else stays as in Basic.',
-          'Âm cuối m và n vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Dấu phần lớn ở trên với m, ở dưới với n. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: ngam, ngan. Mọi thứ khác giữ như ở cấp Cơ bản.'));
-        compare(root, 'cam', 1);
-        board(root, { tabRows: 2, build: () => PAIRS.map(([a, b]) => ({ label: nameOf(a), sample: shape(a), rows: ['m', 'n'].map(c => [chiItem(a, c, 3), chiItem(b, c, 3)]).filter(r => r.some(i => i.speak)) })) });
-        const pairsRows = ws => ws.filter(w => reads(w, 1) && reads(w, 3)).map(w => [{ glyph: W(w, 1), show: w, small: 'Basic', smallVi: 'Cơ bản', speak: w }, { glyph: W(w, 3), show: w, small: 'Advanced', smallVi: 'Nâng cao', speak: w }]);
-        part(root, 'In words', 'Trong từ', 'Basic on the left, Advanced on the right.', 'Bên trái Cơ bản, bên phải Nâng cao.');
-        board(root, { still: true, build: () => [{ label: 'Words', vi: 'Từ', rows: pairsRows(['cam', 'can', 'năm', 'sân', 'tim', 'tin', 'thơm', 'con', 'đêm', 'lên']) }] });
-        root.lastElementChild.classList.add('no-tools');
-      },
-      pool: () => [...chiPool(3, ['m', 'n']), ...'cam can nam năm sân lên đêm tim tin thơm con hơn mềm buồn'.split(' ').filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
-    },
-    advanced2: reading(3),
+    advanced1: chiLesson('m', 'M', 'cam', 'cam năm tim thơm đêm tám cơm kem sấm tôm mềm lúm'.split(' ')),
+    advanced2: chiLesson('n', 'N', 'tin', 'can sân tin con lên hơn bàn nhân tên đèn bún sen'.split(' ')),
     classic1: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {

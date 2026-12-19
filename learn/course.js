@@ -6,7 +6,7 @@ Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
   Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (1 to 4); other characters stay
   Course.shape(s, mark)       a shape alone (mark 1..6: with its marking stroke)
-  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn7)
+  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn8)
 Needs parser.js and qatt-text.js.
 */
 const Course = (() => {
@@ -22,8 +22,8 @@ const Course = (() => {
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
       about: 'Shorter: the finals m and n inside the character.', aboutVi: 'Gọn hơn: âm cuối m và n nằm trong chữ.',
       units: [
-        ['Chi: the finals m and n in the character', 'Chi: âm cuối m và n trong chữ', 'A marking stroke instead of a sign on top.', 'Một nét đánh dấu thay cho hình ở trên.', 'cam'],
-        ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'năm']] },
+        ['Chi: the final M', 'Chi: âm cuối M', 'A marking stroke instead of a sign on top.', 'Một nét đánh dấu thay cho hình ở trên.', 'cam'],
+        ['Chi: the final N', 'Chi: âm cuối N', 'The same for n, mostly at the bottom.', 'Tương tự cho n, phần lớn ở dưới.', 'tin']] },
     { key: 'classic', level: 4, en: 'Classic', vi: 'Cổ điển', optional: true,
       about: 'The whole Chi table, Hợp Thư and 8 tones: the writing nearest the source.', aboutVi: 'Cả bảng Chi, Hợp Thư và 8 thanh: cách viết gần bản gốc nhất.',
       units: [
@@ -56,7 +56,7 @@ const Course = (() => {
   const sampleOf = u => Array.isArray(u.sample) ? shape(...u.sample) : write(u.sample, u.level.level);
 
   // progress: { <n>: true }
-  const KEY = 'qattLearn7';   // 2026-12-19: Basic in four lessons (no reading lesson), Advanced in two, new numbers: the progress starts again (before: qattLearn6, 5, 4, 3, 2)
+  const KEY = 'qattLearn8';   // 2026-12-19: Basic in four lessons (no reading lesson), Advanced in two, new numbers: the progress starts again (before: qattLearn6, 5, 4, 3, 2)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const isDone = n => !!load()[n];
   const done = n => { const p = load(); p[n] = true; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
