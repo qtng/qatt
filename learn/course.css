@@ -157,3 +157,5 @@
 .items.fixed small { font-size: min(.78rem, 3.4cqi); }
 /* a final in its upper position over a grey circle (Basic 3, drawn by topGlyph): the size of a sign */
 .learn .items .disc .qa.top { display: grid; place-items: center; line-height: 1; }
+/* examples have no fill (only the components are filled with the colour of the level): the circle keeps its double ring */
+.v3 .blk.ex .item .disc { background: transparent; }
