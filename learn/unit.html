@@ -408,7 +408,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
       // an arrow between two items: N: the word with m, the same word with n (both Advanced); M: the word in Basic, the same word in Advanced
       const pairs = c === 'n' ? NPAIRS.filter(([a, b]) => reads(a, 3) && reads(b, 3)).map(([a, b]) => [{ g: W(a, 3), r: a }, { g: W(b, 3), r: b }])
-        : words.filter(w => reads(w, 1) && reads(w, 3)).slice(0, 6).map(w => [{ g: W(w, 1), r: w }, { g: W(w, 3), r: w }]);
+        : words.filter(w => reads(w, 1) && reads(w, 3)).slice(0, 6).map(w => [{ g: W(w, 1) }, { g: W(w, 3), r: w }]);   // the same reading on both sides: only the right one is labelled
       const pg = el('div', 'items pairx');
       for (const [l, r] of pairs) { const p = el('div', 'px'); p.append(itemOf(l), el('span', 'arrow', '→'), itemOf(r)); pg.append(p); }
       ex.append(pg);
