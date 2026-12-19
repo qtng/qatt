@@ -117,9 +117,9 @@ The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on 
   para(r, 'A word is written part by part, each part with one calm, unbroken movement of the brush:',
     'Một chữ được viết từng phần, mỗi phần bằng một đường bút điềm tĩnh, không đứt quãng:');
   const ul = el('ul', 'calli-p');
-  [['The initial', 'Phụ âm đầu', 'the sign of the initial. A word that is the name of its sign has none.', 'hình của phụ âm đầu. Chữ là tên của hình thì không có phần này.'],
-   ['The rhyme', 'Phần vần', 'the sign of the rhyme.', 'hình của vần.'],
-   ['The final', 'Âm cuối', 'if the word has a final, its mark or its sign.', 'nếu chữ có âm cuối, nét hoặc hình của nó.'],
+  [['The initial', 'Phụ âm đầu', 'the sign of the initial. A word that is the name of its sign has none.', 'con chữ của phụ âm đầu. Chữ là tên của con chữ thì không có phần này.'],
+   ['The rhyme', 'Phần vần', 'the sign of the rhyme.', 'con chữ của vần.'],
+   ['The final', 'Âm cuối', 'if the word has a final, its mark or its sign.', 'nếu chữ có âm cuối, nét hoặc con chữ của nó.'],
    ['The tone', 'Thanh điệu', 'if a tone mark exists, decide on its placement and place it last.', 'nếu chữ có dấu thanh, xác định vị trí đặt dấu và đặt dấu sau cùng.']]
     .forEach(([h, hv, b, bv]) => { const li = el('li'); li.append(t('b', '', h, hv), document.createTextNode(': '), t('span', '', b, bv)); ul.append(li); });
   r.append(ul);
@@ -135,10 +135,10 @@ The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on 
   lrow(pr(0), codas); lrow(pr(1), pr(2)); lrow(pr(3), pr(4)); lrow(pr(5), pr(6)); lrow(pr(7, 'grey'), pr(8, 'grey')); lrow(pr(9, 'pink'), pr(10, 'pink'));
   l.append(band);
   para(l, 'The 22 signs you know, each with its name. With the brush they become organic and flowing; the small sign at the top is the sign as the font draws it. The two dark lanterns are the finals i/y and u/o, written as a line in one flow (see Writing the final).',
-    'Vẫn là 22 hình bạn đã biết, mỗi hình có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; hình nhỏ ở trên cùng là hình theo phông chữ. Hai chiếc đèn lồng sẫm màu là âm cuối i/y và u/o, được viết thành một nét liền mạch (xem phần Viết âm cuối).', 'mt-3');
+    'Vẫn là 22 con chữ bạn đã biết, mỗi con chữ có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; con chữ nhỏ ở trên cùng là con chữ theo phông chữ. Hai chiếc đèn lồng sẫm màu là âm cuối i/y và u/o, được viết thành một nét liền mạch (xem phần Viết âm cuối).', 'mt-3');
 
   // ---- A word from its signs
-  const w = section('A word from its signs', 'Một chữ từ các hình');
+  const w = section('A word from its signs', 'Một chữ từ các con chữ');
   const wordCard = (parts, res, big) => {
     const box = el('div', 'merge-box word'), b = el('div', 'build');
     parts.forEach(([k, lab], i) => { if (i) b.append(el('span', 'op', '+')); const d = el('div', 'part'); d.append(img(k, ''), el('span', '', lab.toUpperCase())); b.append(d); });
@@ -160,7 +160,7 @@ The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on 
   sub('The final N', 'Âm cuối N');
   citems(f, [{ k: 'n-dot', r: 'N' }], 1);
   para(f, 'The final n is no sign of its own but a mark on the sign of the rhyme, a dot. Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
-    'Âm cuối n không là hình riêng mà là một nét trên hình của vần: một dấu chấm. Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.', 'mt-3');
+    'Âm cuối n không là con chữ riêng mà là một nét trên con chữ của vần: một dấu chấm. Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.', 'mt-3');
   figs([['example-an', 'an']]);
   sub('The final M', 'Âm cuối M', 'mt-4');
   citems(f, [{ k: 'm-dot', r: 'M' }], 1);
@@ -169,17 +169,17 @@ The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on 
   figs([['example-em', 'em'], ['example-làm', 'làm']]);
   const line = (en, vi, k, en2, vi2) => { const p = el('p', 'calli-p mt-3'); p.append(t('span', '', en, vi), document.createTextNode(' '), img(k, 'inl'), document.createTextNode(' '), t('span', '', en2, vi2)); f.append(p); };
   sub('The final I/Y', 'Âm cuối I/Y', 'mt-4');
-  line('The final i or y is a wavy line resembling the sign si', 'Âm cuối i hoặc y là một nét lượn sóng giống như hình si',
+  line('The final i or y is a wavy line resembling the sign si', 'Âm cuối i hoặc y là một nét lượn sóng giống như con chữ si',
     's', 'and is written in one flow with the rhyme. Be creative, as long as the wave stays recognizable.', 'và được viết liền một mạch với vần. Hãy sáng tạo, miễn là nét lượn sóng vẫn nhận ra được.');
   figs([['cursive-hai', 'hai']]);
   sub('The final U/O', 'Âm cuối U/O', 'mt-4');
-  line('The final u or o is a line crossed as in the sign vo', 'Âm cuối u hoặc o là một nét được gạch chéo như trong hình vo',
+  line('The final u or o is a line crossed as in the sign vo', 'Âm cuối u hoặc o là một nét được gạch chéo như trong con chữ vo',
     'v', 'and is written in one flow with the rhyme.', 'và được viết liền một mạch với vần.');
   figs([['cursive-hảo', 'hảo']]);
   sub('The other finals', 'Các âm cuối khác', 'mt-4');
   citems(f, [['ng', 'NG'], ['nh', 'NH'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH']].map(([k, r]) => ({ k, r, small: '(' + nameOf(k) + ')' })), 3);
   para(f, 'The other finals are a sign of their own: the sign whose initial is the final; p is bu.',
-    'Các âm cuối khác là một hình riêng: hình có phụ âm đầu là âm cuối đó; p là bu.', 'mt-3');
+    'Các âm cuối khác là một con chữ riêng: con chữ có phụ âm đầu là âm cuối đó; p là bu.', 'mt-3');
   f.append(t('p', 'note', '☝ Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
     '☝ Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
 

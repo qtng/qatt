@@ -390,10 +390,10 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       cmp.append(box);
       cmp.append(c === 'm'
         ? intro('The final m moves into the character: a marking stroke on the sign, a Chi, instead of a sign on top. A Chi is a syllable too, with the initial of its sign: lơm, ngam.',
-          'Âm cuối m vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: lơm, ngam.')
+          'Âm cuối m vào trong chữ: một nét đánh dấu trên con chữ, gọi là Chi, thay cho con chữ ở trên. Chi cũng là một âm tiết, với phụ âm đầu của chính con chữ đó: lơm, ngam.')
         : intro('The final n is a Chi too: the same sign, but the marking stroke is at another place. With m the stroke sits on top (cam), with n it sits mostly at the bottom (can). Again a Chi is a syllable with the initial of its sign: lơn, ngan.',
-          'Âm cuối n cũng là Chi: cùng một hình, nhưng nét đánh dấu ở chỗ khác. Với m nét nằm ở trên (cam), với n phần lớn nằm ở dưới (can). Chi lại là một âm tiết với phụ âm đầu của hình nó: lơn, ngan.'));
-      const comp = section(root, 'Signs with the ' + cap + ' mark', 'Các hình có dấu ' + cap);
+          'Âm cuối n cũng là Chi: cùng một con chữ, nhưng nét đánh dấu ở chỗ khác. Với m nét nằm ở trên (cam), với n phần lớn nằm ở dưới (can). Chi lại là một âm tiết với phụ âm đầu của chính con chữ đó: lơn, ngan.'));
+      const comp = section(root, 'Signs with the ' + cap + ' mark', 'Các con chữ có dấu ' + cap);
       const mark = SHAPES.map(sh => chiOf(sh, c, 3)).find(x => x && x.mark).mark;   // the mark of this final
       const list = PAIRS.flat().map(sh => {
         const x = chiOf(sh, c, 3);
@@ -426,7 +426,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const box = el('div', 'merge-box cmpbox'), side = (level, now) => { const L = Course.byLevel(level), d = el('div', 'side' + (now ? ' now' : '')); d.append(t('small', '', L.en, L.vi), el('div', 'qa', W(o.word, level)), el('b', '', o.word)); return d; };
       box.append(side(3), el('span', 'arrow', '→'), side(lv, true));
       cmp.append(box, intro(...o.intro));
-      const comp = section(root, 'Signs with the ' + o.cap + ' mark', 'Các hình có dấu ' + o.cap);
+      const comp = section(root, 'Signs with the ' + o.cap + ' mark', 'Các con chữ có dấu ' + o.cap);
       const find = sh => { for (const c of o.codas) { const x = chiOf(sh, c, lv); if (x) return x; } return null; };
       const mark = SHAPES.map(find).find(x => x && x.mark).mark;
       let hop = false;
@@ -440,7 +440,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const g = items(comp, list, 6);
       g.classList.add('center');
       [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
-      if (hop) comp.append(t('p', 'foot', '* ông, ong, ung and uông are not a Chi but Hợp Thư: the sign of the consonant alone, with a stroke.', '* ông, ong, ung và uông không phải Chi mà là Hợp Thư: chỉ hình của phụ âm, thêm một nét.'));
+      if (hop) comp.append(t('p', 'foot', '* ông, ong, ung and uông are not a Chi but Hợp Thư: the sign of the consonant alone, with a stroke.', '* ông, ong, ung và uông không phải Chi mà là Hợp Thư: chỉ con chữ của phụ âm, thêm một nét.'));
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
       const pg = el('div', 'items pairx');
       for (const w of o.words.filter(w => reads(w, 3) && reads(w, lv) && W(w, 3) !== W(w, lv))) {
@@ -473,16 +473,16 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const LESSONS = {
     basic1: {
       quiet: true,
-      lead: ['What is this sign called?', 'Hình này tên là gì?'],
+      lead: ['What is this sign called?', 'Con chữ này tên là gì?'],
       build(root) {
         const ex = PAIRS[1];
-        const intro1 = section(root, '22 signs', '22 hình', 'blk-intro');
+        const intro1 = section(root, '22 signs', '22 con chữ', 'blk-intro');
         scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [6, 8, 8]);
         intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
-          '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
+          '22 con chữ cho 22 phụ âm đầu của tiếng Việt. Mỗi con chữ là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
         const comp = section(root, '11 pairs', '11 cặp');
         pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [1, 2, 2, 2, 2, 2]);
-        comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các hình đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
+        comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các con chữ đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
       },
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },
@@ -491,10 +491,10 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         const N = nameOf;
-        const intro2 = section(root, 'Two signs, one word', 'Hai hình, một từ', 'blk-intro');
+        const intro2 = section(root, 'Two signs, one word', 'Hai con chữ, một từ', 'blk-intro');
         merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
         intro2.append(intro('A sign alone is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
-          'Một hình đứng một mình là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
+          'Một con chữ đứng một mình là một từ: tên của nó. Hai con chữ làm thành một từ trong một ô: con chữ đầu cho phần đầu, con chữ sau cho phần còn lại. Nhấn vào hình ảnh để xem ngay ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ', 'ex');
         const two = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'bô', 'cô', 'tô', 'bơ', 'mơ', 'thơ', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
         const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
@@ -509,10 +509,10 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       build(root) {
         // a word as its syllable without the final and the sign of the final (its name): ban = ba + nâ, đẹp = đẹ + bu
         const parts = w => { const [on, rh, cd, tn] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,' + tn), PB), nameOf(shapeOf(cd))]; };
-        const intro3 = section(root, 'A sign on top: the final', 'Hình ở trên: âm cuối', 'blk-intro');
+        const intro3 = section(root, 'A sign on top: the final', 'Con chữ ở trên: âm cuối', 'blk-intro');
         merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đẹp'].map(w => [...parts(w), w]));
         intro3.append(intro('A sign on top adds a final: the sound its name begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson).',
-          'Một hình đặt lên trên thêm âm cuối: âm mà tên của hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
+          'Một con chữ đặt lên trên thêm âm cuối: âm mà tên của con chữ bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
         // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
         const fin = section(root, 'The finals', 'Âm cuối');
         const FINALS = [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']];
@@ -532,7 +532,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const nodes = toneMarks();
         items(comp, TONES5.map(([n, q], i) => ({ node: nodes[i], r: n, small: q })), 5);
         comp.append(intro('Five marks change the tone of a word. The sign stays, only the mark changes, and with it the word. Ngang, the level tone, has no mark.',
-          'Năm dấu làm đổi thanh của một từ. Hình giữ nguyên, chỉ dấu thay đổi, và từ cũng đổi theo. Thanh ngang, thanh bằng, không có dấu.'));
+          'Năm dấu làm đổi thanh của một từ. Con chữ giữ nguyên, chỉ dấu thay đổi, và từ cũng đổi theo. Thanh ngang, thanh bằng, không có dấu.'));
         const ex = section(root, 'Examples', 'Ví dụ', 'ex');
         items(ex, TONE_SETS.flatMap(set => set.map((w, i) => ({ g: W(w), r: w, small: TONES5[i][0] }))), 5);
       },
@@ -542,13 +542,13 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     advanced2: chiLesson('n', 'N', 'tin', 'can sân tin con lên hơn bàn nhân tên đèn bún sen'.split(' ')),
     classic1: classicFinal({ codas: ['ng', 'nh'], cap: 'NG / NH', word: 'bang', words: ['bang', 'tăng', 'xanh', 'thanh', 'lạnh', 'đứng'],
       intro: ['In Classic the finals ng and nh are a Chi too: a marking stroke on the sign instead of a sign on top. It is the same stroke for both, the sign decides whether it is ng (bang) or nh (xanh). A Chi is a syllable with the initial of its sign: ngang, lanh.',
-        'Ở cấp Cổ điển âm cuối ng và nh cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên. Cả hai dùng cùng một nét, hình quyết định đó là ng (bang) hay nh (xanh). Chi là một âm tiết với phụ âm đầu của hình nó: ngang, lanh.'] }),
+        'Ở cấp Cổ điển âm cuối ng và nh cũng là Chi: một nét đánh dấu trên con chữ thay cho con chữ ở trên. Cả hai dùng cùng một nét, con chữ quyết định đó là ng (bang) hay nh (xanh). Chi là một âm tiết với phụ âm đầu của chính con chữ đó: ngang, lanh.'] }),
     classic2: classicFinal({ codas: ['v'], cap: 'U/O', word: 'cao', words: ['cao', 'sau', 'nâu', 'lều', 'tiêu', 'hiểu'],
       intro: ['The finals u and o are a Chi too: a marking stroke on the sign instead of a sign on top (cao, sau). A Chi is a syllable with the initial of its sign: lưu, nâu.',
-        'Âm cuối u và o cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên (cao, sau). Chi là một âm tiết với phụ âm đầu của hình nó: lưu, nâu.'] }),
+        'Âm cuối u và o cũng là Chi: một nét đánh dấu trên con chữ thay cho con chữ ở trên (cao, sau). Chi là một âm tiết với phụ âm đầu của chính con chữ đó: lưu, nâu.'] }),
     classic3: classicFinal({ codas: ['s'], cap: 'I/Y', word: 'tai', words: ['tai', 'bay', 'cây', 'tôi', 'mới', 'với'],
       intro: ['The finals i and y are a Chi too: a marking stroke on the sign instead of a sign on top (tai, bay). A Chi is a syllable with the initial of its sign: lơi, ngai.',
-        'Âm cuối i và y cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên (tai, bay). Chi là một âm tiết với phụ âm đầu của hình nó: lơi, ngai.'] }),
+        'Âm cuối i và y cũng là Chi: một nét đánh dấu trên con chữ thay cho con chữ ở trên (tai, bay). Chi là một âm tiết với phụ âm đầu của chính con chữ đó: lơi, ngai.'] }),
     classic4: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
@@ -571,7 +571,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         root.append(intro('ông, ong, ung, uông: the shape of the consonant alone, with a marking stroke. A tab for every pair of shapes, its rows the four rhymes on both. With the tones 6 and 7 the same for ôc, oc, uc, uôc: học, đọc.',
-          'ông, ong, ung, uông: chỉ hình của phụ âm, thêm một nét đánh dấu. Mỗi cặp hình một thẻ, các dòng là bốn vần trên cả hai hình. Với thanh 6 và 7 cũng thế cho ôc, oc, uc, uôc: học, đọc.'));
+          'ông, ong, ung, uông: chỉ con chữ của phụ âm, thêm một nét đánh dấu. Mỗi cặp con chữ một thẻ, các dòng là bốn vần trên cả hai con chữ. Với thanh 6 và 7 cũng thế cho ôc, oc, uc, uôc: học, đọc.'));
         compare(root, 'không', 3);
         // as learn/hop-thu.html
         const KINDS = ['ông', 'ong', 'ung', 'uông'];
