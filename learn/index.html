@@ -45,6 +45,7 @@
     .calli { isolation: isolate; }
     .calli .deco { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: multiply; }
     .calli .deco .row { position: absolute; right: -.6rem; top: -.4rem; display: flex; flex-wrap: nowrap; width: max-content; gap: 0; transform: rotate(-8deg) skewX(-18deg) scaleY(.78); transform-origin: 100% 0; }
+    .calli .deco .row.r2 { top: 2.6rem; right: .8rem; }
     .calli .deco img + img { margin-left: -1.5rem; }
     .calli .deco img { width: 4.4rem; height: 4.4rem; filter: brightness(1.12) contrast(1.35); }
     .calli .veil { position: absolute; inset: 0; z-index: 1; background: linear-gradient(100deg, rgba(244,239,228,1) 0%, rgba(244,239,228,.95) 45%, rgba(250,248,243,.55) 75%, rgba(255,255,255,.3) 100%); }
@@ -106,9 +107,11 @@
     // after Advanced: the calligraphy course (requires Advanced)
     if (L.key === 'advanced') {
       const c = el('a', 'calli'); c.href = '/learn/calligraphy.html';
-      const deco = el('div', 'deco'), row = el('div', 'row');
-      for (const k of ['example-hai', 'example-làm', 'example-an', 'example-em']) { const i = el('img'); i.src = '/img/can/' + k + '.jpg'; i.alt = ''; row.append(i); }
-      deco.append(row); deco.setAttribute('aria-hidden', 'true');
+      const deco = el('div', 'deco');
+      for (const [cls, ks] of [['row', ['example-hai', 'example-làm', 'example-an', 'example-em']], ['row r2', ['example-em', 'example-ai', 'example-hai', 'example-làm', 'example-an']]]) {
+        const row = el('div', cls); for (const k of ks) { const i = el('img'); i.src = '/img/can/' + k + '.jpg'; i.alt = ''; row.append(i); } deco.append(row);
+      }
+       deco.setAttribute('aria-hidden', 'true');
       const tx = el('div', 'txt'); tx.append(tr(el('b', '', 'Calligraphy'), 'Thư pháp'), el('small', '', 'Văn Đạo'));
       c.append(deco, el('div', 'veil'), tx); const cell = el('div', 'calli-cell'); cell.append(c); levels.append(cell);
     }
