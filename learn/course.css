@@ -155,3 +155,6 @@
 .learn .items.fixed .disc .qa { font-size: min(2.6rem, 9cqi); }
 .items.fixed b { font-size: min(1.15rem, 4.4cqi); }
 .items.fixed small { font-size: min(.78rem, 3.4cqi); }
+/* a final in its upper position (Basic 3, cut out of a cell by topGlyph): larger than a full sign, it is only half a square high */
+.learn .items .disc .qa.top { font-size: 4.2rem; line-height: 1; display: grid; place-items: center; }
+.learn .items.fixed .disc .qa.top { font-size: min(4.2rem, 14.5cqi); }

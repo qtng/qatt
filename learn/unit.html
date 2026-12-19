@@ -173,7 +173,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     const g = el('div', 'items' + (cols ? ' fixed' : ''));
     if (cols) g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
     for (const x of list) {
-      const it = el('div', 'item'), d = el('div', 'disc'), q = el('span', 'qa', x.g), r = el('b', '', x.r);
+      const it = el('div', 'item'), d = el('div', 'disc'), q = x.node || el('span', 'qa', x.g), r = el('b', '', x.r);
       r.lang = 'vi'; d.append(q); it.append(d, r);
       if (x.small) { const sm = el('small', '', x.small); sm.lang = 'vi'; it.append(sm); }
       g.append(it);
@@ -183,6 +183,45 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     const wide = () => g.querySelectorAll('.disc').forEach(d => { const q = d.firstChild; d.classList.toggle('wide', q.getBoundingClientRect().width > parseFloat(getComputedStyle(q).fontSize) * 1.2); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(wide);
     return g;
+  };
+  // a final alone in its upper position. The fonts know it only inside a finished cell (a real sign, the combiner, the final), so the cell is drawn with the sign l
+  // as a placeholder into a canvas and the final is cut out: from the first row above the placeholder up to the top of the ink, as wide as the ink. Measured for
+  // every final separately (another font may put them at another height): from the bottom up the rows are blank, ink (the placeholder, l: three vertical strokes),
+  // blank (the gap), ink (the final, which may have blank rows of its own: m, p): only the end of the first run of ink counts. The result is a canvas in em.
+  const topCache = {};
+  const topGlyph = sh => {
+    const box = el('span', 'qa top'), S = 300;
+    const done = async () => {
+      const cs = getComputedStyle(box);
+      const probe = shape('l') + String.fromCodePoint(0xF009B) + shape(sh);
+      try { await document.fonts.load(S + 'px ' + cs.fontFamily, probe); } catch (e) {}
+      let m = topCache[sh + cs.fontFamily];
+      if (!m) {
+        const B = 0xF0000, W = 2 * S, H = 2 * S, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = S + 'px ' + cs.fontFamily; x.textBaseline = 'alphabetic';
+        x.fillText(shape('l') + String.fromCodePoint(B + 155) + shape(sh), S * .3, S * 1.4);
+        const d = x.getImageData(0, 0, W, H).data, ink = y => { for (let i = 0; i < W; i++) if (d[(y * W + i) * 4] < 128) return true; return false; };
+        let y = H - 1; while (y >= 0 && !ink(y)) y--;      // blank below the placeholder
+        const bottom = y; while (y >= 0 && ink(y)) y--;     // the placeholder: the first run of ink
+        const cut = y;                                       // the first blank row above it
+        while (y >= 0 && !ink(y)) y--;                       // the gap
+        if (bottom < 0 || y < 0) return;
+        let top = y; for (let k = y; k >= 0; k--) if (ink(k)) top = k;   // the highest row of ink
+        let x0 = W, x1 = 0; for (let k = top; k <= cut; k++) for (let i = 0; i < W; i++) if (d[(k * W + i) * 4] < 128) { if (i < x0) x0 = i; if (i > x1) x1 = i; }
+        m = topCache[sh + cs.fontFamily] = { c, x0: x0 - 3, y0: top - 3, w: x1 - x0 + 7, h: cut - top + 4 };
+      }
+      const out = document.createElement('canvas'); out.width = m.w; out.height = m.h;
+      const o = out.getContext('2d', { willReadFrequently: true }); o.drawImage(m.c, m.x0, m.y0, m.w, m.h, 0, 0, m.w, m.h);
+      // black on white becomes the colour of the text on blank (the darkness is the opacity)
+      const img = o.getImageData(0, 0, m.w, m.h), px = img.data, rgb = (cs.color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+      for (let i = 0; i < px.length; i += 4) { px[i + 3] = 255 - px[i]; px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; }
+      o.putImageData(img, 0, 0);
+      out.style.cssText = 'width:' + m.w / S + 'em;height:' + m.h / S + 'em;display:block';
+      box.append(out);
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(done)));   // when the box is in the page
+    return box;
   };
   // pairs of items: two that belong together in one rounded box, each with its reading below; in centred rows of the given counts (11 pairs: the first alone, then two in a row, four signs)
   const pairItems = (parent, list, rows) => {
@@ -352,7 +391,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
         const fin = section(root, 'The finals', 'Âm cuối');
         const FINALS = [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']];
-        items(fin, FINALS.map(([s, q]) => ({ g: shape(s), r: q, small: '(' + nameOf(s) + ')' })), 5);   // the final above, the name of the sign below
+        items(fin, FINALS.map(([s, q]) => ({ node: topGlyph(s), r: q, small: '(' + nameOf(s) + ')' })), 5);   // the final above, the name of the sign below
         const ex = section(root, 'Examples', 'Ví dụ');
         const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bạc', 'một', 'đẹp'].filter(w => reads(w));
         items(ex, WS.map(w => { const [a, b] = parts(w); return { g: W(w), r: w, small: a + ' + ' + b }; }));
