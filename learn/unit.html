@@ -169,8 +169,9 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     return b;
   };
   // the items: a glyph in a circle (a rounded box when it is wider than one em), its reading, a small line below
-  const items = (parent, list) => {
-    const g = el('div', 'items');
+  const items = (parent, list, cols) => {   // cols: a fixed number of columns (the sizes then follow the width of the block)
+    const g = el('div', 'items' + (cols ? ' fixed' : ''));
+    if (cols) g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
     for (const x of list) {
       const it = el('div', 'item'), d = el('div', 'disc'), q = el('span', 'qa', x.g), r = el('b', '', x.r);
       r.lang = 'vi'; d.append(q); it.append(d, r);
@@ -350,6 +351,10 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đẹp'].map(w => [...parts(w), w]));
         intro3.append(intro('A sign on top adds a final: the sound its name begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson).',
           'Một hình đặt lên trên thêm âm cuối: âm mà tên của hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
+        // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
+        const fin = section(root, 'The finals', 'Âm cuối');
+        const FINALS = [['m', 'm'], ['n', 'n'], ['ng', 'ng'], ['nh', 'nh'], ['s', 'i · y'], ['b', 'p'], ['t', 't'], ['c', 'c'], ['ch', 'ch'], ['v', 'u · o']];
+        items(fin, FINALS.map(([s, q]) => ({ g: shape(s), r: nameOf(s), small: '–' + q })), 5);
         const ex = section(root, 'Examples', 'Ví dụ');
         const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bạc', 'một', 'đẹp'].filter(w => reads(w));
         items(ex, WS.map(w => { const [a, b] = parts(w); return { g: W(w), r: w, small: a + ' + ' + b }; }));
