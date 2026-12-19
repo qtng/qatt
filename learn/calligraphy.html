@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calligraphy · Learn QATT</title>
-  <meta name="robots" content="noindex">
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/vendor/bootstrap-icons/bootstrap-icons.min.css">
   <link rel="stylesheet" href="https://chunom.org/chunom/css/site.css">
@@ -65,7 +64,7 @@
 <body class="lv-calli">
 <header class="hero pt-5 pb-4">
   <div class="container text-center">
-    <div class="kicker mb-2"><span class="lv-name" data-vi="Thư pháp">Calligraphy</span> · <span data-vi="Bản nháp">Draft</span></div>
+    <div class="kicker mb-2"><span class="lv-name" data-vi="Thư pháp">Calligraphy</span></div>
     <h1 class="mb-3">Văn Đạo</h1>
     <p class="lead mx-auto mb-0"><span data-vi="Thư pháp với Quốc Âm Tân Tự. Cần học trước cấp Nâng cao.">Calligraphy with Quốc Âm Tân Tự. Requires Advanced.</span></p>
   </div>
@@ -77,7 +76,7 @@
 
 <script>
 /*
-DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on Advanced (qt2): the names of the signs, m and n as a mark, i/y and u/o as a line in one flow, the other finals as a sign. Technique and philosophy only, no meditation. The brush forms are the images of /img/can/.
+The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on Advanced (qt2): the names of the signs, m and n as a mark, i/y and u/o as a line in one flow, the other finals as a sign. Technique and philosophy only, no meditation. The brush forms are the images of /img/can/.
 */
 (() => {
   document.body.classList.add('v3');
@@ -187,30 +186,6 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): b
   const c = section('The continuous flow', 'Dòng chảy liên tục');
   para(c, 'Văn Đạo is a cursive style: the initial and the rhyme can merge into a single, continuous stroke. Visualize the entire connected form before the brush touches the paper. Then let the brush link the initial and the rhyme without leaving the paper, lift it, and place the tone mark last.',
     'Văn Đạo thiên về lối thảo thư, nơi phụ âm đầu và vần có thể hòa quyện thành một nét bút liên tục duy nhất. Hãy quán tưởng toàn bộ hình dáng liền mạch của chữ trước khi ngọn bút chạm giấy. Rồi để ngọn bút nối liền phụ âm đầu và vần mà không rời mặt giấy, nhấc bút lên, và đặt dấu thanh sau cùng.');
-  // ---- Cursive shorthand forms of the signs (the tutorial: l, n, t reduced; names as in Basic)
-  const k = section('Cursive shorthand forms', 'Các dạng viết tắt của Thảo thư');
-  para(k, 'Cursive operates on a systematic grammar of fluid lines and reductions rather than random scribble. Here are important shorthand forms that are often used. When a sign stands on its own (no initial and rhyme in one square), it is normally not shortened.',
-    'Thảo thư vận hành dựa trên một quy tắc có hệ thống của những đường nét uyển chuyển và sự giản lược, chứ không phải là những nét vẽ tùy tiện. Dưới đây là những dạng viết tắt quan trọng thường được sử dụng. Khi một hình đứng độc lập (không ghép phụ âm đầu và vần trong một ô), nó thường giữ nguyên và không bị giản lược.');
-  const red = el('div', 'pairx items mt-2');
-  [['l', 'simple-l'], ['n', 'simple-n'], ['t', 'simple-t']].forEach(([a, b]) => {
-    const p = el('div', 'px'), one = (k2, lab) => { const it = el('div', 'it text-center'); const d = el('div'); d.append(img(k2)); d.firstChild.style.width = '4.2rem'; it.append(d); if (lab) it.append(el('b', '', lab)); return it; };
-    p.append(one(a, nameOf(a)), el('span', 'arrow', '→'), one(b)); red.append(p);
-  });
-  k.append(red);
-  const opt = el('p', 'calli-p mt-3');
-  opt.append(t('span', '', 'Optionally the signs trư', 'Theo tùy chọn, các hình trư'), document.createTextNode(' '), el('span', 'qa', Course.shape('tr')), document.createTextNode(' '),
-    t('span', '', 'and đưa', 'và đưa'), document.createTextNode(' '), el('span', 'qa', Course.shape('d')), document.createTextNode(' '),
-    t('span', '', 'may be reduced to T and ⊥, except if standing alone.', 'có thể được giản lược thành T và ⊥, ngoại trừ khi đứng độc lập.'));
-  k.append(opt);
-
-  // ---- Writing rules
-  const wr = section('Writing rules', 'Bút pháp và quy tắc');
-  const rl = el('ul', 'calli-p');
-  [['No duplication: if initial and rhyme are the same sign, the second one is omitted (the word is the name of the sign).', 'Không lặp lại: nếu phụ âm đầu và vần là cùng một hình, hình thứ hai được lược bỏ (chữ là tên của hình).'],
-   ['quốc is written as quấc: the rhyme is the sign tuâ.', 'Chữ "quốc" được viết thành "quấc": vần là hình tuâ.'],
-   ['anh and ach take the sign lơ for the rhyme (ơ + nh, ơ + ch).', 'anh và ach dùng hình lơ cho vần (ơ + nh, ơ + ch).']]
-    .forEach(([en, vi]) => { const li = el('li'); li.append(t('span', '', en, vi)); rl.append(li); });
-  wr.append(rl);
 })();
 </script>
 </body>
