@@ -24,16 +24,20 @@
     .calli-p b { color: var(--lv-text); }
     .note { background: #e3f4f7; color: #0b5560; border-radius: .7rem; padding: .8rem 1rem; margin: 1rem 0 0; text-align: left; }
     .learn h3.sub { font-size: .95rem; font-weight: 600; text-align: left; margin: 1.2rem 0 .8rem; }
-    /* the letters: pairs as in Basic 1, the brush form with the sign of the font above it */
-    .cpairs { container-type: inline-size; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
-    .cpairs .row2 { display: flex; gap: 4cqi; justify-content: center; }
-    .cpair { display: flex; width: min(44cqi, 13rem); border-radius: min(8cqi, 1.6rem); background: var(--lv-bg); border: 1px solid var(--lv-line); padding: .6rem .3rem .5rem;
-      box-shadow: inset 0 0 0 3px var(--bs-body-bg), inset 0 0 0 4px var(--lv-line), 0 2px 4px rgba(0,0,0,.1); }
-    .cpair .half { flex: 1; display: flex; flex-direction: column; align-items: center; }
-    .cpair .half + .half { border-left: 1px solid var(--lv-line); }
-    .learn .cpair .qa { font-size: min(4.6cqi, 1.1rem); line-height: 1; color: var(--lv-text); opacity: .7; }
-    .cpair .brush { width: min(17cqi, 4.6rem); height: min(17cqi, 4.6rem); }
-    .cpair b { font-family: Georgia, serif; font-weight: 400; font-size: min(4.4cqi, 1.1rem); }
+    /* the letters: lanterns on a dark band (after the tutorial), in pairs; the second of a pair hangs a little lower */
+    .lamps { container-type: inline-size; background: #293960; border-radius: 1.2rem; padding: 1.4rem .4rem 1.6rem; display: flex; flex-direction: column; gap: .9rem; }
+    .lamps .lrow { display: flex; justify-content: center; gap: 7cqi; }
+    .lamps .lpair { display: flex; gap: 1.5cqi; }
+    .plate { width: min(19cqi, 5.2rem); border-radius: 100px; padding: .45rem .2rem 1rem; text-align: center; background: cornsilk; color: #3a3226;
+      box-shadow: -2px -12px 16px 2px inset rgba(100,100,150,.3), 4px 4px 24px rgba(0,0,0,.25); }
+    .plate:nth-child(even) { transform: translate(-3px, 5px) scale(.92); }
+    .plate.grey { background: #e2e3e5; } .plate.pink { background: #f8d7da; }
+    .plate.black { background: #000; color: #fff; } .plate.red { background: #dc3545; color: #fff; }
+    .learn .plate .qa { display: block; font-size: min(4cqi, 1rem); line-height: 1.1; opacity: .6; }
+    .learn .plate.black .qa, .learn .plate.red .qa { color: #fff; }
+    .plate .brush { width: 78%; margin: .1rem auto 0; }
+    .plate.black .brush, .plate.red .brush { filter: brightness(1.12) contrast(1.35) invert(1); mix-blend-mode: screen; }
+    .plate b { display: block; font-weight: 600; font-size: min(3.6cqi, .9rem); letter-spacing: .5px; }
     /* components: a brush form in a circle */
     .citems { container-type: inline-size; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 0; }
     .citems .it { flex: 0 0 calc(100% / var(--cols, 5)); display: flex; flex-direction: column; align-items: center; text-align: center; }
@@ -121,12 +125,17 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): b
   r.append(ul);
   // ---- The letters: the 22 signs with their names (as in Basic), the brush form below the sign of the font
   const l = section('The letters', 'Các con chữ');
-  const cp = el('div', 'cpairs');
-  const pairBox = pr => { const d = el('div', 'cpair'); for (const s of pr) { const h = el('div', 'half'); h.append(el('span', 'qa', Course.shape(s)), img(s), el('b', '', nameOf(s))); h.lastChild.lang = 'vi'; d.append(h); } return d; };
-  [[0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]].forEach(ix => { const row = el('div', 'row2'); ix.forEach(i => row.append(pairBox(PAIRS[i]))); cp.append(row); });
-  l.append(cp);
-  para(l, 'The 22 signs you know, each with its name. With the brush they become organic and flowing; the small sign above each one is the sign as the font draws it.',
-    'Vẫn là 22 hình bạn đã biết, mỗi hình có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; hình nhỏ phía trên là hình theo phông chữ.', 'mt-3');
+  const band = el('div', 'lamps');
+  const plate = (s, cls, name) => { const d = el('div', 'plate' + (cls ? ' ' + cls : '')); d.append(el('span', 'qa', Course.shape(s)), img(s), el('b', '', name || nameOf(s))); d.lastChild.lang = 'vi'; return d; };
+  const pairOf = (list, cls) => { const p = el('div', 'lpair'); list.forEach(([s, name]) => p.append(plate(s, cls, name))); return p; };
+  const pr = (i, cls) => pairOf(PAIRS[i].map(s => [s]), cls);
+  const lrow = (...pairs) => { const r = el('div', 'lrow'); r.append(...pairs); band.append(r); };
+  // the first row: the pair lơ uơ and the two finals written as a line, i/y (like si) and u/o (like vo)
+  const codas = el('div', 'lpair'); codas.append(plate('s', 'black', '…i/y'), plate('v', 'red', '…u/o'));
+  lrow(pr(0), codas); lrow(pr(1), pr(2)); lrow(pr(3), pr(4)); lrow(pr(5), pr(6)); lrow(pr(7, 'grey'), pr(8, 'grey')); lrow(pr(9, 'pink'), pr(10, 'pink'));
+  l.append(band);
+  para(l, 'The 22 signs you know, each with its name. With the brush they become organic and flowing; the small sign at the top is the sign as the font draws it. The two dark lanterns are the finals i/y and u/o, written as a line in one flow (see Writing the final).',
+    'Vẫn là 22 hình bạn đã biết, mỗi hình có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; hình nhỏ ở trên cùng là hình theo phông chữ. Hai chiếc đèn lồng sẫm màu là âm cuối i/y và u/o, được viết thành một nét liền mạch (xem phần Viết âm cuối).', 'mt-3');
 
   // ---- A word from its signs
   const w = section('A word from its signs', 'Một chữ từ các hình');
