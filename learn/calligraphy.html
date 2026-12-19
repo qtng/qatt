@@ -182,6 +182,45 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
   s.append(last);
   s.append(t('p', 'note', '☝ Cursive is a very dynamic art form. Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
     '☝ Thảo thư là một loại hình nghệ thuật ngập tràn sinh khí. Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
+
+  // ---- Advanced: how the marks of n and m are written (texts of the tutorial; the NG mark of the tutorial is a Chi of Classic and is left out)
+  const advN = el('div', 'adv'), anh = el('h3'); anh.append(t('span', '', 'The mark N', 'Nét N'), badge()); advN.append(anh);
+  para(advN, 'Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
+    'Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.');
+  const amh = el('h3', 'mt-3'); amh.append(t('span', '', 'The mark M', 'Nét M'), badge()); advN.append(amh);
+  para(advN, 'For words ending in M the mark is at the top right corner. It starts thin and ends thick, and the stroke points sidewards or slightly upwards, never downwards.',
+    'Với các chữ kết thúc bằng M, nét nằm ở góc trên bên phải. Nét bắt đầu mảnh và kết thúc đậm, hướng sang ngang hoặc hơi chếch lên, không bao giờ chúc xuống.');
+  f.append(advN);
+
+  // ---- The continuous flow (text of the tutorial)
+  const c = section('The continuous flow', 'Dòng chảy liên tục');
+  para(c, 'Thiền calligraphy is a cursive style: the initial and the rhyme can merge into a single, continuous stroke. When the brush does not leave the paper, the breath must not break. Inhale deeply and visualize the entire connected form. Exhale in one long, steady breath as the brush seamlessly links the initial and the rhyme. Pause, inhale again, and place the tone mark on the final exhalation.',
+    'Thư pháp Thiền thiên về lối thảo thư, nơi phụ âm đầu và vần có thể hòa quyện thành một nét bút liên tục duy nhất. Khi ngọn bút chưa rời mặt giấy, hơi thở cũng không được đứt quãng. Hít sâu và quán tưởng toàn bộ hình dáng liền mạch của chữ. Thở ra bằng một hơi dài và đều đặn khi ngọn bút kết nối mượt mà giữa phụ âm đầu và vần. Ngừng lại, hít vào một lần nữa, và hạ dấu thanh vào nhịp thở ra cuối cùng.');
+
+  // ---- Cursive shorthand forms of the signs (the tutorial: l, n, t reduced; names as in Basic)
+  const k = section('Cursive shorthand forms', 'Các dạng viết tắt của Thảo thư');
+  para(k, 'Cursive operates on a systematic grammar of fluid lines and reductions rather than random scribble. Here are important shorthand forms that are often used. When a sign stands on its own (no initial and rhyme in one square), it is normally not shortened.',
+    'Thảo thư vận hành dựa trên một quy tắc có hệ thống của những đường nét uyển chuyển và sự giản lược, chứ không phải là những nét vẽ tùy tiện. Dưới đây là những dạng viết tắt quan trọng thường được sử dụng. Khi một hình đứng độc lập (không ghép phụ âm đầu và vần trong một ô), nó thường giữ nguyên và không bị giản lược.');
+  const red = el('div', 'pairx items mt-2');
+  [['l', 'simple-l'], ['n', 'simple-n'], ['t', 'simple-t']].forEach(([a, b]) => {
+    const p = el('div', 'px'), one = (k2, lab) => { const it = el('div', 'it text-center'); const d = el('div'); d.append(img(k2)); d.firstChild.style.width = '4.2rem'; it.append(d); if (lab) it.append(el('b', '', lab)); return it; };
+    p.append(one(a, nameOf(a)), el('span', 'arrow', '→'), one(b)); red.append(p);
+  });
+  k.append(red);
+  const opt = el('p', 'calli-p mt-3');
+  opt.append(t('span', '', 'Optionally the signs trư', 'Theo tùy chọn, các hình trư'), document.createTextNode(' '), el('span', 'qa', Course.shape('tr')), document.createTextNode(' '),
+    t('span', '', 'and đưa', 'và đưa'), document.createTextNode(' '), el('span', 'qa', Course.shape('d')), document.createTextNode(' '),
+    t('span', '', 'may be reduced to T and ⊥, except if standing alone.', 'có thể được giản lược thành T và ⊥, ngoại trừ khi đứng độc lập.'));
+  k.append(opt);
+
+  // ---- Writing rules (the rules of the tutorial that hold in Basic; -nh as -ng and anh as ơng belong to the table of the tutorial and are left out)
+  const wr = section('Writing rules', 'Bút pháp và quy tắc');
+  const rl = el('ul', 'calli-p');
+  [['No duplication: if initial and rhyme are the same sign, the second one is omitted (the word is the name of the sign).', 'Không lặp lại: nếu phụ âm đầu và vần là cùng một hình, hình thứ hai được lược bỏ (chữ là tên của hình).'],
+   ['quốc is written as quấc: the rhyme is the sign tuâ.', 'Chữ "quốc" được viết thành "quấc": vần là hình tuâ.'],
+   ['anh and ach take the sign lơ for the rhyme (ơ + nh, ơ + ch).', 'anh và ach dùng hình lơ cho vần (ơ + nh, ơ + ch).']]
+    .forEach(([en, vi]) => { const li = el('li'); li.append(t('span', '', en, vi)); rl.append(li); });
+  wr.append(rl);
 })();
 </script>
 </body>
