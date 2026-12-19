@@ -399,7 +399,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const g = items(comp, list, 6);
       g.classList.add('center');   // the last row stands in the middle
       [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
-      if (list.some(x => x.off)) comp.append(intro('Signs in grey have no Chi with ' + c + ': the final stays a sign on top, as in Basic.', 'Các hình màu xám không có Chi với ' + c + ': âm cuối vẫn là hình ở trên, như ở cấp Cơ bản.'));
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
       items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
     },
