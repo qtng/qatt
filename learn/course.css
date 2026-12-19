@@ -128,3 +128,23 @@
   .item .disc { width: 4.2rem; height: 4.2rem; }
   .learn .item .disc .qa { font-size: 2.3rem; }
 }
+/* pairs (Basic 1): two signs in one rounded box (the style of the circles), each with its name; centred rows (the first pair alone, then two pairs, four signs, in a row);
+   the sizes follow the width of the block (container units) */
+.pairs { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: min(3.5cqi, 1rem); margin: .4rem 0 .2rem; }
+.pair-row { display: flex; justify-content: center; gap: min(4cqi, 1.2rem); }
+.pair { display: flex; width: min(44cqi, 13rem); border-radius: min(8cqi, 1.6rem); background: var(--lv-bg); border: 1px solid var(--lv-line);
+  box-shadow: inset 0 0 0 3px var(--bs-body-bg), inset 0 0 0 4px var(--lv-line), 0 2px 4px rgba(0,0,0,.1); padding: min(3.4cqi, .8rem) min(2cqi, .5rem) min(2.8cqi, .65rem); }
+.pair .half { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pair .half + .half { border-left: 1px solid var(--lv-line); }
+.learn .pair .qa { font-size: min(11cqi, 2.8rem); line-height: 1; color: var(--lv-text); }
+.pair b { font-family: Georgia, serif; font-weight: normal; font-size: min(5cqi, 1.1rem); color: var(--ink); margin-top: min(2cqi, .45rem); line-height: 1.1; white-space: nowrap; }
+/* the scramble animation (Basic 1) */
+.scr-box { aspect-ratio: auto; min-height: 13rem; padding: 1.6rem .6rem; }
+.scr { display: flex; flex-direction: column; gap: .5rem; align-items: center; }
+.scr-row { display: flex; gap: clamp(.15rem, 1.2vw, .5rem); justify-content: center; }
+.scr .sc { width: clamp(2rem, 9.5vw, 2.9rem); height: clamp(2.2rem, 10vw, 3rem); display: grid; place-items: center; line-height: 1; color: #f3ede2; }
+.scr .sc.lat { font-family: Georgia, serif; font-size: clamp(1rem, 4.5vw, 1.35rem); }
+.learn .scr .sc.qa { font-size: clamp(1.5rem, 6.5vw, 2.1rem); }
+.learn .scr .sc.qa.fl { color: #9be15d; }   /* the green of the animation of the homepage */
+.learn .scr .sc.qa.on { color: #f3ede2; }
+.v3 .blk .pairs + .intro { margin-top: 1.4rem; }
