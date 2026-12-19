@@ -128,11 +128,16 @@
   .item .disc { width: 4.2rem; height: 4.2rem; }
   .learn .item .disc .qa { font-size: 2.3rem; }
 }
-/* pairs (Basic 1): two signs in one rounded box, each with its name; one column (11 pairs fill no other rectangle) */
-.items.pairs { grid-template-columns: 1fr; gap: .8rem; }
-.item .disc.pair { height: auto; padding: .5rem 1.4rem .4rem; gap: 1.6rem; display: flex; border-radius: 1.6rem; }
-.item .disc.pair .half { display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; }
-.item .disc.pair b { font-family: Georgia, serif; font-weight: normal; font-size: 1.05rem; color: var(--ink); }
+/* pairs (Basic 1): two signs in one rounded box (the style of the circles), each with its name; centred rows (11 pairs: 4, 3, 4);
+   the sizes follow the width of the block (container units), so four boxes always fit */
+.pairs { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: 2.6cqi; margin: .4rem 0 .2rem; }
+.pair-row { display: flex; justify-content: center; gap: 2.6cqi; }
+.pair { display: flex; width: min(23cqi, 8.5rem); border-radius: min(5cqi, 1.4rem); background: var(--lv-bg); border: 1px solid var(--lv-line);
+  box-shadow: inset 0 0 0 3px var(--bs-body-bg), inset 0 0 0 4px var(--lv-line), 0 2px 4px rgba(0,0,0,.1); padding: min(2.6cqi, .75rem) min(1.4cqi, .4rem) min(2cqi, .6rem); }
+.pair .half { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pair .half + .half { border-left: 1px solid var(--lv-line); }
+.learn .pair .qa { font-size: min(7.2cqi, 2.3rem); line-height: 1; color: var(--lv-text); }
+.pair b { font-family: Georgia, serif; font-weight: normal; font-size: min(3.7cqi, 1rem); color: var(--ink); margin-top: min(1.4cqi, .4rem); line-height: 1.1; white-space: nowrap; }
 /* the scramble animation (Basic 1) */
 .scr-box { aspect-ratio: auto; min-height: 13rem; padding: 1.6rem .6rem; }
 .scr { display: flex; flex-direction: column; gap: .5rem; align-items: center; }
@@ -142,3 +147,4 @@
 .learn .scr .sc.qa { font-size: clamp(1.5rem, 6.5vw, 2.1rem); }
 .learn .scr .sc.qa.fl { color: #e0524a; }
 .learn .scr .sc.qa.on { color: #f3ede2; }
+.v3 .blk .pairs + .intro { margin-top: 1.4rem; }
