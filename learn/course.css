@@ -93,5 +93,12 @@
 .frame .fb { display: inline-block; }
 .frame .fr { font-family: Georgia, serif; font-size: 1.9rem; }
 .frame .hl { color: var(--cinnabar); }
+/* fuse (Basic 2): the two signs apart over the square; they move together and fade into it */
+.frame .fwrap { display: grid; justify-items: center; }
+.frame .fwrap > * { grid-area: 1 / 1; }
+.learn .frame .fapart { font-size: 4.6rem; line-height: 1.1; pointer-events: none; white-space: nowrap; }
+.frame .fapart span { display: inline-block; opacity: 0; }
+.frame .feq { font-family: Georgia, serif; font-size: 1rem; color: var(--bs-secondary-color); margin-top: .2rem; }
+.frame .feq b { font-weight: normal; color: var(--ink); }
 .still [data-k="controls"], .still [data-k="hint"], .still .band { display: none !important; }   /* d-flex would win over hidden */
 .no-tools .tools { display: none !important; }   /* the font select once on a page */

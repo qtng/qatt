@@ -6,7 +6,7 @@ Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
   Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (1 to 4); other characters stay
   Course.shape(s, mark)       a shape alone (mark 1..6: with its marking stroke)
-  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn5)
+  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn6)
 Needs parser.js and qatt-text.js.
 */
 const Course = (() => {
@@ -16,8 +16,9 @@ const Course = (() => {
       about: 'A tone mark makes a sign a word; a sign in front or on top changes it.', aboutVi: 'Dấu thanh biến một hình thành từ; hình đứng trước hoặc ở trên thay đổi từ đó.',
       units: [
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
-        ['Tone makes the word', 'Thanh tạo thành từ', 'A sign with a tone mark is a word; a sign in front swaps the beginning.', 'Hình có dấu thanh là một từ; hình đứng trước thay phần đầu.', 'ba'],
+        ['Two signs, one word', 'Hai hình, một từ', 'A sign with a tone mark is a word; two signs move together into one square.', 'Hình có dấu thanh là một từ; hai hình xích lại thành một ô.', 'ba'],
         ['A sign on top: the final', 'Hình ở trên: âm cuối', 'An optional sign on top adds the final.', 'Hình tùy chọn ở trên thêm âm cuối.', 'cao'],
+        ['Six tones', 'Sáu thanh', 'Every word has its tone mark, ngang too.', 'Từ nào cũng có dấu thanh, cả thanh ngang.', 'mà'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
       about: 'Shorter: m and n inside the character, no mark for ngang.', aboutVi: 'Gọn hơn: m và n nằm trong chữ, thanh ngang không có dấu.',
@@ -56,7 +57,7 @@ const Course = (() => {
   const sampleOf = u => Array.isArray(u.sample) ? shape(...u.sample) : write(u.sample, u.level.level);
 
   // progress: { <n>: true }
-  const KEY = 'qattLearn5';   // 2026-12-19: Advanced in two lessons, new numbers: the progress starts again (before: qattLearn4, qattLearn3, qattLearn2)
+  const KEY = 'qattLearn6';   // 2026-12-19: Basic in five lessons (the tones), Advanced in two, new numbers: the progress starts again (before: qattLearn5, 4, 3, 2)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const isDone = n => !!load()[n];
   const done = n => { const p = load(); p[n] = true; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };

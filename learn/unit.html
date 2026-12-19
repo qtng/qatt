@@ -124,7 +124,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     let prev = null;
     const glyphOf = x => QattText.syllable('~' + code(x.f) + ',' + code(x.c) + ',' + (x.a ? code(x.a) : '') + ',' + x.t);
     const readOf = x => { const g = glyphOf(x), w = g && QattText.reading(g, PB); return w && w !== '?' ? w : null; };
-    for (const [ch, en, vi] of steps) {
+    for (const [ch, en, vi, fuse] of steps) {
       const st = { a: '', ...(prev || {}), ...ch }, w = readOf(st), g = glyphOf(st);
       const changed = prev ? Object.keys(st).filter(k => st[k] !== prev[k]) : [];
       // the glyph: the sign in front with its joiner (none when the word is the name of the sign), the core, the sign on top with its combiner, the tone mark;
@@ -136,6 +136,14 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       if (st.a) { parts.push(['a', cps[i] + cps[i + 1]]); i += 2; }
       parts.push(['t', cps[i]]);
       const glyph = el('div', 'fg qa'); glyph.append(...parts.map(([k, x]) => el('span', changed.includes(k) ? 'hl' : '', x)));
+      // fuse: the two signs stand apart first, move together and become the square (once, when the frame comes into view; a tap shows it again)
+      let pic = glyph, eq = null;
+      if (fuse && st.f !== st.c) {
+        pic = el('div', 'fwrap');
+        const apart = el('div', 'fapart qa'); apart.append(el('span', 'hl', shape(st.f)), el('span', '', shape(st.c)));
+        pic.append(apart, glyph);
+        eq = el('div', 'feq'); eq.lang = 'vi'; eq.append(el('span', 'hl', nameOf(st.f)), el('span', '', ' + ' + nameOf(st.c) + ' → '), el('b', '', w || ''));
+      }
       // the reading: its beginning (what the sign in front gives), the middle, the end (what the sign on top gives)
       const rest = readOf({ ...st, f: 'z' }), core = st.a ? readOf({ ...st, a: '' }) : null;
       let head = '', mid = w || '', tail = '';
@@ -144,8 +152,9 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const read = el('div', 'fr'); read.lang = 'vi';
       read.append(el('span', changed.includes('f') ? 'hl' : '', head), el('span', changed.some(k => k === 'c' || k === 't') ? 'hl' : '', mid), el('span', changed.includes('a') ? 'hl' : '', tail));
       const fr = el('div', 'frame');
-      fr.append(t('p', 'fc', en, vi), glyph, read);
-      fr.addEventListener('click', () => speak(w));
+      fr.append(t('p', 'fc', en, vi), pic, read);
+      if (eq) { fr.append(eq); fr.classList.add('fuse'); }
+      fr.addEventListener('click', () => { speak(w); if (eq) fuseNow(fr); });
       list.append(fr);
       prev = st;
     }
@@ -153,10 +162,21 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     // what changed slides in once, when the frame comes into view
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return; io.unobserve(e.target);
+      if (e.target.classList.contains('fuse')) return fuseNow(e.target);
       e.target.querySelectorAll('.fg .hl').forEach(h => h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, delay: 250, easing: 'ease-out', fill: 'backwards' }));
       e.target.querySelectorAll('.fr .hl').forEach(h => h.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 650, fill: 'backwards' }));
     }), { threshold: .6 });
     list.querySelectorAll('.frame').forEach(f => io.observe(f));
+  };
+
+  // the two signs move together and fade into the square, then the square and its reading come
+  const fuseNow = fr => {
+    const [a, b] = fr.querySelectorAll('.fapart span'), g = fr.querySelector('.fg'), r = fr.querySelector('.fr'), q = fr.querySelector('.feq');
+    const o = { duration: 1300, delay: 300, easing: 'ease-in-out', fill: 'both' };
+    a.animate([{ transform: 'translateX(-.3em)', opacity: 1 }, { transform: 'translateX(-.3em)', opacity: 1, offset: .35 }, { transform: 'translateX(.15em) scaleX(.6)', opacity: 0 }], o);
+    b.animate([{ transform: 'translateX(.3em)', opacity: 1 }, { transform: 'translateX(.3em)', opacity: 1, offset: .35 }, { transform: 'translateX(-.15em) scaleX(.6)', opacity: 0 }], o);
+    g.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], o);
+    [r, q].forEach(x => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 1500, fill: 'backwards' }));
   };
 
   // ---------- the lessons: build(root) draws the page, pool() -> [{ g, r, group? }] for the quiz ----------
@@ -201,26 +221,29 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     basic2: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('A sign with a tone mark is a word: the name of the sign. Every word has a tone mark, ngang too (a small half circle). Another sign in front swaps the beginning. Tap a word to hear it.',
-          'Một hình có dấu thanh là một từ: tên của hình. Từ nào cũng có dấu thanh, cả thanh ngang (một nửa vòng tròn nhỏ). Một hình khác đứng trước thay phần đầu. Nhấn vào một từ để nghe.'));
+        root.append(intro('A sign with a tone mark is a word: the name of the sign. The small half circle is the mark of ngang; the other tone marks come in lesson 4. Two signs make one word too: they move together into one square, the first gives the beginning, the second the rest. Tap a word to see it again and hear it.',
+          'Một hình có dấu thanh là một từ: tên của hình. Nửa vòng tròn nhỏ là dấu của thanh ngang; các dấu thanh khác có ở bài 4. Hai hình cũng làm thành một từ: chúng xích lại thành một ô, hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào một từ để xem lại và nghe.'));
+        const N = nameOf;
         frames(root, [
           [{ f: 'ng', c: 'ng', t: 8 }, 'A sign with a tone mark: the word is its name.', 'Một hình có dấu thanh: từ là tên của nó.'],
-          [{ t: 2 }, 'Another tone mark: another tone.', 'Một dấu thanh khác: một thanh khác.'],
-          [{ f: 'b' }, 'A sign in front: another beginning.', 'Một hình đứng trước: một phần đầu khác.'],
-          [{ f: 'm' }, 'Another sign in front.', 'Một hình khác đứng trước.'],
-          [{ f: 'm', c: 'm', t: 8 }, 'Another sign with a tone mark: its name.', 'Một hình khác có dấu thanh: tên của nó.'],
-          [{ f: 'b', t: 2 }, 'A sign in front and another tone.', 'Một hình đứng trước và một thanh khác.']]);
+          [{ f: 'b' }, N('b') + ' and ' + N('ng') + ' become one square.', N('b') + ' và ' + N('ng') + ' thành một ô.', true],
+          [{ f: 'm' }, 'Another sign in front: another beginning.', 'Hình khác đứng trước: phần đầu khác.', true],
+          [{ f: 'm', c: 'm' }, N('m') + ' alone: its name.', N('m') + ' một mình: tên của nó.'],
+          [{ f: 'b' }, N('b') + ' and ' + N('m') + '.', N('b') + ' và ' + N('m') + '.', true],
+          [{ f: 'c' }, N('c') + ' and ' + N('m') + '.', N('c') + ' và ' + N('m') + '.', true],
+          [{ f: 'x', c: 'g' }, N('x') + ' and ' + N('g') + '.', N('x') + ' và ' + N('g') + '.', true],
+          [{ f: 'th', c: 'b' }, N('th') + ' and ' + N('b') + '.', N('th') + ' và ' + N('b') + '.', true]]);
       },
-      pool: () => [...SHAPES.map(s => nameOf(s)), ...PREFIXED, ...OPEN_TONES.flatMap(([, ws]) => ws)].filter(w => reads(w))
+      pool: () => [...SHAPES.map(s => nameOf(s)), ...PREFIXED].filter(w => reads(w))
         .map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
     },
     basic3: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('An optional sign on top adds a final: the sound the sign begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng. Tap a word to hear it.',
-          'Một hình tùy chọn đặt lên trên thêm âm cuối: âm mà hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng. Nhấn vào một từ để nghe.'));
+        root.append(intro('An optional sign on top adds a final: the sound the sign begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson). Tap a word to hear it.',
+          'Một hình tùy chọn đặt lên trên thêm âm cuối: âm mà hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau). Nhấn vào một từ để nghe.'));
         frames(root, [
-          [{ f: 'b', c: 'ng', t: 2 }, 'A word from the last lesson.', 'Một từ của bài trước.'],
+          [{ f: 'b', c: 'ng', t: 8 }, 'A word from the last lesson.', 'Một từ của bài trước.'],
           [{ a: 'n' }, 'A sign on top: a final.', 'Một hình ở trên: âm cuối.'],
           [{ a: 'ng' }, 'Another sign on top: another final.', 'Một hình khác ở trên: âm cuối khác.'],
           [{ a: 's' }, 'si on top: Quốc Ngữ writes i or y.', 'si ở trên: Quốc Ngữ viết i hoặc y.'],
@@ -232,7 +255,20 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       },
       pool: () => FINAL_WORDS.flatMap(([s, , ws]) => ws.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: s })))
     },
-    basic4: reading(1),
+    basic4: {
+      lead: ['Which word is this?', 'Từ này là gì?'],
+      build(root) {
+        root.append(intro('Vietnamese has six tones, and every word has its tone mark, ngang too. The signs stay the same; only the mark changes, and with it the word. Tap a word to hear it.',
+          'Tiếng Việt có sáu thanh, và từ nào cũng có dấu thanh của nó, cả thanh ngang. Các hình giữ nguyên; chỉ dấu thanh thay đổi, và từ cũng thay đổi theo. Nhấn vào một từ để nghe.'));
+        const TONE_STEPS = [[8, 'ngang: level', 'ngang: bằng'], [1, 'sắc: rising', 'sắc: lên cao'], [2, 'huyền: falling', 'huyền: đi xuống'], [3, 'hỏi: dipping', 'hỏi: xuống rồi lên'], [4, 'ngã: broken, rising', 'ngã: gãy, lên cao'], [5, 'nặng: low and short', 'nặng: thấp và ngắn']];
+        frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', t: k }, en, vi]));
+        part(root, 'With a final', 'Có âm cuối', 'The same six marks.', 'Cũng sáu dấu ấy.');
+        frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', a: 'nh', t: k }, en, vi]));
+      },
+      pool: () => [...OPEN_TONES.flatMap(([, ws]) => ws.map(w => [w, 'o'])), ...['manh', 'mánh', 'mành', 'mảnh', 'mãnh', 'mạnh'].map(w => [w, 'n'])]
+        .filter(([w]) => reads(w)).map(([w, k]) => ({ g: W(w), r: w, group: k }))
+    },
+    basic5: reading(1),
     advanced1: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {
