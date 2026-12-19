@@ -5,7 +5,7 @@ window.notesApp = { store, ready, flush() } is for the tests.
 */
 (() => {
   const $ = id => document.getElementById(id);
-  const parser = new VietnameseParser(VietnameseParser.DEFAULT);   // the table of the open note (format.decoding, VietnameseParser.TABLES); VietnameseParser.DEFAULT (qt3, qatt.org Advanced) by default
+  const parser = new VietnameseParser(VietnameseParser.DEFAULT);   // the table of the open note (format.decoding, VietnameseParser.TABLES); VietnameseParser.DEFAULT (qt2, qatt.org Advanced) by default
   const field = $('note-field');
   const state = { store: null, notes: [], current: null, inStore: false, dirty: false };
   const app = window.notesApp = { store: null, ready: false, parser, flush: () => save() };

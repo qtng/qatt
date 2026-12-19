@@ -5,7 +5,7 @@ Every glyph and reading comes from js/parser.js and js/qatt-text.js (the style g
 
   Learn.page('rhymes')                    the steps and the pager of that lesson (#learnSteps, #learnPager); a lesson with soon: true is a page that only says "coming soon"
   Learn.board(el, { build, step, lesson })
-        build(parser) -> [{ label, vi, sample, apart, rows: [[item, item], …] }]   (apart: that many first rows stand apart, a line below the last of them, and are skipped when a tab is entered; true = 1)
+        build(parser) -> [{ label, vi, sample, apart, rows: [[item, item], …] or [[item], …] (one column: a list, for what is no pairing) }]   (apart: that many first rows stand apart, a line below the last of them, and are skipped when a tab is entered; true = 1)
           (then onRebuild(parser)); tabRows: the tabs in that many rows
         item = { glyph | parts: [a, b], show, small, smallVi, speak }      (glyph: QATT text; show: the reading, in the middle of the row; small: a line below it)
   Learn.parser, Learn.glyph(shape, mark), Learn.code(shape), Learn.consonant(shape), Learn.cell(word), Learn.syllable(code)
@@ -189,8 +189,9 @@ const Learn = (() => {
         const div = el('div', 'row-pair'); div.style.setProperty('--i', r);
         if (r === +tabs[tab].apart - 1) div.classList.add('apart');   // a line below it
         const cells = pair.map(item => { const c = el('div', 'g'); drawGlyph(c, item); return c; });
-        const mid = el('div', 'pair'); mid.append(reading(pair[0]), el('span', 'dot', '·'), reading(pair[1]));
-        div.append(cells[0], mid, cells[1]);
+        const mid = el('div', 'pair');
+        if (pair.length === 1) { div.classList.add('one'); mid.append(reading(pair[0])); div.append(cells[0], mid); }   // a row of one item: a list, not a pairing
+        else { mid.append(reading(pair[0]), el('span', 'dot', '·'), reading(pair[1])); div.append(cells[0], mid, cells[1]); }
         if (!still) div.addEventListener('click', () => { row = r; pick(); });
         $('board').append(div);
         if (animate) restart(div, 'in');
@@ -229,14 +230,13 @@ const Learn = (() => {
       row = Math.min(row, rows.length - 1);
       $('band').style.transform = `translateY(calc(${row} * var(--row)))`;
       rowEls.forEach((r, i) => { r.div.classList.toggle('now', i === row); r.div.classList.toggle('done', i < row); });
-      const [a, b] = rows[row];
       restart(rowEls[row].mid, 'in');
       $('progress').style.width = ((row + 1) / rows.length * 100) + '%';
       const tick = $('tick'); tick.classList.remove('run'); void tick.offsetWidth;
       if (playing) tick.classList.add('run');
       // the row being read scrolls into view when it lies outside it (scroll-margin of .row-pair keeps it clear of the bars); not when the board is only built
       if (scroll) rowEls[row].div.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-      if (speak) setTimeout(() => say([a.speak, b.speak].filter(Boolean).join(', ')), 350);   // when the band has nearly arrived
+      if (speak) setTimeout(() => say(rows[row].map(i => i.speak).filter(Boolean).join(', ')), 350);   // when the band has nearly arrived
       if (lesson && tab === tabs.length - 1 && row === rows.length - 1) done(lesson);
     };
     const schedule = () => {

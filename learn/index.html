@@ -17,7 +17,7 @@
   <script src="/learn/course.js"></script>
   <style>
     /* the levels side by side (the cards of the first preview, the owner 2026-12-12) */
-    .levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
+    .levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: stretch; }
     .level { border: 1px solid var(--lv-line); border-radius: 1rem; padding: 1.1rem 1.2rem 1rem; background: var(--lv-bg); display: flex; flex-direction: column; gap: .9rem; }
     .level .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
     .level { position: relative; padding-top: 3.2rem !important; }
@@ -34,21 +34,21 @@
     .units li { display: flex; align-items: center; gap: .55rem; font-size: .9rem; padding: .2rem 0; }
     .units li.done .num { background: var(--lv); border-color: var(--lv); color: #fff; }
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
-    @media (max-width: 991.98px) { .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 575.98px) { .levels { grid-template-columns: 1fr; } }
+    /* the levels side by side, in order (each builds on the one before); on the phone one below the other */
+    @media (max-width: 767.98px) { .levels { grid-template-columns: 1fr; max-width: 26rem !important; } }
   </style>
 </head>
 <body>
 <header class="hero pt-5 pb-4">
   <div class="container text-center">
     <h1 class="mb-3" data-vi="Học QATT">Learn QATT</h1>
-    <p class="lead mx-auto mb-0" data-vi="Một chữ viết, bốn cấp độ. Cấp nào cũng đủ để viết mọi từ tiếng Việt: dừng ở cấp nào cũng được.">One script, four levels. Every level is enough to write every Vietnamese word: stop wherever you like.</p>
+    <p class="lead mx-auto mb-0" data-vi="Một chữ viết, ba cấp độ. Cấp nào cũng đủ để viết mọi từ tiếng Việt: dừng ở cấp nào cũng được.">One script, three levels. Every level is enough to write every Vietnamese word: stop wherever you like.</p>
   </div>
 </header>
 
 <main class="container py-4" id="content">
   <div class="card-box ladder" id="ladder"></div>
-  <div class="levels mx-auto" id="levels" style="max-width: 72rem"></div>
+  <div class="levels mx-auto" id="levels" style="max-width: 60rem"></div>
   <p class="text-center mt-5"><a class="btn btn-pill btn-quiet" href="/style-guide.html"><span data-vi="Tra cứu: toàn bộ bảng">Reference: the whole table</span></a></p>
 </main>
 
@@ -74,7 +74,7 @@
     title.append(tr(el('h3', '', L.en), L.vi));
     if (L.optional) title.append(tr(el('div', 'orth', 'Optional, for reference'), 'Tùy chọn, để tham khảo'));
     const ring = el('div', 'ring'); const k = Course.count(L); ring.style.setProperty('--p', Math.round(100 * k / L.units.length)); ring.append(el('span', '', k + '/' + L.units.length));
-    const pic = L.plain ? null : el('img', 'pic'); if (pic) { pic.src = 'img/' + L.key + '.webp'; pic.alt = ''; pic.width = pic.height = 84; }
+    const pic = L.plain ? null : el('img', 'pic'); if (pic) { pic.src = Course.pic(L); pic.alt = ''; pic.width = pic.height = 84; }
     title.className = 'flex-grow-1';
     if (pic) card.append(pic);
     top.append(title, ring);
