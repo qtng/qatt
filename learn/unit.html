@@ -406,15 +406,12 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       g.classList.add('center');   // the last row stands in the middle
       [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
-      if (c === 'n') {   // the same word with the final m and with the final n, an arrow between them
-        const g = el('div', 'items pairx');
-        for (const [a, b] of NPAIRS.filter(([a, b]) => reads(a, 3) && reads(b, 3))) {
-          const p = el('div', 'px');
-          p.append(itemOf({ g: W(a, 3), r: a }), el('span', 'arrow', '→'), itemOf({ g: W(b, 3), r: b }));
-          g.append(p);
-        }
-        ex.append(g);
-      } else items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
+      // an arrow between two items: N: the word with m, the same word with n (both Advanced); M: the word in Basic, the same word in Advanced
+      const pairs = c === 'n' ? NPAIRS.filter(([a, b]) => reads(a, 3) && reads(b, 3)).map(([a, b]) => [{ g: W(a, 3), r: a }, { g: W(b, 3), r: b }])
+        : words.filter(w => reads(w, 1) && reads(w, 3)).slice(0, 6).map(w => [{ g: W(w, 1), r: w }, { g: W(w, 3), r: w }]);
+      const pg = el('div', 'items pairx');
+      for (const [l, r] of pairs) { const p = el('div', 'px'); p.append(itemOf(l), el('span', 'arrow', '→'), itemOf(r)); pg.append(p); }
+      ex.append(pg);
     },
     pool: () => [...chiPool(3, [c]), ...words.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
   });
