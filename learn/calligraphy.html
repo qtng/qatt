@@ -20,6 +20,7 @@
     .brush, .words img, .inl { filter: brightness(1.12) contrast(1.35); }
     .brush { mix-blend-mode: multiply; display: block; }
     .calli-p { text-align: left; }
+    .hero a.req { color: #6a5f4c; text-underline-offset: .2em; }
     .calli-p b { color: var(--lv-text); }
     .note { background: #e3f4f7; color: #0b5560; border-radius: .7rem; padding: .8rem 1rem; margin: 1rem 0 0; text-align: left; }
     .learn h3.sub { font-size: .95rem; font-weight: 600; text-align: left; margin: 1.2rem 0 .8rem; }
@@ -65,7 +66,8 @@
 <header class="hero pt-5 pb-4">
   <div class="container text-center">
     <h1 class="mb-3" data-vi="Thư pháp">Calligraphy</h1>
-    <p class="lead mx-auto mb-0"><span data-vi="Thư pháp với Quốc Âm Tân Tự. Cần học cấp Nâng cao trước.">Calligraphy with Quốc Âm Tân Tự. Requires Advanced.</span></p>
+    <p class="lead mx-auto mb-2"><span data-vi="Thư pháp với Quốc Âm Tân Tự.">Calligraphy with Quốc Âm Tân Tự.</span></p>
+    <p class="mb-0"><a class="req" href="/learn/"><span data-vi="Cần học cấp Nâng cao trước.">Requires Advanced.</span></a></p>
   </div>
 </header>
 
@@ -181,10 +183,6 @@ The section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on 
   f.append(t('p', 'note', '☝ Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
     '☝ Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
 
-  // ---- The continuous flow (text of the tutorial)
-  const c = section('The continuous flow', 'Dòng chảy liên tục');
-  para(c, 'Văn Đạo is a cursive style: the initial and the rhyme can merge into a single, continuous stroke. Visualize the entire connected form before the brush touches the paper. Then let the brush link the initial and the rhyme without leaving the paper, lift it, and place the tone mark last.',
-    'Văn Đạo thiên về lối thảo thư, nơi phụ âm đầu và vần có thể hòa quyện thành một nét bút liên tục duy nhất. Hãy quán tưởng toàn bộ hình dáng liền mạch của chữ trước khi ngọn bút chạm giấy. Rồi để ngọn bút nối liền phụ âm đầu và vần mà không rời mặt giấy, nhấc bút lên, và đặt dấu thanh sau cùng.');
 })();
 </script>
 </body>
