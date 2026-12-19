@@ -379,16 +379,18 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     quiet: true,
     lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
     build(root) {
-      const cmp = section(root, 'Basic and Advanced', 'Cơ bản và Nâng cao', 'blk-intro');
+      const cmp = section(root, c === 'n' ? 'M and N' : 'Basic and Advanced', c === 'n' ? 'M và N' : 'Cơ bản và Nâng cao', 'blk-intro');
       const box = el('div', 'merge-box cmpbox');
-      const side = (level, now) => { const L = Course.byLevel(level), d = el('div', 'side' + (now ? ' now' : '')); d.append(t('small', '', L.en, L.vi), el('div', 'qa', W(word, level)), el('b', '', word)); return d; };
-      box.append(side(1), el('span', 'arrow', '→'), side(lv, true));
+      const side = (level, now, w = word, lab) => { const L = lab ? { en: lab, vi: lab } : Course.byLevel(level), d = el('div', 'side' + (now ? ' now' : '')); d.append(t('small', '', L.en, L.vi), el('div', 'qa', W(w, level)), el('b', '', w)); return d; };
+      // N: the same sign with the final m and with the final n, both written in Advanced
+      if (c === 'n') box.append(side(lv, false, 'cam', 'M'), el('span', 'arrow', '→'), side(lv, true, 'can', 'N'));
+      else box.append(side(1), el('span', 'arrow', '→'), side(lv, true));
       cmp.append(box);
       cmp.append(c === 'm'
         ? intro('The final m moves into the character: a marking stroke on the sign, a Chi, instead of a sign on top. A Chi is a syllable too, with the initial of its sign: lơm, ngam.',
           'Âm cuối m vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: lơm, ngam.')
-        : intro('The final n moves into the character as well: a marking stroke, mostly at the bottom, instead of a sign on top. Again a Chi is a syllable with the initial of its sign: lơn, ngan.',
-          'Âm cuối n cũng vào trong chữ: một nét đánh dấu, phần lớn ở dưới, thay cho hình ở trên. Chi lại là một âm tiết với phụ âm đầu của hình nó: lơn, ngan.'));
+        : intro('The final n is a Chi too: the same sign, but the marking stroke is at another place. With m the stroke sits on top (cam), with n it sits mostly at the bottom (can). Again a Chi is a syllable with the initial of its sign: lơn, ngan.',
+          'Âm cuối n cũng là Chi: cùng một hình, nhưng nét đánh dấu ở chỗ khác. Với m nét nằm ở trên (cam), với n phần lớn nằm ở dưới (can). Chi lại là một âm tiết với phụ âm đầu của hình nó: lơn, ngan.'));
       const comp = section(root, 'Signs with the ' + cap + ' mark', 'Các hình có dấu ' + cap);
       const list = PAIRS.flat().map(sh => {
         const x = chiOf(sh, c, 3);
@@ -397,7 +399,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       const g = items(comp, list, 6);
       g.classList.add('center');   // the last row stands in the middle
       [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
-      if (list.some(x => x.off)) comp.append(intro('Signs in grey have no Chi with ' + c + ': the final stays a sign on top, as in Basic.', 'Các hình màu xám không có Chi với ' + c + ': âm cuối vẫn là hình ở trên, như ở cấp Cơ bản.'));
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
       items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
     },
