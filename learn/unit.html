@@ -169,15 +169,16 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     return b;
   };
   // the items: a glyph in a circle (a rounded box when it is wider than one em), its reading, a small line below
+  const itemOf = x => {
+    const it = el('div', 'item'), d = el('div', 'disc'), q = x.node || el('span', 'qa', x.g), r = el('b', '', x.r);
+    r.lang = 'vi'; d.append(q); it.append(d, r);
+    if (x.small) { const sm = el('small', '', x.small); sm.lang = 'vi'; it.append(sm); }
+    return it;
+  };
   const items = (parent, list, cols) => {   // cols: a fixed number of columns (the sizes then follow the width of the block)
     const g = el('div', 'items' + (cols ? ' fixed' : ''));
     if (cols) { g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)'; g.style.setProperty('--cols', cols); }
-    for (const x of list) {
-      const it = el('div', 'item'), d = el('div', 'disc'), q = x.node || el('span', 'qa', x.g), r = el('b', '', x.r);
-      r.lang = 'vi'; d.append(q); it.append(d, r);
-      if (x.small) { const sm = el('small', '', x.small); sm.lang = 'vi'; it.append(sm); }
-      g.append(it);
-    }
+    for (const x of list) g.append(itemOf(x));
     parent.append(g);
     // wider than one em (more than one square): a rounded box instead of the circle
     const wide = () => g.querySelectorAll('.disc').forEach(d => { const q = d.firstChild; d.classList.toggle('wide', q.getBoundingClientRect().width > parseFloat(getComputedStyle(q).fontSize) * 1.2); });
@@ -375,6 +376,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const wordItems = (words, level = lv) => words.filter(w => reads(w, level)).map(w => ({ glyph: W(w, level), show: w, speak: w }));
   // Advanced 1 and 2 (the new look): one final inside the character. A black box compares a word in Basic and in Advanced; the components are all the signs with the
   // mark of the final (a sign without such a Chi is greyed out); then examples
+  const NPAIRS = [['cam', 'can'], ['tim', 'tin'], ['cơm', 'cơn'], ['kem', 'ken'], ['tôm', 'tôn'], ['sâm', 'sân']];   // the same word with m and with n
   const chiLesson = (c, cap, word, words) => ({
     quiet: true,
     lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
@@ -404,7 +406,15 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       g.classList.add('center');   // the last row stands in the middle
       [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
       const ex = section(root, 'Examples', 'Ví dụ', 'ex');
-      items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
+      if (c === 'n') {   // the same word with the final m and with the final n, an arrow between them
+        const g = el('div', 'items pairx');
+        for (const [a, b] of NPAIRS.filter(([a, b]) => reads(a, 3) && reads(b, 3))) {
+          const p = el('div', 'px');
+          p.append(itemOf({ g: W(a, 3), r: a }), el('span', 'arrow', '→'), itemOf({ g: W(b, 3), r: b }));
+          g.append(p);
+        }
+        ex.append(g);
+      } else items(ex, words.filter(w => reads(w, 3) && reads(w, 1)).slice(0, 12).map(w => ({ g: W(w, 3), r: w })));
     },
     pool: () => [...chiPool(3, [c]), ...words.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
   });
