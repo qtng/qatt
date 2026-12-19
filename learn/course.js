@@ -18,7 +18,7 @@ const Course = (() => {
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
         ['Two signs, one word', 'Hai hình, một từ', 'A sign alone is a word; two signs move together into one square.', 'Một hình là một từ; hai hình xích lại thành một ô.', 'ba'],
         ['A sign on top: the final', 'Hình ở trên: âm cuối', 'An optional sign on top adds the final.', 'Hình tùy chọn ở trên thêm âm cuối.', 'cao'],
-        ['Six tones', 'Sáu thanh', 'Ngang has no mark, the other five tones have one.', 'Thanh ngang không có dấu, năm thanh kia có dấu.', 'mà'],
+        ['Tone marks', 'Dấu thanh', 'Five marks change the tone of a word; ngang has none.', 'Năm dấu làm đổi thanh của từ; thanh ngang không có dấu.', 'mà'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
       about: 'Shorter: the finals m and n inside the character.', aboutVi: 'Gọn hơn: âm cuối m và n nằm trong chữ.',
