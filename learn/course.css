@@ -159,3 +159,7 @@
 .learn .items .disc .qa.top { display: grid; place-items: center; line-height: 1; }
 /* examples have no fill (only the components are filled with the colour of the level): the circle keeps its double ring */
 .v3 .blk.ex .item .disc { background: transparent; }
+/* the components are circles (mostly one sign); the examples are rounded rectangles that grow with their content (later lessons have longer examples), without a fill */
+.v3 .blk.ex .item .disc { border-radius: 1.3rem; width: auto; min-width: 5.6rem; padding: 0 .8rem; }
+.v3 .blk.ex .item .disc.wide { border-radius: 1.3rem; }
+.v3 .blk.ex .items.fixed .disc { width: min(5.6rem, 18.5cqi); min-width: 0; height: min(4.8rem, 16cqi); padding: 0; border-radius: min(1.3rem, 4.6cqi); }
