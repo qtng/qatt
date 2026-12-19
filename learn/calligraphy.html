@@ -23,9 +23,7 @@
     .calli-p { text-align: left; }
     .calli-p b { color: var(--lv-text); }
     .note { background: #e3f4f7; color: #0b5560; border-radius: .7rem; padding: .8rem 1rem; margin: 1rem 0 0; text-align: left; }
-    .badge-adv { background: var(--bs-warning-bg-subtle); color: var(--bs-warning-text-emphasis); border: 1px solid var(--bs-warning-border-subtle); font-weight: 600; font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; border-radius: 1rem; padding: .15rem .55rem; vertical-align: middle; margin-left: .4rem; }
-    .adv { border-top: 1px dashed var(--bs-warning-border-subtle); margin-top: 1.4rem; padding-top: 1rem; }
-    .adv h3 { font-size: .95rem; font-weight: 600; text-align: left; margin: 0 0 .8rem; }
+    .learn h3.sub { font-size: .95rem; font-weight: 600; text-align: left; margin: 1.2rem 0 .8rem; }
     /* the letters: pairs as in Basic 1, the brush form with the sign of the font above it */
     .cpairs { container-type: inline-size; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
     .cpairs .row2 { display: flex; gap: 4cqi; justify-content: center; }
@@ -65,7 +63,7 @@
   <div class="container text-center">
     <div class="kicker mb-2"><span class="lv-name" data-vi="Thư pháp">Calligraphy</span> · <span data-vi="Bản nháp">Draft</span></div>
     <h1 class="mb-3">Văn Đạo</h1>
-    <p class="lead mx-auto mb-0"><span data-vi="Thư pháp Thiền với Quốc Âm Tân Tự. Cần học trước cấp Cơ bản hoặc Nâng cao.">Thiền calligraphy with Quốc Âm Tân Tự. Requires Basic or Advanced.</span></p>
+    <p class="lead mx-auto mb-0"><span data-vi="Thư pháp với Quốc Âm Tân Tự. Cần học trước cấp Nâng cao.">Calligraphy with Quốc Âm Tân Tự. Requires Advanced.</span></p>
   </div>
 </header>
 
@@ -75,8 +73,8 @@
 
 <script>
 /*
-DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): the rules of Basic (qt1): the names of the signs, the final as a sign; what is Advanced
-(qt2: m and n as a mark) carries the badge "Advanced". The brush forms are the images of /img/can/ (<shape>.jpg; <shape>-n.jpg has the dot of the tutorial, not used).
+DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on Advanced (qt2): the names of the signs, m and n as a mark, the other finals as a sign;
+ng and nh are left out for now. Technique and philosophy only, no meditation. The brush forms are the images of /img/can/.
 */
 (() => {
   document.body.classList.add('v3');
@@ -88,7 +86,6 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
   // a paragraph: [[text, bold?], …] in English and in Vietnamese (the Vietnamese as one text of its own)
   const para = (parent, en, vi, cls) => { const p = el('p', 'calli-p' + (cls ? ' ' + cls : '')); p.append(t('span', '', en, vi)); parent.append(p); return p; };
   const head = (parent, en, vi) => { const p = el('p', 'calli-p mb-1'); p.append(t('b', '', en, vi)); parent.append(p); };
-  const badge = () => t('span', 'badge-adv', 'Advanced', 'Nâng cao');
 
   const PC = Course.P[4], SH = VietnameseParser.SHAPES, code = s => s === 'z' ? '_' : s;
   const NAMES = { n: 'nâ', t: 'tuâ', th: 'thă', nh: 'nhoă' };
@@ -97,12 +94,12 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
 
   // ---- Văn Đạo (the texts of the tutorial)
   const a = section('Văn Đạo', 'Văn Đạo');
-  para(a, 'Thiền calligraphy is not just writing, it is meditation. The spiritual principles are rooted in Thiền, the Vietnamese tradition of Zen Buddhism that was founded by the Emperor Buddha Trần Nhân Tông, who abdicated from the throne in the 13th century to become a monk.',
-    'Thư pháp Thiền không chỉ đơn thuần là viết chữ, đó còn là thiền định. Tinh thần của nghệ thuật này bám rễ sâu vào Thiền phái Trúc Lâm, dòng thiền thuần Việt do Phật hoàng Trần Nhân Tông – vị vua đã rũ bỏ ngai vàng để khoác áo cà sa – sáng lập vào thế kỷ 13.');
+  para(a, 'Thiền calligraphy is not just writing. Its spiritual principles are rooted in Thiền, the Vietnamese tradition of Zen Buddhism that was founded by the Emperor Buddha Trần Nhân Tông, who abdicated from the throne in the 13th century to become a monk.',
+    'Thư pháp Thiền không chỉ đơn thuần là viết chữ. Tinh thần của nghệ thuật này bám rễ sâu vào Thiền phái Trúc Lâm, dòng thiền thuần Việt do Phật hoàng Trần Nhân Tông – vị vua đã rũ bỏ ngai vàng để khoác áo cà sa – sáng lập vào thế kỷ 13.');
   para(a, 'Calligraphy has always been an inseparable practise within Thiền. When Vietnam transitioned to the Latin alphabet in the 20th century, it confronted Thiền with an aesthetic crisis. The answer was a radical innovation, the switch to Latin characters but written with traditional asian ink and brush.',
     'Từ ngàn xưa, thư pháp vốn là một phần không thể tách rời của Đạo Thiền. Vào thế kỷ 20, khi Việt Nam chuyển đổi sang bảng chữ cái Latinh, nghệ thuật này đã vấp phải một sự hụt hẫng về mặt thẩm mỹ. Lời giải cho thách thức đó chính là một bước đột phá táo bạo: viết chữ Latinh bằng bút lông và mực tàu truyền thống.');
-  para(a, 'Besides Quốc Ngữ and Hán Nôm there is a less known option: Quốc Âm Tân Tự, a Vietnamese writing system from the 1840s that was long forgotten until it was rediscovered 140 years later. Paper, brush and ink is all you need to practise mindful Thiền calligraphy. The characters are organic and flowing and allow for a very expressive writing style.',
-    'Bên cạnh chữ Quốc Ngữ và Hán Nôm, vẫn còn một con đường ít người biết đến: Quốc Âm Tân Tự. Đây là hệ thống văn tự của người Việt xuất hiện từ những năm 1840, từng bị lãng quên một thời gian dài trước khi được tìm lại sau 140 năm. Chỉ với giấy, bút lông và mực tàu, bạn đã có thể thực hành chánh niệm qua thư pháp Thiền. Từng nét chữ uyển chuyển, tự nhiên và trôi chảy, tạo nên một lối viết vừa khoáng đạt vừa giàu sức biểu cảm.');
+  para(a, 'Besides Quốc Ngữ and Hán Nôm there is a less known option: Quốc Âm Tân Tự, a Vietnamese writing system from the 1840s that was long forgotten until it was rediscovered 140 years later. Paper, brush and ink is all you need. The characters are organic and flowing and allow for a very expressive writing style.',
+    'Bên cạnh chữ Quốc Ngữ và Hán Nôm, vẫn còn một con đường ít người biết đến: Quốc Âm Tân Tự. Đây là hệ thống văn tự của người Việt xuất hiện từ những năm 1840, từng bị lãng quên một thời gian dài trước khi được tìm lại sau 140 năm. Chỉ với giấy, bút lông và mực tàu, là bạn đã có thể bắt đầu. Từng nét chữ uyển chuyển, tự nhiên và trôi chảy, tạo nên một lối viết vừa khoáng đạt vừa giàu sức biểu cảm.');
 
   // ---- Principles
   const p = section('Principles', 'Triết lý');
@@ -112,34 +109,25 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
    ['Tương tức — Interbeing', 'Tương tức — Sự liên kết của vạn vật', 'The interconnectedness of all things. The calligraphy piece does not exist by itself. In the black ink, you see the water, the cloud that made the rain, the wood burner who made the soot, and the mind of the ancestors who passed down the characters. Everything inter-is on the paper.', 'Tác phẩm thư pháp không tồn tại độc lập. Trong sắc mực đen, bạn thấy dòng nước, thấy đám mây làm nên cơn mưa, thấy người đốt lò tạo ra nhọ nồi, và thấy cả tâm thức của tổ tiên đã lưu truyền từng con chữ. Vạn vật đều tương tức trên trang giấy.']]
     .forEach(([h, hv, b, bv]) => { head(p, h, hv); para(p, b, bv); });
 
-  // ---- The ritual of the breath (the steps follow the parts of a word in Basic: initial, rhyme, final, tone)
-  const r = section('The ritual of the breath', 'Nghi thức hơi thở');
-  para(r, 'A calligraphy session in Thiền is a ritual. According to Thiền Master Thích Nhất Hạnh, it starts with meditation in silence and a mindfully prepared cup of tea. He even put a few drops of the tea directly into the ink (see Tương tức, interbeing).',
-    'Mỗi buổi viết thư pháp Thiền là một nghi thức. Theo Thiền sư Thích Nhất Hạnh, nghi thức ấy bắt đầu bằng việc tĩnh tọa và thưởng thức một ngụm trà trong chánh niệm. Sư ông thậm chí còn nhỏ vài giọt trà trực tiếp vào nghiên mực (xem phần Tương tức).');
-  head(r, 'The preparation', 'Chuẩn bị');
-  para(r, 'With the same mindfulness, arrange your materials. Align the paper. If you use an ink stone, grind the ink in slow, deliberate circles. Let this rhythmic physical act bridge the silent meditation and the act of writing. Once the mind is calm and anchored in the present, gently pick up the brush.',
-    'Với cùng sự chú tâm đó, hãy sắp xếp dụng cụ của bạn. Đặt tờ giấy ngay ngắn. Nếu dùng nghiên mực, hãy mài mực theo những vòng tròn thật chậm rãi và tỉnh giác. Hãy để hành động nhịp nhàng này làm chiếc cầu nối giữa sự tĩnh lặng của thiền định và hành động hạ bút. Khi tâm đã bình an và an trú trong hiện tại, hãy nhẹ nhàng nâng bút lên.');
-  head(r, 'Calming the mind', 'Lắng dịu tâm trí');
-  para(r, 'Once the materials are ready, pick up the brush but do not yet write. Hold it gently. Breathe. On each inhale, energy flows into your body. Take your time, let the mind settle until only the present moment remains. Then write the word part by part, one part with each exhale:',
-    'Khi dụng cụ đã sẵn sàng, nâng bút lên nhưng chưa vội viết. Giữ bút một cách thật nhẹ nhàng. Thở. Mỗi khi hít vào, cảm nhận năng lượng tuôn chảy vào cơ thể. Hãy thong thả, để tâm trí hoàn toàn tĩnh lặng cho đến khi chỉ còn đọng lại khoảnh khắc hiện tại. Rồi viết từng phần của chữ, mỗi lần thở ra một phần:');
+  // ---- The order of the strokes (technique: the parts of a word in their order)
+  const r = section('The order of the strokes', 'Thứ tự các nét');
+  para(r, 'A word is written part by part, each part with one calm, unbroken movement of the brush:',
+    'Một chữ được viết từng phần, mỗi phần bằng một đường bút điềm tĩnh, không đứt quãng:');
   const ul = el('ul', 'calli-p');
-  [['The initial', 'Phụ âm đầu', 'exhale and write the sign of the initial; the movement of the brush is synchronized with the breath. A word that is the name of its sign has none.', 'thở ra và viết hình của phụ âm đầu; ngọn bút đồng điệu cùng hơi thở. Chữ là tên của hình thì không có phần này.'],
-   ['The rhyme', 'Phần vần', 'let the next sign arise naturally in the mind; exhale and write it.', 'để hình tiếp theo tự nhiên hiện lên trong tâm trí; thở ra và viết nó.'],
-   ['The final', 'Âm cuối', 'if the word has a final, exhale and write its sign.', 'nếu chữ có âm cuối, thở ra và viết hình của nó.'],
-   ['The tone', 'Thanh điệu', 'if a tone mark exists, decide on its placement; exhale and place the tone mark.', 'nếu chữ có dấu thanh, xác định vị trí đặt dấu; thở ra và đặt dấu thanh.']]
+  [['The initial', 'Phụ âm đầu', 'the sign of the initial. A word that is the name of its sign has none.', 'hình của phụ âm đầu. Chữ là tên của hình thì không có phần này.'],
+   ['The rhyme', 'Phần vần', 'the sign of the rhyme.', 'hình của vần.'],
+   ['The final', 'Âm cuối', 'if the word has a final, its mark or its sign.', 'nếu chữ có âm cuối, nét hoặc hình của nó.'],
+   ['The tone', 'Thanh điệu', 'if a tone mark exists, decide on its placement and place it last.', 'nếu chữ có dấu thanh, xác định vị trí đặt dấu và đặt dấu sau cùng.']]
     .forEach(([h, hv, b, bv]) => { const li = el('li'); li.append(t('b', '', h, hv), document.createTextNode(': '), t('span', '', b, bv)); ul.append(li); });
   r.append(ul);
-  r.append(t('p', 'note', '☝ In Thiền calligraphy, the brush only touches the paper while exhaling, so the energy (Khí) flows from the brush to the paper and not the opposite direction. Never write when inhaling.',
-    '☝ Trong thư pháp Thiền, ngọn bút chỉ chạm giấy khi bạn thở ra, nhờ đó khí lực sẽ truyền từ bút sang giấy chứ không đi theo chiều ngược lại. Tuyệt đối không hạ bút khi đang hít vào.'));
-
   // ---- The letters: the 22 signs with their names (as in Basic), the brush form below the sign of the font
   const l = section('The letters', 'Các con chữ');
   const cp = el('div', 'cpairs');
   const pairBox = pr => { const d = el('div', 'cpair'); for (const s of pr) { const h = el('div', 'half'); h.append(el('span', 'qa', Course.shape(s)), img(s), el('b', '', nameOf(s))); h.lastChild.lang = 'vi'; d.append(h); } return d; };
   [[0], [1, 2], [3, 4], [5, 6], [7, 8], [9, 10]].forEach(ix => { const row = el('div', 'row2'); ix.forEach(i => row.append(pairBox(PAIRS[i]))); cp.append(row); });
   l.append(cp);
-  para(l, 'The same 22 signs as in Basic, each with its name. With the brush they become organic and flowing; the small sign above each one is the sign as the font draws it.',
-    'Vẫn là 22 hình như ở cấp Cơ bản, mỗi hình có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; hình nhỏ phía trên là hình theo phông chữ.', 'mt-3');
+  para(l, 'The 22 signs you know, each with its name. With the brush they become organic and flowing; the small sign above each one is the sign as the font draws it.',
+    'Vẫn là 22 hình bạn đã biết, mỗi hình có tên của nó. Với bút lông, chúng trở nên uyển chuyển và tự nhiên; hình nhỏ phía trên là hình theo phông chữ.', 'mt-3');
 
   // ---- A word from its signs
   const w = section('A word from its signs', 'Một chữ từ các hình');
@@ -151,24 +139,31 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
     return box;
   };
   w.append(wordCard(['h', 'ng', 's'], 'hai', 'example-hai'));
-  para(w, 'hai: the initial h (hoa), the rhyme a (nga), the final i (si). The signs are written one after the other, one exhale each, and flow into one character.',
-    'hai: phụ âm đầu h (hoa), vần a (nga), âm cuối i (si). Các hình được viết nối tiếp nhau, mỗi lần thở ra một hình, và hòa thành một chữ.', 'mt-3');
+  para(w, 'hai: the initial h (hoa), the rhyme a (nga), the final i (si). The signs are written one after the other and flow into one character.',
+    'hai: phụ âm đầu h (hoa), vần a (nga), âm cuối i (si). Các hình được viết nối tiếp nhau và hòa thành một chữ.', 'mt-3');
 
-  // ---- The finals: the ten finals as signs (Basic); m and n as a mark (Advanced)
+  // ---- The finals as in Advanced: m and n as a mark, the others as a sign (ng and nh follow later)
   const f = section('Writing the final', 'Viết âm cuối');
   const citems = (parent, list, cols) => { const g = el('div', 'citems'); g.style.setProperty('--cols', cols); for (const x of list) { const it = el('div', 'it'), d = el('div', 'disc'); d.append(img(x.k)); it.append(d, el('b', '', x.r)); if (x.small) it.append(el('small', '', x.small)); g.append(it); } parent.append(g); return g; };
-  citems(f, [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']].map(([k, r]) => ({ k, r, small: '(' + nameOf(k) + ')' })), 5);
-  para(f, 'The final is a sign of its own, as in Basic: the sign whose initial is the final; p is bu, i and y are si, u and o are vo.',
-    'Âm cuối là một hình riêng, như ở cấp Cơ bản: hình có phụ âm đầu là âm cuối đó; p là bu, i và y là si, u và o là vo.', 'mt-3');
-  const adv = el('div', 'adv'), ah = el('h3'); ah.append(t('span', '', 'm and n as a mark', 'm và n là một nét'), badge()); adv.append(ah);
-  citems(adv, [{ k: 'm-dot', r: 'M' }, { k: 'n-dot', r: 'N' }], 2);
-  para(adv, 'In Advanced the finals m and n are no sign of their own but a mark on the sign of the rhyme: a curve for m, a dot for n.',
-    'Ở cấp Nâng cao, âm cuối m và n không là hình riêng mà là một nét trên hình của vần: một nét cong cho m, một dấu chấm cho n.', 'mt-3');
+  para(f, 'In the font the final stands on top of the rhyme. With the brush the word is written in one flow, so the final comes at the end. Both are equivalent.',
+    'Trong phông chữ, âm cuối nằm phía trên vần. Với bút lông, chữ được viết liền một mạch nên âm cuối đứng ở cuối. Hai cách này tương đương nhau.');
+  const am = el('h3', 'sub'); am.append(t('span', '', 'm and n as a mark', 'm và n là một nét')); f.append(am);
+  citems(f, [{ k: 'm-dot', r: 'M' }, { k: 'n-dot', r: 'N' }], 2);
+  para(f, 'As in Advanced, the finals m and n are no sign of their own but a mark on the sign of the rhyme: a curve for m, a dot for n.',
+    'Như ở cấp Nâng cao, âm cuối m và n không là hình riêng mà là một nét trên hình của vần: một nét cong cho m, một dấu chấm cho n.', 'mt-3');
   const ws = el('div', 'words');
   [['example-an', 'an'], ['example-em', 'em'], ['example-làm', 'làm']].forEach(([k, c]) => { const fg = el('figure'); fg.append(img(k, ''), el('figcaption', '', c)); ws.append(fg); });
-  adv.append(ws);
-  f.append(adv);
-
+  f.append(ws);
+  head(f, 'The mark N', 'Nét N');
+  para(f, 'Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
+    'Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.');
+  head(f, 'The mark M', 'Nét M');
+  para(f, 'For words ending in M the mark is at the top right corner. It starts thin and ends thick, and the stroke points sidewards or slightly upwards, never downwards.',
+    'Với các chữ kết thúc bằng M, nét nằm ở góc trên bên phải. Nét bắt đầu mảnh và kết thúc đậm, hướng sang ngang hoặc hơi chếch lên, không bao giờ chúc xuống.');
+  const ao = el('h3', 'sub mt-4'); ao.append(t('span', '', 'The other finals as a sign', 'Các âm cuối khác là một hình')); f.append(ao);
+  citems(f, [['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']].map(([k, r]) => ({ k, r, small: '(' + nameOf(k) + ')' })), 3);
+  para(f, 'The other finals are a sign of their own: the sign whose initial is the final; p is bu, i and y are si, u and o are vo.',
+    'Các âm cuối khác là một hình riêng: hình có phụ âm đầu là âm cuối đó; p là bu, i và y là si, u và o là vo.', 'mt-3');
   // ---- Shorthand forms of the final (Liên miên)
   const s = section('Shorthand forms of the final', 'Các dạng viết tắt của âm cuối');
   para(s, 'These shorthand forms are especially useful when writing in the connected style (Liên miên), where often a whole character is written with a single continuous line.',
@@ -178,25 +173,15 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
   s.append(cw);
   const last = el('p', 'calli-p mt-3');
   last.append(t('span', '', 'Be creative when writing the final. Just keep in mind that for I/Y you need a wavy line resembling', 'Hãy sáng tạo khi viết âm cuối. Chỉ cần nhớ rằng âm cuối I/Y cần một nét lượn sóng giống như'), document.createTextNode(' '), img('s', 'inl'), document.createTextNode(' '),
-    t('span', '', 'and for U/O the line must be crossed as in', 'còn âm cuối U/O thì nét phải được gạch chéo như trong'), document.createTextNode(' '), img('v', 'inl'), document.createTextNode('.'));
+    t('span', '', 'and for U/O a line resembling the sign vo', 'còn âm cuối U/O cần một nét giống như hình vo'), document.createTextNode(' '), img('v', 'inl'), document.createTextNode('.'));
   s.append(last);
   s.append(t('p', 'note', '☝ Cursive is a very dynamic art form. Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
     '☝ Thảo thư là một loại hình nghệ thuật ngập tràn sinh khí. Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
 
-  // ---- Advanced: how the marks of n and m are written (texts of the tutorial; the NG mark of the tutorial is a Chi of Classic and is left out)
-  const advN = el('div', 'adv'), anh = el('h3'); anh.append(t('span', '', 'The mark N', 'Nét N'), badge()); advN.append(anh);
-  para(advN, 'Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
-    'Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.');
-  const amh = el('h3', 'mt-3'); amh.append(t('span', '', 'The mark M', 'Nét M'), badge()); advN.append(amh);
-  para(advN, 'For words ending in M the mark is at the top right corner. It starts thin and ends thick, and the stroke points sidewards or slightly upwards, never downwards.',
-    'Với các chữ kết thúc bằng M, nét nằm ở góc trên bên phải. Nét bắt đầu mảnh và kết thúc đậm, hướng sang ngang hoặc hơi chếch lên, không bao giờ chúc xuống.');
-  f.append(advN);
-
   // ---- The continuous flow (text of the tutorial)
   const c = section('The continuous flow', 'Dòng chảy liên tục');
-  para(c, 'Thiền calligraphy is a cursive style: the initial and the rhyme can merge into a single, continuous stroke. When the brush does not leave the paper, the breath must not break. Inhale deeply and visualize the entire connected form. Exhale in one long, steady breath as the brush seamlessly links the initial and the rhyme. Pause, inhale again, and place the tone mark on the final exhalation.',
-    'Thư pháp Thiền thiên về lối thảo thư, nơi phụ âm đầu và vần có thể hòa quyện thành một nét bút liên tục duy nhất. Khi ngọn bút chưa rời mặt giấy, hơi thở cũng không được đứt quãng. Hít sâu và quán tưởng toàn bộ hình dáng liền mạch của chữ. Thở ra bằng một hơi dài và đều đặn khi ngọn bút kết nối mượt mà giữa phụ âm đầu và vần. Ngừng lại, hít vào một lần nữa, và hạ dấu thanh vào nhịp thở ra cuối cùng.');
-
+  para(c, 'Văn Đạo is a cursive style: the initial and the rhyme can merge into a single, continuous stroke. Visualize the entire connected form before the brush touches the paper. Then let the brush link the initial and the rhyme without leaving the paper, lift it, and place the tone mark last.',
+    'Văn Đạo thiên về lối thảo thư, nơi phụ âm đầu và vần có thể hòa quyện thành một nét bút liên tục duy nhất. Hãy quán tưởng toàn bộ hình dáng liền mạch của chữ trước khi ngọn bút chạm giấy. Rồi để ngọn bút nối liền phụ âm đầu và vần mà không rời mặt giấy, nhấc bút lên, và đặt dấu thanh sau cùng.');
   // ---- Cursive shorthand forms of the signs (the tutorial: l, n, t reduced; names as in Basic)
   const k = section('Cursive shorthand forms', 'Các dạng viết tắt của Thảo thư');
   para(k, 'Cursive operates on a systematic grammar of fluid lines and reductions rather than random scribble. Here are important shorthand forms that are often used. When a sign stands on its own (no initial and rhyme in one square), it is normally not shortened.',
@@ -213,12 +198,12 @@ DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): t
     t('span', '', 'may be reduced to T and ⊥, except if standing alone.', 'có thể được giản lược thành T và ⊥, ngoại trừ khi đứng độc lập.'));
   k.append(opt);
 
-  // ---- Writing rules (the rules of the tutorial that hold in Basic; -nh as -ng and anh as ơng belong to the table of the tutorial and are left out)
+  // ---- Writing rules
   const wr = section('Writing rules', 'Bút pháp và quy tắc');
   const rl = el('ul', 'calli-p');
   [['No duplication: if initial and rhyme are the same sign, the second one is omitted (the word is the name of the sign).', 'Không lặp lại: nếu phụ âm đầu và vần là cùng một hình, hình thứ hai được lược bỏ (chữ là tên của hình).'],
    ['quốc is written as quấc: the rhyme is the sign tuâ.', 'Chữ "quốc" được viết thành "quấc": vần là hình tuâ.'],
-   ['anh and ach take the sign lơ for the rhyme (ơ + nh, ơ + ch).', 'anh và ach dùng hình lơ cho vần (ơ + nh, ơ + ch).']]
+   ['ach takes the sign lơ for the rhyme (ơ + ch).', 'ach dùng hình lơ cho vần (ơ + ch).']]
     .forEach(([en, vi]) => { const li = el('li'); li.append(t('span', '', en, vi)); rl.append(li); });
   wr.append(rl);
 })();
