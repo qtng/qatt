@@ -158,7 +158,7 @@
 /* a final in its upper position over a grey circle (Basic 3, drawn by topGlyph): the size of a sign */
 .learn .items .disc .qa.top { display: grid; place-items: center; line-height: 1; }
 /* examples have no fill (only the components are filled with the colour of the level): the circle keeps its double ring */
-.v3 .blk.ex .item .disc { background: transparent; }
+.v3 .blk.ex .item .disc { background: transparent; border: 0; box-shadow: none; outline: 0; }
 /* the components are circles (mostly one sign); the examples are rounded rectangles that grow with their content (later lessons have longer examples), without a fill */
 .v3 .blk.ex .item .disc { border-radius: 1.3rem; width: auto; min-width: 5.6rem; padding: 0 .8rem; }
 .v3 .blk.ex .item .disc.wide { border-radius: 1.3rem; }
