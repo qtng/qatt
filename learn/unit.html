@@ -183,6 +183,49 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(wide);
     return g;
   };
+  // pairs of items: two that belong together in one rounded box, each with its reading below
+  const pairItems = (parent, list) => {
+    const g = el('div', 'items pairs');
+    for (const pr of list) {
+      const it = el('div', 'item'), d = el('div', 'disc wide pair');
+      for (const x of pr) { const c = el('div', 'half'), r = el('b', '', x.r); r.lang = 'vi'; c.append(el('span', 'qa', x.g), r); d.append(c); }
+      it.append(d); g.append(it);
+    }
+    parent.append(g);
+    return g;
+  };
+  // the scramble animation (after "Scramble" of chunom admin/animations.html, without anime.js): cells in rows that show a, flicker through random signs
+  // and settle on b, a wave from the centre; then back to a; again and again while on screen. cells: [{ a, b }], rows: the number of cells of every row.
+  const scrambler = (parent, cells, rows) => {
+    const box = el('div', 'merge-box scr-box'), grid = el('div', 'scr');
+    const POOL = SHAPES.map(s => shape(s)), pick = () => POOL[Math.floor(Math.random() * POOL.length)];
+    const spans = [];
+    let i = 0;
+    rows.forEach((nr, r) => { const row = el('div', 'scr-row'); for (let k = 0; k < nr; k++, i++) { const sp = el('span', 'sc lat', cells[i].a); sp.lang = 'vi'; spans.push({ sp, r, k, nr, ...cells[i] }); row.append(sp); } grid.append(row); });
+    box.append(grid); parent.append(box);
+    // the wave: the distance of a cell from the centre of the grid
+    const cy = (rows.length - 1) / 2, dist = x => Math.hypot(x.r - cy, x.k - (x.nr - 1) / 2);
+    let seen = false;
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .3 }).observe(box);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const turn = to => Promise.all(spans.map(x => new Promise(done => {
+      const start = dist(x) * 140, end = start + 500 + Math.random() * 300, t0 = performance.now();
+      const step = () => {
+        const t = performance.now() - t0;
+        if (t >= end) { x.sp.textContent = to === 'b' ? x.b : x.a; x.sp.className = 'sc ' + (to === 'b' ? 'qa on' : 'lat'); return done(); }
+        if (t >= start) { x.sp.textContent = pick(); x.sp.className = 'sc qa fl'; }
+        setTimeout(step, 60);
+      };
+      step();
+    })));
+    (async () => {
+      for (;;) {
+        while (!seen) await sleep(400);
+        await sleep(1800); await turn('b');
+        await sleep(3200); await turn('a');
+      }
+    })();
+  };
   // the merge animation (as [anim-merge:a,b,c] of reader.html and "Name, two characters" of chunom admin/animations.html, without anime.js): two words fly in,
   // bob, turn and move together; the first fades into the third, the second fades out. A black card like a video (as in the reader); it goes through all
   // the examples by itself, again and again, while it is on screen (it waits when it is not); a tap plays the next one at once.
@@ -258,12 +301,17 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const NGANG_WORDS = ['ba', 'sông', 'xanh', 'cao'];
   const LESSONS = {
     basic1: {
+      quiet: true,
       lead: ['What is this sign called?', 'Hình này tên là gì?'],
       build(root) {
-        const ex = pairsOf(SHAPES)[1];
-        root.append(intro('Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds. The 22 signs come in 11 pairs: on the right mostly the same vowel with o or u before it. Read the names aloud yourself. The next lesson shows how a tone mark turns a sign into a word.',
-          'Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm. 22 hình đi thành 11 cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước. Hãy tự đọc to các tên. Bài sau cho thấy dấu thanh biến một hình thành một từ.'));
-        board(root, { still: true, build: () => [{ label: 'Signs', vi: 'Hình', rows: PAIRS.map(pr => pr.map(s => ({ glyph: shape(s), show: nameOf(s), speak: nameOf(s) }))) }] });
+        const ex = PAIRS[1];
+        const intro1 = section(root, '22 signs', '22 hình', 'blk-intro');
+        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show, b: shape(s) })), [7, 8, 7]);
+        intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
+          '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
+        const comp = section(root, '11 pairs', '11 cặp');
+        pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))));
+        comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các hình đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
       },
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },

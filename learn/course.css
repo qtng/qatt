@@ -128,3 +128,17 @@
   .item .disc { width: 4.2rem; height: 4.2rem; }
   .learn .item .disc .qa { font-size: 2.3rem; }
 }
+/* pairs (Basic 1): two signs in one rounded box, each with its name; one column (11 pairs fill no other rectangle) */
+.items.pairs { grid-template-columns: 1fr; gap: .8rem; }
+.item .disc.pair { height: auto; padding: .5rem 1.4rem .4rem; gap: 1.6rem; display: flex; border-radius: 1.6rem; }
+.item .disc.pair .half { display: flex; flex-direction: column; align-items: center; min-width: 3.4rem; }
+.item .disc.pair b { font-family: Georgia, serif; font-weight: normal; font-size: 1.05rem; color: var(--ink); }
+/* the scramble animation (Basic 1) */
+.scr-box { aspect-ratio: auto; min-height: 13rem; padding: 1.6rem .6rem; }
+.scr { display: flex; flex-direction: column; gap: .5rem; align-items: center; }
+.scr-row { display: flex; gap: clamp(.15rem, 1.2vw, .5rem); justify-content: center; }
+.scr .sc { width: clamp(2rem, 9.5vw, 2.9rem); height: clamp(2.2rem, 10vw, 3rem); display: grid; place-items: center; line-height: 1; color: #f3ede2; }
+.scr .sc.lat { font-family: Georgia, serif; font-size: clamp(1rem, 4.5vw, 1.35rem); }
+.learn .scr .sc.qa { font-size: clamp(1.5rem, 6.5vw, 2.1rem); }
+.learn .scr .sc.qa.fl { color: #e0524a; }
+.learn .scr .sc.qa.on { color: #f3ede2; }
