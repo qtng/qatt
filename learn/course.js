@@ -6,7 +6,7 @@ Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
   Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (1 to 4); other characters stay
   Course.shape(s, mark)       a shape alone (mark 1..6: with its marking stroke)
-  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn8)
+  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn9)
 Needs parser.js and qatt-text.js.
 */
 const Course = (() => {
@@ -27,7 +27,9 @@ const Course = (() => {
     { key: 'classic', level: 4, en: 'Classic', vi: 'Cổ điển', optional: true,
       about: 'The whole Chi table, Hợp Thư and 8 tones: the writing nearest the source.', aboutVi: 'Cả bảng Chi, Hợp Thư và 8 thanh: cách viết gần bản gốc nhất.',
       units: [
-        ['Chi for ng, nh, i, y, u, o', 'Chi cho ng, nh, i, y, u, o', 'Every final can be a Chi.', 'Mọi âm cuối đều có thể là Chi.', 'cao'],
+        ['Chi: the finals NG and NH', 'Chi: âm cuối NG và NH', 'One marking stroke; the sign decides between ng and nh.', 'Một nét đánh dấu; hình quyết định là ng hay nh.', 'bang'],
+        ['Chi: the final U/O', 'Chi: âm cuối U/O', 'The marking stroke for u and o.', 'Nét đánh dấu cho u và o.', 'cao'],
+        ['Chi: the final I/Y', 'Chi: âm cuối I/Y', 'The marking stroke for i and y.', 'Nét đánh dấu cho i và y.', 'tai'],
         ['Finals p t c ch, 8 tones', 'Âm cuối p t c ch, 8 thanh', 'Two more tone marks make the stop.', 'Hai dấu thanh nữa tạo âm tắc.', 'mát'],
         ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông', 'The shape of the consonant alone, with a stroke.', 'Chỉ hình của phụ âm, thêm một nét.', 'không'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'học']] }
@@ -56,7 +58,7 @@ const Course = (() => {
   const sampleOf = u => Array.isArray(u.sample) ? shape(...u.sample) : write(u.sample, u.level.level);
 
   // progress: { <n>: true }
-  const KEY = 'qattLearn8';   // 2026-12-19: Basic in four lessons (no reading lesson), Advanced in two, new numbers: the progress starts again (before: qattLearn6, 5, 4, 3, 2)
+  const KEY = 'qattLearn9';   // 2026-12-19: new lesson numbers: the progress starts again (before: qattLearn8, 7, 6, 5, 4, 3, 2)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const isDone = n => !!load()[n];
   const done = n => { const p = load(); p[n] = true; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };

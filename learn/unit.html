@@ -416,6 +416,41 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     pool: () => [...chiPool(3, [c]), ...words.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
   });
 
+  // Classic 1 to 3 (the new look, after Advanced 1): the finals ng/nh, u/o, i/y as a Chi. A black box compares a word in Advanced and in Classic; the components are all
+  // 22 signs with the mark of the final (Hợp Thư rhymes are marked *, a sign without such a Chi is greyed out); then pairs Advanced → Classic
+  const classicFinal = o => ({
+    quiet: true,
+    lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
+    build(root) {
+      const cmp = section(root, 'Advanced and Classic', 'Nâng cao và Cổ điển', 'blk-intro');
+      const box = el('div', 'merge-box cmpbox'), side = (level, now) => { const L = Course.byLevel(level), d = el('div', 'side' + (now ? ' now' : '')); d.append(t('small', '', L.en, L.vi), el('div', 'qa', W(o.word, level)), el('b', '', o.word)); return d; };
+      box.append(side(3), el('span', 'arrow', '→'), side(lv, true));
+      cmp.append(box, intro(...o.intro));
+      const comp = section(root, 'Signs with the ' + o.cap + ' mark', 'Các hình có dấu ' + o.cap);
+      const find = sh => { for (const c of o.codas) { const x = chiOf(sh, c, lv); if (x) return x; } return null; };
+      const mark = SHAPES.map(find).find(x => x && x.mark).mark;
+      let hop = false;
+      const list = PAIRS.flat().map(sh => {
+        const x = find(sh);
+        if (x && x.hop) { hop = true; const on = Learn.consonant(sh).show, w = (on === 'ʔ' ? '' : on) + x.rhyme; return { g: W(w, lv), r: w, small: x.rhyme + ' *' }; }
+        if (x) return { g: x.g, r: x.name, small: x.rhyme };
+        // no such syllable (or no place in the table): the sign with the mark all the same, greyed out, with its theoretical rhyme
+        return { g: shape(sh, mark), r: PI.toQuocNgu({ onset: code(sh), rhyme: code(sh), coda: o.codas[0], tone: 0 }), small: rhymeOf(sh, o.codas[0]), off: true };
+      });
+      const g = items(comp, list, 6);
+      g.classList.add('center');
+      [...g.children].forEach((it, i) => { if (list[i].off) it.classList.add('off'); });
+      if (hop) comp.append(t('p', 'foot', '* ông, ong, ung and uông are not a Chi but Hợp Thư: the sign of the consonant alone, with a stroke.', '* ông, ong, ung và uông không phải Chi mà là Hợp Thư: chỉ hình của phụ âm, thêm một nét.'));
+      const ex = section(root, 'Examples', 'Ví dụ', 'ex');
+      const pg = el('div', 'items pairx');
+      for (const w of o.words.filter(w => reads(w, 3) && reads(w, lv) && W(w, 3) !== W(w, lv))) {
+        const p = el('div', 'px'); p.append(itemOf({ g: W(w, 3), r: w }), el('span', 'arrow', '→'), itemOf({ g: W(w, lv) })); pg.append(p);
+      }
+      ex.append(pg);
+    },
+    pool: () => [...chiPool(lv, o.codas), ...o.words.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
+  });
+
   const reading = level => ({
     lead: ['Which word is this?', 'Từ này là gì?'],
     build(root) {
@@ -505,17 +540,16 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     },
     advanced1: chiLesson('m', 'M', 'cam', 'cam năm tim thơm đêm tám cơm kem sấm tôm mềm lúm'.split(' ')),
     advanced2: chiLesson('n', 'N', 'tin', 'can sân tin con lên hơn bàn nhân tên đèn bún sen'.split(' ')),
-    classic1: {
-      lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
-      build(root) {
-        root.append(intro('In Classic every final can be a Chi: ng, nh, and i, y, u, o too. The rows of a tab: ng, nh, i or y, u or o. ông, ong, ung, uông are written in Hợp Thư instead (lesson 3).',
-          'Ở cấp Cổ điển mọi âm cuối đều có thể là Chi: ng, nh, và cả i, y, u, o. Các dòng của một thẻ: ng, nh, i hoặc y, u hoặc o. ông, ong, ung, uông thì viết bằng Hợp Thư (bài 3).'));
-        compare(root, 'cao', 3);
-        board(root, { tabRows: 2, build: () => PAIRS.map(([a, b]) => ({ label: nameOf(a), sample: shape(a), rows: ['ng', 'nh', 's', 'v'].map(c => [chiItem(a, c, 4), chiItem(b, c, 4)]).filter(r => r.some(i => i.glyph)) })) });
-      },
-      pool: () => chiPool(4, ['ng', 'nh', 's', 'v'])
-    },
-    classic2: {
+    classic1: classicFinal({ codas: ['ng', 'nh'], cap: 'NG / NH', word: 'bang', words: ['bang', 'tăng', 'xanh', 'thanh', 'lạnh', 'đứng'],
+      intro: ['In Classic the finals ng and nh are a Chi too: a marking stroke on the sign instead of a sign on top. It is the same stroke for both, the sign decides whether it is ng (bang) or nh (xanh). A Chi is a syllable with the initial of its sign: ngang, lanh.',
+        'Ở cấp Cổ điển âm cuối ng và nh cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên. Cả hai dùng cùng một nét, hình quyết định đó là ng (bang) hay nh (xanh). Chi là một âm tiết với phụ âm đầu của hình nó: ngang, lanh.'] }),
+    classic2: classicFinal({ codas: ['v'], cap: 'U/O', word: 'cao', words: ['cao', 'sau', 'nâu', 'lều', 'tiêu', 'hiểu'],
+      intro: ['The finals u and o are a Chi too: a marking stroke on the sign instead of a sign on top (cao, sau). A Chi is a syllable with the initial of its sign: lưu, nâu.',
+        'Âm cuối u và o cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên (cao, sau). Chi là một âm tiết với phụ âm đầu của hình nó: lưu, nâu.'] }),
+    classic3: classicFinal({ codas: ['s'], cap: 'I/Y', word: 'tai', words: ['tai', 'bay', 'cây', 'tôi', 'mới', 'với'],
+      intro: ['The finals i and y are a Chi too: a marking stroke on the sign instead of a sign on top (tai, bay). A Chi is a syllable with the initial of its sign: lơi, ngai.',
+        'Âm cuối i và y cũng là Chi: một nét đánh dấu trên hình thay cho hình ở trên (tai, bay). Chi là một âm tiết với phụ âm đầu của hình nó: lơi, ngai.'] }),
+    classic4: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         root.append(intro('p, t, c, ch are written like m, n, ng, nh; two more tone marks make the stop: 6 and 7, sắc and nặng with a stop. Eight tones in all, in pairs.',
@@ -533,7 +567,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       pool: () => [['man', 'mán', 'mạn', 'mát', 'mạt'], ['tam', 'tám', 'tạm', 'táp', 'tạp'], ['bang', 'báng', 'bạng', 'bác', 'bạc'], ['xanh', 'xánh', 'xạnh', 'xách', 'xạch'], ['tin', 'tín', 'tịn', 'tít', 'tịt']]
         .flatMap((set, k) => set.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: k })))
     },
-    classic3: {
+    classic5: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         root.append(intro('ông, ong, ung, uông: the shape of the consonant alone, with a marking stroke. A tab for every pair of shapes, its rows the four rhymes on both. With the tones 6 and 7 the same for ôc, oc, uc, uôc: học, đọc.',
@@ -549,7 +583,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       },
       pool: () => 'không sông công bông trong long cong song cung rung trung sung buông muông luông học đọc cốc thuốc góc'.split(' ').filter(w => reads(w) && PC.parse(w).hop).map(w => ({ g: W(w), r: w }))
     },
-    classic4: reading(4)
+    classic6: reading(4)
   };
 
   // ---------- the page ----------
