@@ -460,7 +460,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       },
       pool: () => TONE_SETS.flatMap((set, k) => set.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: k })))
     },
-    basic5: reading(1),
     advanced1: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {

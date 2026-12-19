@@ -6,7 +6,7 @@ Every glyph and reading comes from js/parser.js and js/qatt-text.js, nothing is 
   Course.LEVELS, Course.UNITS (all lessons in order: { n, i (number in its level), level, title, vi, about, aboutVi, sample }), Course.unit(n), Course.find(key, i), Course.href(u), Course.doneHref(L)
   Course.write(text, level)   Quốc Ngữ text -> QATT in the orthography of the level (1 to 4); other characters stay
   Course.shape(s, mark)       a shape alone (mark 1..6: with its marking stroke)
-  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn6)
+  Course.isDone(n), Course.done(n), Course.count(level)   the progress of this browser (localStorage.qattLearn7)
 Needs parser.js and qatt-text.js.
 */
 const Course = (() => {
@@ -18,8 +18,7 @@ const Course = (() => {
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
         ['Two signs, one word', 'Hai hình, một từ', 'A sign alone is a word; two signs move together into one square.', 'Một hình là một từ; hai hình xích lại thành một ô.', 'ba'],
         ['A sign on top: the final', 'Hình ở trên: âm cuối', 'An optional sign on top adds the final.', 'Hình tùy chọn ở trên thêm âm cuối.', 'cao'],
-        ['Tone marks', 'Dấu thanh', 'Five marks change the tone of a word; ngang has none.', 'Năm dấu làm đổi thanh của từ; thanh ngang không có dấu.', 'mà'],
-        ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
+        ['Tone marks', 'Dấu thanh', 'Five marks change the tone of a word; ngang has none.', 'Năm dấu làm đổi thanh của từ; thanh ngang không có dấu.', 'mà']] },
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
       about: 'Shorter: the finals m and n inside the character.', aboutVi: 'Gọn hơn: âm cuối m và n nằm trong chữ.',
       units: [
@@ -57,7 +56,7 @@ const Course = (() => {
   const sampleOf = u => Array.isArray(u.sample) ? shape(...u.sample) : write(u.sample, u.level.level);
 
   // progress: { <n>: true }
-  const KEY = 'qattLearn6';   // 2026-12-19: Basic in five lessons (the tones), Advanced in two, new numbers: the progress starts again (before: qattLearn5, 4, 3, 2)
+  const KEY = 'qattLearn7';   // 2026-12-19: Basic in four lessons (no reading lesson), Advanced in two, new numbers: the progress starts again (before: qattLearn6, 5, 4, 3, 2)
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const isDone = n => !!load()[n];
   const done = n => { const p = load(); p[n] = true; try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {} };
