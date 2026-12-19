@@ -73,8 +73,7 @@
 
 <script>
 /*
-DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on Advanced (qt2): the names of the signs, m and n as a mark, the other finals as a sign;
-ng and nh are left out for now. Technique and philosophy only, no meditation. The brush forms are the images of /img/can/.
+DRAFT of the section Calligraphy (after the tutorial "Văn Đạo", /vandao/): builds on Advanced (qt2): the names of the signs, m and n as a mark, i/y and u/o as a line in one flow, the other finals as a sign. Technique and philosophy only, no meditation. The brush forms are the images of /img/can/.
 */
 (() => {
   document.body.classList.add('v3');
@@ -133,50 +132,47 @@ ng and nh are left out for now. Technique and philosophy only, no meditation. Th
   const w = section('A word from its signs', 'Một chữ từ các hình');
   const wordCard = (parts, res, big) => {
     const box = el('div', 'merge-box word'), b = el('div', 'build');
-    parts.forEach((k, i) => { if (i) b.append(el('span', 'op', '+')); const d = el('div', 'part'); d.append(img(k, ''), el('span', '', nameOf(k).toUpperCase())); b.append(d); });
+    parts.forEach(([k, lab], i) => { if (i) b.append(el('span', 'op', '+')); const d = el('div', 'part'); d.append(img(k, ''), el('span', '', lab.toUpperCase())); b.append(d); });
     b.append(el('span', 'op', '='), el('span', 'res', res.toUpperCase()));
     box.append(b, img(big, 'big'));
     return box;
   };
-  w.append(wordCard(['h', 'ng', 's'], 'hai', 'example-hai'));
-  para(w, 'hai: the initial h (hoa), the rhyme a (nga), the final i (si). The signs are written one after the other and flow into one character.',
-    'hai: phụ âm đầu h (hoa), vần a (nga), âm cuối i (si). Các hình được viết nối tiếp nhau và hòa thành một chữ.', 'mt-3');
+  w.append(wordCard([['l', 'lơ'], ['ng', 'nga'], ['m-dot', 'm']], 'làm', 'example-làm'));
+  para(w, 'làm: the initial l (lơ), the rhyme a (nga), the final m as a mark, then the tone mark. The parts are written one after the other and flow into one character.',
+    'làm: phụ âm đầu l (lơ), vần a (nga), âm cuối m là một nét, rồi đến dấu thanh. Các phần được viết nối tiếp nhau và hòa thành một chữ.', 'mt-3');
 
   // ---- The finals as in Advanced: m and n as a mark, the others as a sign (ng and nh follow later)
   const f = section('Writing the final', 'Viết âm cuối');
   const citems = (parent, list, cols) => { const g = el('div', 'citems'); g.style.setProperty('--cols', cols); for (const x of list) { const it = el('div', 'it'), d = el('div', 'disc'); d.append(img(x.k)); it.append(d, el('b', '', x.r)); if (x.small) it.append(el('small', '', x.small)); g.append(it); } parent.append(g); return g; };
   para(f, 'In the font the final stands on top of the rhyme. With the brush the word is written in one flow, so the final comes at the end. Both are equivalent.',
     'Trong phông chữ, âm cuối nằm phía trên vần. Với bút lông, chữ được viết liền một mạch nên âm cuối đứng ở cuối. Hai cách này tương đương nhau.');
-  const am = el('h3', 'sub'); am.append(t('span', '', 'm and n as a mark', 'm và n là một nét')); f.append(am);
-  citems(f, [{ k: 'm-dot', r: 'M' }, { k: 'n-dot', r: 'N' }], 2);
-  para(f, 'As in Advanced, the finals m and n are no sign of their own but a mark on the sign of the rhyme: a curve for m, a dot for n.',
-    'Như ở cấp Nâng cao, âm cuối m và n không là hình riêng mà là một nét trên hình của vần: một nét cong cho m, một dấu chấm cho n.', 'mt-3');
-  const ws = el('div', 'words');
-  [['example-an', 'an'], ['example-em', 'em'], ['example-làm', 'làm']].forEach(([k, c]) => { const fg = el('figure'); fg.append(img(k, ''), el('figcaption', '', c)); ws.append(fg); });
-  f.append(ws);
-  head(f, 'The mark N', 'Nét N');
-  para(f, 'Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
-    'Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.');
-  head(f, 'The mark M', 'Nét M');
-  para(f, 'For words ending in M the mark is at the top right corner. It starts thin and ends thick, and the stroke points sidewards or slightly upwards, never downwards.',
-    'Với các chữ kết thúc bằng M, nét nằm ở góc trên bên phải. Nét bắt đầu mảnh và kết thúc đậm, hướng sang ngang hoặc hơi chếch lên, không bao giờ chúc xuống.');
-  const ao = el('h3', 'sub mt-4'); ao.append(t('span', '', 'The other finals as a sign', 'Các âm cuối khác là một hình')); f.append(ao);
-  citems(f, [['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']].map(([k, r]) => ({ k, r, small: '(' + nameOf(k) + ')' })), 3);
-  para(f, 'The other finals are a sign of their own: the sign whose initial is the final; p is bu, i and y are si, u and o are vo.',
-    'Các âm cuối khác là một hình riêng: hình có phụ âm đầu là âm cuối đó; p là bu, i và y là si, u và o là vo.', 'mt-3');
-  // ---- Shorthand forms of the final (Liên miên)
-  const s = section('Shorthand forms of the final', 'Các dạng viết tắt của âm cuối');
-  para(s, 'These shorthand forms are especially useful when writing in the connected style (Liên miên), where often a whole character is written with a single continuous line.',
-    'Những dạng viết tắt này đặc biệt hữu dụng khi viết theo lối liền mạch (Liên miên), nơi trọn vẹn một chữ thường được hoàn thiện chỉ bằng một nét bút liên tục.');
-  const cw = el('div', 'words');
-  [['cursive-hai', 'hai'], ['cursive-hảo', 'hảo'], ['example-hai', 'hai (Độc thảo)']].forEach(([k, c]) => { const fg = el('figure'); fg.append(img(k, ''), el('figcaption', '', c)); cw.append(fg); });
-  s.append(cw);
-  const last = el('p', 'calli-p mt-3');
-  last.append(t('span', '', 'Be creative when writing the final. Just keep in mind that for I/Y you need a wavy line resembling', 'Hãy sáng tạo khi viết âm cuối. Chỉ cần nhớ rằng âm cuối I/Y cần một nét lượn sóng giống như'), document.createTextNode(' '), img('s', 'inl'), document.createTextNode(' '),
-    t('span', '', 'and for U/O a line resembling the sign vo', 'còn âm cuối U/O cần một nét giống như hình vo'), document.createTextNode(' '), img('v', 'inl'), document.createTextNode('.'));
-  s.append(last);
-  s.append(t('p', 'note', '☝ Cursive is a very dynamic art form. Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
-    '☝ Thảo thư là một loại hình nghệ thuật ngập tràn sinh khí. Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
+  const sub = (en, vi, cls) => { const h = el('h3', 'sub' + (cls ? ' ' + cls : '')); h.append(t('span', '', en, vi)); f.append(h); };
+  const figs = list => { const ws = el('div', 'words'); list.forEach(([k, c]) => { const fg = el('figure'); fg.append(img(k, ''), el('figcaption', '', c)); ws.append(fg); }); f.append(ws); };
+  sub('The final N', 'Âm cuối N');
+  citems(f, [{ k: 'n-dot', r: 'N' }], 1);
+  para(f, 'The final n is no sign of its own but a mark on the sign of the rhyme, a dot. Note how the short stroke is detached from the rest of the rhyme and placed a little bit higher for a better balance. The short stroke isn\'t executed as a vertical line but as a dot with a deliberate backward hook.',
+    'Âm cuối n không là hình riêng mà là một nét trên hình của vần: một dấu chấm. Chú ý cách nét ngắn được viết tách rời khỏi phần còn lại của vần và đặt nhích lên cao một chút để tạo sự cân đối. Nét ngắn này không được viết thành một đường thẳng đứng, mà là một nét chấm phá mang theo một cú móc ngược có chủ ý.', 'mt-3');
+  figs([['example-an', 'an']]);
+  sub('The final M', 'Âm cuối M', 'mt-4');
+  citems(f, [{ k: 'm-dot', r: 'M' }], 1);
+  para(f, 'The final m is a mark too, a curve at the top right corner. It starts thin and ends thick, and the stroke points sidewards or slightly upwards, never downwards.',
+    'Âm cuối m cũng là một nét: một nét cong ở góc trên bên phải. Nét bắt đầu mảnh và kết thúc đậm, hướng sang ngang hoặc hơi chếch lên, không bao giờ chúc xuống.', 'mt-3');
+  figs([['example-em', 'em'], ['example-làm', 'làm']]);
+  const line = (en, vi, k, en2, vi2) => { const p = el('p', 'calli-p mt-3'); p.append(t('span', '', en, vi), document.createTextNode(' '), img(k, 'inl'), document.createTextNode(' '), t('span', '', en2, vi2)); f.append(p); };
+  sub('The final I/Y', 'Âm cuối I/Y', 'mt-4');
+  line('The final i or y is a wavy line resembling the sign si', 'Âm cuối i hoặc y là một nét lượn sóng giống như hình si',
+    's', 'and is written in one flow with the rhyme. Be creative, as long as the wave stays recognizable.', 'và được viết liền một mạch với vần. Hãy sáng tạo, miễn là nét lượn sóng vẫn nhận ra được.');
+  figs([['cursive-hai', 'hai']]);
+  sub('The final U/O', 'Âm cuối U/O', 'mt-4');
+  line('The final u or o is a line crossed as in the sign vo', 'Âm cuối u hoặc o là một nét được gạch chéo như trong hình vo',
+    'v', 'and is written in one flow with the rhyme.', 'và được viết liền một mạch với vần.');
+  figs([['cursive-hảo', 'hảo']]);
+  sub('The other finals', 'Các âm cuối khác', 'mt-4');
+  citems(f, [['ng', 'NG'], ['nh', 'NH'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH']].map(([k, r]) => ({ k, r, small: '(' + nameOf(k) + ')' })), 3);
+  para(f, 'The other finals are a sign of their own: the sign whose initial is the final; p is bu.',
+    'Các âm cuối khác là một hình riêng: hình có phụ âm đầu là âm cuối đó; p là bu.', 'mt-3');
+  f.append(t('p', 'note', '☝ Make sure to not lose energy (Khí) at the end of a character, keep the energy flowing until the brush is lifted from the paper.',
+    '☝ Hãy chú ý không để thất thoát khí lực ở cuối mỗi chữ; hãy duy trì dòng chảy của khí cho đến tận khoảnh khắc nhấc bút khỏi mặt giấy.'));
 
   // ---- The continuous flow (text of the tutorial)
   const c = section('The continuous flow', 'Dòng chảy liên tục');
@@ -203,7 +199,7 @@ ng and nh are left out for now. Technique and philosophy only, no meditation. Th
   const rl = el('ul', 'calli-p');
   [['No duplication: if initial and rhyme are the same sign, the second one is omitted (the word is the name of the sign).', 'Không lặp lại: nếu phụ âm đầu và vần là cùng một hình, hình thứ hai được lược bỏ (chữ là tên của hình).'],
    ['quốc is written as quấc: the rhyme is the sign tuâ.', 'Chữ "quốc" được viết thành "quấc": vần là hình tuâ.'],
-   ['ach takes the sign lơ for the rhyme (ơ + ch).', 'ach dùng hình lơ cho vần (ơ + ch).']]
+   ['anh and ach take the sign lơ for the rhyme (ơ + nh, ơ + ch).', 'anh và ach dùng hình lơ cho vần (ơ + nh, ơ + ch).']]
     .forEach(([en, vi]) => { const li = el('li'); li.append(t('span', '', en, vi)); rl.append(li); });
   wr.append(rl);
 })();
