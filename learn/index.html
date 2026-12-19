@@ -36,6 +36,16 @@
     .units li .num { width: 1.45rem; height: 1.45rem; border-radius: 50%; border: 1.5px solid var(--lv-line); background: var(--bs-body-bg); display: grid; place-items: center; font-size: .72rem; flex: none; }
     /* the levels side by side, in order (each builds on the one before); on the phone one below the other */
     @media (max-width: 767.98px) { .levels { grid-template-columns: 1fr; max-width: 26rem !important; } }
+    /* the calligraphy course: a small black-and-white card under Advanced, an arrow leads to it */
+    .calli { grid-column: 2; grid-row: 2; margin-top: -2.2rem; justify-self: center; width: 86%; position: relative; display: flex; align-items: center; gap: .9rem; text-decoration: none;
+      background: #000; color: #fff; border-radius: 1rem; padding: .8rem 1rem; transition: box-shadow .2s, transform .2s; }
+    .calli:hover { color: #fff; box-shadow: 0 .3rem 1rem rgba(0,0,0,.25); transform: translateY(-2px); }
+    .calli::before { content: "\2193"; position: absolute; top: -1.45rem; left: 50%; transform: translateX(-50%); color: var(--bs-secondary-color); font-size: 1.15rem; line-height: 1; }
+    .calli img { width: 3rem; height: 3rem; flex: none; filter: brightness(1.12) contrast(1.35) invert(1); mix-blend-mode: screen; }
+    .calli b { font-family: Georgia, serif; font-weight: 400; font-size: 1.2rem; display: block; }
+    .calli small { opacity: .7; font-size: .8rem; }
+    .levels > .lv-classic { grid-column: 3; grid-row: 1; }
+    @media (max-width: 767.98px) { .calli, .levels > .lv-classic { grid-column: auto; grid-row: auto; } }
   </style>
 </head>
 <body>
@@ -86,6 +96,13 @@
     card.append(open);
     card.append(top, units);
     levels.append(card);
+    // after Advanced: the calligraphy course (requires Advanced)
+    if (L.key === 'advanced') {
+      const c = el('a', 'calli'); c.href = '/learn/calligraphy.html';
+      const pic = el('img'); pic.src = '/img/can/example-hai.jpg'; pic.alt = '';
+      const tx = el('div'); tx.append(tr(el('b', '', 'Calligraphy'), 'Thư pháp'), el('small', '', 'Văn Đạo'));
+      c.append(pic, tx); levels.append(c);
+    }
   }
 })();
 </script>
