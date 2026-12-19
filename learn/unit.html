@@ -82,7 +82,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     if (p && p.hop) return { hop: true, rhyme: r };
     const rh = p && p.qatt && p.qatt.split(',')[1];
     if (!rh || !/\d$/.test(rh)) return null;
-    return { g: shape(s, +rh.slice(-1)), name: PC.toQuocNgu({ onset: code(s), rhyme: rh, tone: 0 }), rhyme: r };
+    return { mark: +rh.slice(-1), g: shape(s, +rh.slice(-1)), name: PC.toQuocNgu({ onset: code(s), rhyme: rh, tone: 0 }), rhyme: r };
   };
   // a board item of a Chi (absent: the glyph alone, nothing read)
   const chiItem = (s, c, level) => {
@@ -392,9 +392,13 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         : intro('The final n is a Chi too: the same sign, but the marking stroke is at another place. With m the stroke sits on top (cam), with n it sits mostly at the bottom (can). Again a Chi is a syllable with the initial of its sign: lơn, ngan.',
           'Âm cuối n cũng là Chi: cùng một hình, nhưng nét đánh dấu ở chỗ khác. Với m nét nằm ở trên (cam), với n phần lớn nằm ở dưới (can). Chi lại là một âm tiết với phụ âm đầu của hình nó: lơn, ngan.'));
       const comp = section(root, 'Signs with the ' + cap + ' mark', 'Các hình có dấu ' + cap);
+      const mark = SHAPES.map(sh => chiOf(sh, c, 3)).find(x => x && x.mark).mark;   // the mark of this final
       const list = PAIRS.flat().map(sh => {
         const x = chiOf(sh, c, 3);
-        return x && !x.hop ? { g: x.g, r: x.name, small: x.rhyme } : { g: shape(sh), r: nameOf(sh), off: true };
+        if (x && !x.hop) return { g: x.g, r: x.name, small: x.rhyme };
+        // no such syllable in Vietnamese (or the table has no place): the sign with the mark all the same, greyed out, with its theoretical rhyme (khuyêm)
+        const rh = rhymeOf(sh, c);
+        return { g: shape(sh, mark), r: PI.toQuocNgu({ onset: code(sh), rhyme: code(sh), coda: c, tone: 0 }), small: rh, off: true };
       });
       const g = items(comp, list, 6);
       g.classList.add('center');   // the last row stands in the middle
