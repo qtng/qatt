@@ -306,8 +306,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const OPEN_TONES = [['ma', ['má', 'mạ', 'mả', 'mã', 'ma', 'mà']], ['ba', ['bá', 'bạ', 'bả', 'bã', 'ba', 'bà']]];
   const PREFIXED = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'mơ', 'bơ', 'cô', 'mê', 'bê', 'thu'];
 
-  // Advanced 1: what changes against Basic, besides the Chi: the mark of ngang falls away
-  const NGANG_WORDS = ['ba', 'sông', 'xanh', 'cao'];
   const LESSONS = {
     basic1: {
       quiet: true,
@@ -331,8 +329,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const N = nameOf;
         const intro2 = section(root, 'Two signs, one word', 'Hai hình, một từ', 'blk-intro');
         merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
-        intro2.append(intro('A sign with a tone mark is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
-          'Một hình có dấu thanh là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
+        intro2.append(intro('A sign alone is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
+          'Một hình đứng một mình là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ');
         const two = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'bô', 'cô', 'tô', 'bơ', 'mơ', 'thơ', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
         const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
@@ -364,9 +362,9 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     basic4: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('Vietnamese has six tones, and every word has its tone mark, ngang too. The signs stay the same; only the mark changes, and with it the word. Tap a word to hear it.',
-          'Tiếng Việt có sáu thanh, và từ nào cũng có dấu thanh của nó, cả thanh ngang. Các hình giữ nguyên; chỉ dấu thanh thay đổi, và từ cũng thay đổi theo. Nhấn vào một từ để nghe.'));
-        const TONE_STEPS = [[8, 'ngang: level', 'ngang: bằng'], [1, 'sắc: rising', 'sắc: lên cao'], [2, 'huyền: falling', 'huyền: đi xuống'], [3, 'hỏi: dipping', 'hỏi: xuống rồi lên'], [4, 'ngã: broken, rising', 'ngã: gãy, lên cao'], [5, 'nặng: low and short', 'nặng: thấp và ngắn']];
+        root.append(intro('Vietnamese has six tones: ngang has no mark, the other five have one. The signs stay the same; only the mark changes, and with it the word.',
+          'Tiếng Việt có sáu thanh: thanh ngang không có dấu, năm thanh kia có dấu. Các hình giữ nguyên; chỉ dấu thanh thay đổi, và từ cũng thay đổi theo.'));
+        const TONE_STEPS = [[0, 'ngang: level, no mark', 'ngang: bằng, không dấu'], [1, 'sắc: rising', 'sắc: lên cao'], [2, 'huyền: falling', 'huyền: đi xuống'], [3, 'hỏi: dipping', 'hỏi: xuống rồi lên'], [4, 'ngã: broken, rising', 'ngã: gãy, lên cao'], [5, 'nặng: low and short', 'nặng: thấp và ngắn']];
         frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', t: k }, en, vi]));
         part(root, 'With a final', 'Có âm cuối', 'The same six marks.', 'Cũng sáu dấu ấy.');
         frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', a: 'nh', t: k }, en, vi]));
@@ -378,16 +376,13 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     advanced1: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {
-        root.append(intro('The finals m and n move into the character: a marking stroke on the sign, a Chi, instead of a sign on top. The mark is mostly on top for m, at the bottom for n. A Chi is a syllable too, with the initial of its sign: ngam, ngan. Everything else stays as in Basic, but for one thing: ngang has no mark.',
-          'Âm cuối m và n vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Dấu phần lớn ở trên với m, ở dưới với n. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: ngam, ngan. Mọi thứ khác giữ như ở cấp Cơ bản, chỉ trừ một điều: thanh ngang không có dấu.'));
+        root.append(intro('The finals m and n move into the character: a marking stroke on the sign, a Chi, instead of a sign on top. The mark is mostly on top for m, at the bottom for n. A Chi is a syllable too, with the initial of its sign: ngam, ngan. Everything else stays as in Basic.',
+          'Âm cuối m và n vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Dấu phần lớn ở trên với m, ở dưới với n. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: ngam, ngan. Mọi thứ khác giữ như ở cấp Cơ bản.'));
         compare(root, 'cam', 1);
         board(root, { tabRows: 2, build: () => PAIRS.map(([a, b]) => ({ label: nameOf(a), sample: shape(a), rows: ['m', 'n'].map(c => [chiItem(a, c, 3), chiItem(b, c, 3)]).filter(r => r.some(i => i.speak)) })) });
         const pairsRows = ws => ws.filter(w => reads(w, 1) && reads(w, 3)).map(w => [{ glyph: W(w, 1), show: w, small: 'Basic', smallVi: 'Cơ bản', speak: w }, { glyph: W(w, 3), show: w, small: 'Advanced', smallVi: 'Nâng cao', speak: w }]);
         part(root, 'In words', 'Trong từ', 'Basic on the left, Advanced on the right.', 'Bên trái Cơ bản, bên phải Nâng cao.');
         board(root, { still: true, build: () => [{ label: 'Words', vi: 'Từ', rows: pairsRows(['cam', 'can', 'năm', 'sân', 'tim', 'tin', 'thơm', 'con', 'đêm', 'lên']) }] });
-        root.lastElementChild.classList.add('no-tools');
-        part(root, 'No mark for ngang', 'Thanh ngang không có dấu', 'A word without a tone mark is ngang; the other marks stay.', 'Từ không có dấu thanh là thanh ngang; các dấu khác giữ nguyên.');
-        board(root, { still: true, build: () => [{ label: 'Ngang', vi: 'Ngang', rows: pairsRows(NGANG_WORDS) }] });
         root.lastElementChild.classList.add('no-tools');
       },
       pool: () => [...chiPool(3, ['m', 'n']), ...'cam can nam năm sân lên đêm tim tin thơm con hơn mềm buồn'.split(' ').filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]
