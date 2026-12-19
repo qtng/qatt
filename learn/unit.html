@@ -183,7 +183,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(wide);
     return g;
   };
-  // pairs of items: two that belong together in one rounded box, each with its reading below; in centred rows of the given counts (11 pairs: 4, 3, 4)
+  // pairs of items: two that belong together in one rounded box, each with its reading below; in centred rows of the given counts (11 pairs: two in a row, four signs)
   const pairItems = (parent, list, rows) => {
     const g = el('div', 'pairs');
     let i = 0;
@@ -315,7 +315,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
           '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
         const comp = section(root, '11 pairs', '11 cặp');
-        pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [4, 3, 4]);
+        pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [2, 2, 2, 2, 2, 1]);
         comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các hình đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
       },
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
