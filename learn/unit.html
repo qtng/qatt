@@ -184,16 +184,18 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     return g;
   };
   // the merge animation (as [anim-merge:a,b,c] of reader.html and "Name, two characters" of chunom admin/animations.html, without anime.js): two words fly in,
-  // bob, turn and move together; the first fades into the third, the second fades out. Plays once when it comes into view; a tap plays the next example.
+  // bob, turn and move together; the first fades into the third, the second fades out. A black card like a video (as in the reader); it goes through all
+  // the examples by itself, again and again, while it is on screen (it waits when it is not); a tap plays the next one at once.
   const merger = (parent, list) => {
     const stage = el('div', 'merge'), cap = el('div', 'merge-cap'), again = el('button', 'merge-again', '↻');
-    again.type = 'button'; again.setAttribute('aria-label', 'Play again'); again.setAttribute('data-vi-aria-label', 'Phát lại');
+    again.type = 'button'; again.setAttribute('aria-label', 'Next example'); again.setAttribute('data-vi-aria-label', 'Ví dụ tiếp');
     cap.lang = 'vi';
     const tok = (w, cls) => { const d = el('div', 'tok' + (cls ? ' ' + cls : '')); d.append(el('div', 'qa', W(w)), el('small', '', w)); return d; };
     const OUT = 'cubic-bezier(.3, 1.9, .6, 1)', QUAD = 'cubic-bezier(.25, .46, .45, .94)', D = 175, WAIT = 1300 + 1500, M = Math.max(D * .25, 30), FADE = 200 * D / 1400;
-    let k = 0, timers = [];
+    let k = 0, timers = [], seen = false;
     const play = () => {
       timers.forEach(clearTimeout); timers = [];
+      if (!seen) { timers.push(setTimeout(play, 600)); return; }   // off screen: wait
       const [a, b, c] = list[k % list.length]; k++;
       stage.textContent = ''; cap.textContent = '';
       const A = tok(a), B = tok(b), C = tok(c, 'third');
@@ -215,12 +217,14 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         C.animate([{ opacity: 0 }, { opacity: 1 }], o);
       }, WAIT + M - FADE / 2));
       timers.push(setTimeout(() => { cap.textContent = a + ' + ' + b + ' → ' + c; }, WAIT + 500));
+      timers.push(setTimeout(play, WAIT + 3000));   // then the next example
     };
     const box = el('div', 'merge-box');
     box.append(stage, cap, again);
     parent.append(box);
-    box.addEventListener('click', play);
-    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: .5 });
+    box.addEventListener('click', () => { seen = true; play(); });
+    let started = false;
+    const io = new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen && !started) { started = true; play(); } }, { threshold: .5 });
     io.observe(box);
   };
 
@@ -270,8 +274,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const N = nameOf;
         const intro2 = section(root, 'Two signs, one word', 'Hai hình, một từ', 'blk-intro');
         merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
-        intro2.append(intro('A sign with a tone mark is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture for the next one.',
-          'Một hình có dấu thanh là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ví dụ tiếp.'));
+        intro2.append(intro('A sign with a tone mark is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
+          'Một hình có dấu thanh là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ');
         const two = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'bô', 'cô', 'tô', 'bơ', 'mơ', 'thơ', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
         const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
