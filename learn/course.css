@@ -173,3 +173,6 @@
 .cmpbox .side b { font-family: Georgia, serif; font-weight: 400; font-size: 1.1rem; color: #fff; opacity: .6; }
 .cmpbox .arrow { color: #fff; opacity: .5; font-size: 1.5rem; }
 .items .item.off { opacity: .3; }
+/* the last row stands in the middle (Advanced 1 and 2: 22 signs in 6 columns) */
+.items.fixed.center { display: flex; flex-wrap: wrap; justify-content: center; }
+.items.fixed.center .item { flex: 0 0 calc(100% / var(--cols)); }
