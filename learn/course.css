@@ -128,7 +128,7 @@
   .item .disc { width: 4.2rem; height: 4.2rem; }
   .learn .item .disc .qa { font-size: 2.3rem; }
 }
-/* pairs (Basic 1): two signs in one rounded box (the style of the circles), each with its name; centred rows (two pairs, four signs in a row; the last pair alone);
+/* pairs (Basic 1): two signs in one rounded box (the style of the circles), each with its name; centred rows (the first pair alone, then two pairs, four signs, in a row);
    the sizes follow the width of the block (container units) */
 .pairs { container-type: inline-size; display: flex; flex-direction: column; align-items: center; gap: min(3.5cqi, 1rem); margin: .4rem 0 .2rem; }
 .pair-row { display: flex; justify-content: center; gap: min(4cqi, 1.2rem); }
