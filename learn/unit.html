@@ -311,7 +311,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       build(root) {
         const ex = PAIRS[1];
         const intro1 = section(root, '22 signs', '22 hình', 'blk-intro');
-        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show, b: shape(s) })), [7, 8, 7]);
+        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [7, 8, 7]);
         intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
           '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
         const comp = section(root, '11 pairs', '11 cặp');

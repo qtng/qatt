@@ -145,6 +145,6 @@
 .scr .sc { width: clamp(2rem, 9.5vw, 2.9rem); height: clamp(2.2rem, 10vw, 3rem); display: grid; place-items: center; line-height: 1; color: #f3ede2; }
 .scr .sc.lat { font-family: Georgia, serif; font-size: clamp(1rem, 4.5vw, 1.35rem); }
 .learn .scr .sc.qa { font-size: clamp(1.5rem, 6.5vw, 2.1rem); }
-.learn .scr .sc.qa.fl { color: #e0524a; }
+.learn .scr .sc.qa.fl { color: #9be15d; }   /* the green of the animation of the homepage */
 .learn .scr .sc.qa.on { color: #f3ede2; }
 .v3 .blk .pairs + .intro { margin-top: 1.4rem; }
