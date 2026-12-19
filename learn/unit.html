@@ -184,10 +184,11 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(wide);
     return g;
   };
-  // a final alone in its upper position. The fonts know it only inside a finished cell (a real sign, the combiner, the final), so the cell is drawn with the sign l
-  // as a placeholder into a canvas and the final is cut out: from the first row above the placeholder up to the top of the ink, as wide as the ink. Measured for
-  // every final separately (another font may put them at another height): from the bottom up the rows are blank, ink (the placeholder, l: three vertical strokes),
-  // blank (the gap), ink (the final, which may have blank rows of its own: m, p): only the end of the first run of ink counts. The result is a canvas in em.
+  // a final in its upper position over a greyed circle in the place of the base. The fonts know the final only inside a finished cell (a real sign, the combiner,
+  // the final), so the cell is drawn with the sign l as a placeholder into a canvas: the placeholder is wiped out, the final stays where the font puts it, and a
+  // grey circle, as wide as the placeholder was, takes its place. Measured for every final separately (another font may put them at another height): from the
+  // bottom up the rows are blank, ink (the placeholder, l: three vertical strokes), blank (the gap), ink (the final, which may have blank rows of its own: m, p):
+  // only the end of the first run of ink counts. The result is a canvas in em, the size of a sign.
   const topCache = {};
   const topGlyph = sh => {
     const box = el('span', 'qa top'), S = 300;
@@ -208,15 +209,18 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         while (y >= 0 && !ink(y)) y--;                       // the gap
         if (bottom < 0 || y < 0) return;
         let top = y; for (let k = y; k >= 0; k--) if (ink(k)) top = k;   // the highest row of ink
-        let x0 = W, x1 = 0; for (let k = top; k <= cut; k++) for (let i = 0; i < W; i++) if (d[(k * W + i) * 4] < 128) { if (i < x0) x0 = i; if (i > x1) x1 = i; }
-        m = topCache[sh + cs.fontFamily] = { c, x0: x0 - 3, y0: top - 3, w: x1 - x0 + 7, h: cut - top + 4 };
+        const span = (from, to) => { let a = W, z = 0; for (let k = from; k <= to; k++) for (let i = 0; i < W; i++) if (d[(k * W + i) * 4] < 128) { if (i < a) a = i; if (i > z) z = i; } return [a, z]; };
+        const [x0, x1] = span(top, cut), [p0, p1] = span(cut + 1, bottom), L = Math.min(x0, p0) - 3, R = Math.max(x1, p1) + 3, T = top - 3, Bt = bottom + 3;
+        m = topCache[sh + cs.fontFamily] = { c, x0: L, y0: T, w: R - L + 1, h: Bt - T + 1, cut: cut - T,   // cut: the first blank row above the placeholder, in the crop
+          dot: { x: (p0 + p1) / 2 - L, y: (cut + 1 + bottom) / 2 - T, r: Math.min(p1 - p0, bottom - cut - 1) / 2 * .92 } };
       }
       const out = document.createElement('canvas'); out.width = m.w; out.height = m.h;
       const o = out.getContext('2d', { willReadFrequently: true }); o.drawImage(m.c, m.x0, m.y0, m.w, m.h, 0, 0, m.w, m.h);
       // black on white becomes the colour of the text on blank (the darkness is the opacity)
       const img = o.getImageData(0, 0, m.w, m.h), px = img.data, rgb = (cs.color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
-      for (let i = 0; i < px.length; i += 4) { px[i + 3] = 255 - px[i]; px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; }
+      for (let i = 0; i < px.length; i += 4) { const row = Math.floor(i / 4 / m.w); px[i + 3] = row >= m.cut ? 0 : 255 - px[i]; px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; }   // the placeholder is wiped out
       o.putImageData(img, 0, 0);
+      o.fillStyle = 'rgba(' + rgb.join(',') + ', .16)'; o.beginPath(); o.arc(m.dot.x, m.dot.y, m.dot.r, 0, 2 * Math.PI); o.fill();   // the grey circle in the place of the base
       out.style.cssText = 'width:' + m.w / S + 'em;height:' + m.h / S + 'em;display:block';
       box.append(out);
     };
