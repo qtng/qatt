@@ -121,7 +121,8 @@
 .learn .merge .tok .qa { font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.05; display: block; color: #fff; }
 .merge .tok small { display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #fff; opacity: .6; }
 .merge-cap { text-align: center; font-family: Georgia, serif; font-size: 1.05rem; min-height: 1.5rem; color: rgba(255,255,255,.85); }
-.merge-again { position: absolute; right: .6rem; bottom: .5rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; line-height: 1; padding: 0; }
+.merge-again { position: absolute; right: .7rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font-size: .85rem; padding: .2rem .55rem .2rem .8rem; line-height: 1.2; }
+.merge-again:hover { background: rgba(255,255,255,.2); }
 @media (max-width: 480px) {
   .v3 .blk { padding: 1rem .8rem 1.2rem; }
   .items { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 1rem .3rem; }
@@ -148,3 +149,11 @@
 .learn .scr .sc.qa.fl { color: #9be15d; }   /* the green of the animation of the homepage */
 .learn .scr .sc.qa.on { color: #f3ede2; }
 .v3 .blk .pairs + .intro { margin-top: 1.4rem; }
+/* items in a fixed number of columns (Basic 3, the finals: 5): the circles follow the width of the block */
+.items.fixed { container-type: inline-size; gap: 1rem 0; }
+.items.fixed .disc { width: min(4.8rem, 16cqi); height: min(4.8rem, 16cqi); }
+.learn .items.fixed .disc .qa { font-size: min(2.6rem, 9cqi); }
+.items.fixed b { font-size: min(1.15rem, 4.4cqi); }
+.items.fixed small { font-size: min(.78rem, 3.4cqi); }
+/* a final in its upper position over a grey circle (Basic 3, drawn by topGlyph): the size of a sign */
+.learn .items .disc .qa.top { display: grid; place-items: center; line-height: 1; }

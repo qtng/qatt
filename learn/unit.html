@@ -169,10 +169,11 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     return b;
   };
   // the items: a glyph in a circle (a rounded box when it is wider than one em), its reading, a small line below
-  const items = (parent, list) => {
-    const g = el('div', 'items');
+  const items = (parent, list, cols) => {   // cols: a fixed number of columns (the sizes then follow the width of the block)
+    const g = el('div', 'items' + (cols ? ' fixed' : ''));
+    if (cols) g.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
     for (const x of list) {
-      const it = el('div', 'item'), d = el('div', 'disc'), q = el('span', 'qa', x.g), r = el('b', '', x.r);
+      const it = el('div', 'item'), d = el('div', 'disc'), q = x.node || el('span', 'qa', x.g), r = el('b', '', x.r);
       r.lang = 'vi'; d.append(q); it.append(d, r);
       if (x.small) { const sm = el('small', '', x.small); sm.lang = 'vi'; it.append(sm); }
       g.append(it);
@@ -182,6 +183,49 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     const wide = () => g.querySelectorAll('.disc').forEach(d => { const q = d.firstChild; d.classList.toggle('wide', q.getBoundingClientRect().width > parseFloat(getComputedStyle(q).fontSize) * 1.2); });
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(wide);
     return g;
+  };
+  // a final in its upper position over a greyed circle in the place of the base. The fonts know the final only inside a finished cell (a real sign, the combiner,
+  // the final), so the cell is drawn with the sign l as a placeholder into a canvas: the placeholder is wiped out, the final stays where the font puts it, and a
+  // grey circle, as wide as the placeholder was, takes its place. Measured for every final separately (another font may put them at another height): from the
+  // bottom up the rows are blank, ink (the placeholder, l: three vertical strokes), blank (the gap), ink (the final, which may have blank rows of its own: m, p):
+  // only the end of the first run of ink counts. The result is a canvas in em, the size of a sign.
+  const topCache = {};
+  const topGlyph = sh => {
+    const box = el('span', 'qa top'), S = 300;
+    const done = async () => {
+      const cs = getComputedStyle(box);
+      const probe = shape('l') + String.fromCodePoint(0xF009B) + shape(sh);
+      try { await document.fonts.load(S + 'px ' + cs.fontFamily, probe); } catch (e) {}
+      let m = topCache[sh + cs.fontFamily];
+      if (!m) {
+        const B = 0xF0000, W = 2 * S, H = 2 * S, c = document.createElement('canvas'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000'; x.font = S + 'px ' + cs.fontFamily; x.textBaseline = 'alphabetic';
+        x.fillText(shape('l') + String.fromCodePoint(B + 155) + shape(sh), S * .3, S * 1.4);
+        const d = x.getImageData(0, 0, W, H).data, ink = y => { for (let i = 0; i < W; i++) if (d[(y * W + i) * 4] < 128) return true; return false; };
+        let y = H - 1; while (y >= 0 && !ink(y)) y--;      // blank below the placeholder
+        const bottom = y; while (y >= 0 && ink(y)) y--;     // the placeholder: the first run of ink
+        const cut = y;                                       // the first blank row above it
+        while (y >= 0 && !ink(y)) y--;                       // the gap
+        if (bottom < 0 || y < 0) return;
+        let top = y; for (let k = y; k >= 0; k--) if (ink(k)) top = k;   // the highest row of ink
+        const span = (from, to) => { let a = W, z = 0; for (let k = from; k <= to; k++) for (let i = 0; i < W; i++) if (d[(k * W + i) * 4] < 128) { if (i < a) a = i; if (i > z) z = i; } return [a, z]; };
+        const [x0, x1] = span(top, cut), [p0, p1] = span(cut + 1, bottom), L = Math.min(x0, p0) - 3, R = Math.max(x1, p1) + 3, T = top - 3, Bt = bottom + 3;
+        m = topCache[sh + cs.fontFamily] = { c, x0: L, y0: T, w: R - L + 1, h: Bt - T + 1, cut: cut - T,   // cut: the first blank row above the placeholder, in the crop
+          dot: { x: (p0 + p1) / 2 - L, y: (cut + 1 + bottom) / 2 - T, r: Math.min(p1 - p0, bottom - cut - 1) / 2 * .92 } };
+      }
+      const out = document.createElement('canvas'); out.width = m.w; out.height = m.h;
+      const o = out.getContext('2d', { willReadFrequently: true }); o.drawImage(m.c, m.x0, m.y0, m.w, m.h, 0, 0, m.w, m.h);
+      // black on white becomes the colour of the text on blank (the darkness is the opacity)
+      const img = o.getImageData(0, 0, m.w, m.h), px = img.data, rgb = (cs.color.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+      for (let i = 0; i < px.length; i += 4) { const row = Math.floor(i / 4 / m.w); px[i + 3] = row >= m.cut ? 0 : 255 - px[i]; px[i] = rgb[0]; px[i + 1] = rgb[1]; px[i + 2] = rgb[2]; }   // the placeholder is wiped out
+      o.putImageData(img, 0, 0);
+      o.fillStyle = 'rgba(' + rgb.join(',') + ', .16)'; o.beginPath(); o.arc(m.dot.x, m.dot.y, m.dot.r, 0, 2 * Math.PI); o.fill();   // the grey circle in the place of the base
+      out.style.cssText = 'width:' + m.w / S + 'em;height:' + m.h / S + 'em;display:block';
+      box.append(out);
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => requestAnimationFrame(done)));   // when the box is in the page
+    return box;
   };
   // pairs of items: two that belong together in one rounded box, each with its reading below; in centred rows of the given counts (11 pairs: the first alone, then two in a row, four signs)
   const pairItems = (parent, list, rows) => {
@@ -235,8 +279,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   // bob, turn and move together; the first fades into the third, the second fades out. A black card like a video (as in the reader); it goes through all
   // the examples by itself, again and again, while it is on screen (it waits when it is not); a tap plays the next one at once.
   const merger = (parent, list) => {
-    const stage = el('div', 'merge'), cap = el('div', 'merge-cap'), again = el('button', 'merge-again', '↻');
-    again.type = 'button'; again.setAttribute('aria-label', 'Next example'); again.setAttribute('data-vi-aria-label', 'Ví dụ tiếp');
+    const stage = el('div', 'merge'), cap = el('div', 'merge-cap'), again = el('button', 'merge-again');   // Next: the next example
+    again.type = 'button'; again.append(t('span', '', 'Next', 'Tiếp'), el('i', 'bi bi-chevron-right'));
     cap.lang = 'vi';
     const tok = (w, cls) => { const d = el('div', 'tok' + (cls ? ' ' + cls : '')); d.append(el('div', 'qa', W(w)), el('small', '', w)); return d; };
     const OUT = 'cubic-bezier(.3, 1.9, .6, 1)', QUAD = 'cubic-bezier(.25, .46, .45, .94)', D = 175, WAIT = 1300 + 1500, M = Math.max(D * .25, 30), FADE = 200 * D / 1400;
@@ -248,7 +292,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       stage.textContent = ''; cap.textContent = '';
       const A = tok(a), B = tok(b), C = tok(c, 'third');
       A.append(C); stage.append(A, B);
-      const gap = B.getBoundingClientRect().left + B.offsetWidth / 2 - (A.getBoundingClientRect().left + A.offsetWidth / 2);
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       [A, B].forEach((e, i) => {
         const z = (Math.random() * 120 - 60).toFixed(0);
@@ -257,8 +300,12 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
           e.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }], { duration: 900, delay: 400 + i * 110, easing: 'ease-in-out', composite: 'add' });
         }
         e.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(360deg)' }], { duration: D, delay: WAIT, easing: QUAD, composite: 'add' });
-        e.animate([{ translate: '0' }, { translate: (i ? -gap / 2 : gap / 2) + 'px' }], { duration: M, delay: WAIT, easing: QUAD, fill: 'forwards' });
       });
+      // the distance of the centres, measured when they start to move (the font has loaded by then)
+      timers.push(setTimeout(() => {
+        const gap = B.offsetLeft + B.offsetWidth / 2 - (A.offsetLeft + A.offsetWidth / 2);
+        [A, B].forEach((e, i) => e.animate([{ translate: '0' }, { translate: (i ? -gap / 2 : gap / 2) + 'px' }], { duration: M, easing: QUAD, fill: 'forwards' }));
+      }, WAIT));
       timers.push(setTimeout(() => {   // they meet: the first fades into the third, the second fades out
         const o = { duration: Math.max(FADE, 120), easing: 'ease-in-out', fill: 'forwards' };
         [...A.children].slice(0, 2).concat(B).forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], o));
@@ -302,8 +349,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const OPEN_TONES = [['ma', ['má', 'mạ', 'mả', 'mã', 'ma', 'mà']], ['ba', ['bá', 'bạ', 'bả', 'bã', 'ba', 'bà']]];
   const PREFIXED = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'mơ', 'bơ', 'cô', 'mê', 'bê', 'thu'];
 
-  // Advanced 1: what changes against Basic, besides the Chi: the mark of ngang falls away
-  const NGANG_WORDS = ['ba', 'sông', 'xanh', 'cao'];
   const LESSONS = {
     basic1: {
       quiet: true,
@@ -311,7 +356,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       build(root) {
         const ex = PAIRS[1];
         const intro1 = section(root, '22 signs', '22 hình', 'blk-intro');
-        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [7, 8, 7]);
+        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [6, 8, 8]);
         intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
           '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
         const comp = section(root, '11 pairs', '11 cặp');
@@ -327,8 +372,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const N = nameOf;
         const intro2 = section(root, 'Two signs, one word', 'Hai hình, một từ', 'blk-intro');
         merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
-        intro2.append(intro('A sign with a tone mark is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
-          'Một hình có dấu thanh là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
+        intro2.append(intro('A sign alone is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
+          'Một hình đứng một mình là một từ: tên của nó. Hai hình làm thành một từ trong một ô: hình đầu cho phần đầu, hình sau cho phần còn lại. Nhấn vào hình để xem ngay ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ');
         const two = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'bô', 'cô', 'tô', 'bơ', 'mơ', 'thơ', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
         const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
@@ -338,29 +383,31 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         .map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
     },
     basic3: {
+      quiet: true,
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('An optional sign on top adds a final: the sound the sign begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson). Tap a word to hear it.',
-          'Một hình tùy chọn đặt lên trên thêm âm cuối: âm mà hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau). Nhấn vào một từ để nghe.'));
-        frames(root, [
-          [{ f: 'b', c: 'ng', t: 8 }, 'A word from the last lesson.', 'Một từ của bài trước.'],
-          [{ a: 'n' }, 'A sign on top: a final.', 'Một hình ở trên: âm cuối.'],
-          [{ a: 'ng' }, 'Another sign on top: another final.', 'Một hình khác ở trên: âm cuối khác.'],
-          [{ a: 's' }, 'si on top: Quốc Ngữ writes i or y.', 'si ở trên: Quốc Ngữ viết i hoặc y.'],
-          [{ a: 'v' }, 'vo on top: Quốc Ngữ writes u or o.', 'vo ở trên: Quốc Ngữ viết u hoặc o.'],
-          [{ a: 't', t: 1 }, 'With c, ch, t, p only sắc …', 'Với c, ch, t, p chỉ có sắc …'],
-          [{ a: 'c', t: 5 }, '… or nặng.', '… hoặc nặng.'],
-          [{ f: 'm', c: 'm', a: 't', t: 5 }, 'A sign alone can have a final too.', 'Một hình đứng một mình cũng có thể có âm cuối.'],
-          [{ f: 'd', c: 'g', a: 'b', t: 5 }, 'bu on top: Quốc Ngữ writes p.', 'bu ở trên: Quốc Ngữ viết p.']]);
+        // a word as its syllable without the final and the sign of the final (its name): ban = ba + nâ, đẹp = đẹ + bu
+        const parts = w => { const [on, rh, cd, tn] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,' + tn), PB), nameOf(shapeOf(cd))]; };
+        const intro3 = section(root, 'A sign on top: the final', 'Hình ở trên: âm cuối', 'blk-intro');
+        merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đẹp'].map(w => [...parts(w), w]));
+        intro3.append(intro('A sign on top adds a final: the sound its name begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson).',
+          'Một hình đặt lên trên thêm âm cuối: âm mà tên của hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
+        // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
+        const fin = section(root, 'The finals', 'Âm cuối');
+        const FINALS = [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']];
+        items(fin, FINALS.map(([s, q]) => ({ node: topGlyph(s), r: q, small: '(' + nameOf(s) + ')' })), 5);   // the final above, the name of the sign below
+        const ex = section(root, 'Examples', 'Ví dụ');
+        const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bạc', 'một', 'đẹp'].filter(w => reads(w));
+        items(ex, WS.map(w => { const [a, b] = parts(w); return { g: W(w), r: w, small: a + ' + ' + b }; }));
       },
       pool: () => FINAL_WORDS.flatMap(([s, , ws]) => ws.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: s })))
     },
     basic4: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('Vietnamese has six tones, and every word has its tone mark, ngang too. The signs stay the same; only the mark changes, and with it the word. Tap a word to hear it.',
-          'Tiếng Việt có sáu thanh, và từ nào cũng có dấu thanh của nó, cả thanh ngang. Các hình giữ nguyên; chỉ dấu thanh thay đổi, và từ cũng thay đổi theo. Nhấn vào một từ để nghe.'));
-        const TONE_STEPS = [[8, 'ngang: level', 'ngang: bằng'], [1, 'sắc: rising', 'sắc: lên cao'], [2, 'huyền: falling', 'huyền: đi xuống'], [3, 'hỏi: dipping', 'hỏi: xuống rồi lên'], [4, 'ngã: broken, rising', 'ngã: gãy, lên cao'], [5, 'nặng: low and short', 'nặng: thấp và ngắn']];
+        root.append(intro('Vietnamese has six tones: ngang has no mark, the other five have one. The signs stay the same; only the mark changes, and with it the word.',
+          'Tiếng Việt có sáu thanh: thanh ngang không có dấu, năm thanh kia có dấu. Các hình giữ nguyên; chỉ dấu thanh thay đổi, và từ cũng thay đổi theo.'));
+        const TONE_STEPS = [[0, 'ngang: level, no mark', 'ngang: bằng, không dấu'], [1, 'sắc: rising', 'sắc: lên cao'], [2, 'huyền: falling', 'huyền: đi xuống'], [3, 'hỏi: dipping', 'hỏi: xuống rồi lên'], [4, 'ngã: broken, rising', 'ngã: gãy, lên cao'], [5, 'nặng: low and short', 'nặng: thấp và ngắn']];
         frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', t: k }, en, vi]));
         part(root, 'With a final', 'Có âm cuối', 'The same six marks.', 'Cũng sáu dấu ấy.');
         frames(root, TONE_STEPS.map(([k, en, vi], i) => [i ? { t: k } : { f: 'm', c: 'ng', a: 'nh', t: k }, en, vi]));
@@ -372,16 +419,13 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     advanced1: {
       lead: ['Which syllable is this?', 'Âm tiết này là gì?'],
       build(root) {
-        root.append(intro('The finals m and n move into the character: a marking stroke on the sign, a Chi, instead of a sign on top. The mark is mostly on top for m, at the bottom for n. A Chi is a syllable too, with the initial of its sign: ngam, ngan. Everything else stays as in Basic, but for one thing: ngang has no mark.',
-          'Âm cuối m và n vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Dấu phần lớn ở trên với m, ở dưới với n. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: ngam, ngan. Mọi thứ khác giữ như ở cấp Cơ bản, chỉ trừ một điều: thanh ngang không có dấu.'));
+        root.append(intro('The finals m and n move into the character: a marking stroke on the sign, a Chi, instead of a sign on top. The mark is mostly on top for m, at the bottom for n. A Chi is a syllable too, with the initial of its sign: ngam, ngan. Everything else stays as in Basic.',
+          'Âm cuối m và n vào trong chữ: một nét đánh dấu trên hình, gọi là Chi, thay cho hình ở trên. Dấu phần lớn ở trên với m, ở dưới với n. Chi cũng là một âm tiết, với phụ âm đầu của hình nó: ngam, ngan. Mọi thứ khác giữ như ở cấp Cơ bản.'));
         compare(root, 'cam', 1);
         board(root, { tabRows: 2, build: () => PAIRS.map(([a, b]) => ({ label: nameOf(a), sample: shape(a), rows: ['m', 'n'].map(c => [chiItem(a, c, 3), chiItem(b, c, 3)]).filter(r => r.some(i => i.speak)) })) });
         const pairsRows = ws => ws.filter(w => reads(w, 1) && reads(w, 3)).map(w => [{ glyph: W(w, 1), show: w, small: 'Basic', smallVi: 'Cơ bản', speak: w }, { glyph: W(w, 3), show: w, small: 'Advanced', smallVi: 'Nâng cao', speak: w }]);
         part(root, 'In words', 'Trong từ', 'Basic on the left, Advanced on the right.', 'Bên trái Cơ bản, bên phải Nâng cao.');
         board(root, { still: true, build: () => [{ label: 'Words', vi: 'Từ', rows: pairsRows(['cam', 'can', 'năm', 'sân', 'tim', 'tin', 'thơm', 'con', 'đêm', 'lên']) }] });
-        root.lastElementChild.classList.add('no-tools');
-        part(root, 'No mark for ngang', 'Thanh ngang không có dấu', 'A word without a tone mark is ngang; the other marks stay.', 'Từ không có dấu thanh là thanh ngang; các dấu khác giữ nguyên.');
-        board(root, { still: true, build: () => [{ label: 'Ngang', vi: 'Ngang', rows: pairsRows(NGANG_WORDS) }] });
         root.lastElementChild.classList.add('no-tools');
       },
       pool: () => [...chiPool(3, ['m', 'n']), ...'cam can nam năm sân lên đêm tim tin thơm con hơn mềm buồn'.split(' ').filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: 'w' }))]

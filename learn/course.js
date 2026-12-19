@@ -13,15 +13,15 @@ const Course = (() => {
   // a lesson: [title, vi, about, about vi, sample (a word, or [shape, mark])]
   const LEVELS = [
     { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản', pic: 'intermediate',
-      about: 'A tone mark makes a sign a word; a sign in front or on top changes it.', aboutVi: 'Dấu thanh biến một hình thành từ; hình đứng trước hoặc ở trên thay đổi từ đó.',
+      about: 'Every sign is a word; a sign in front or on top changes it, a tone mark gives the tone.', aboutVi: 'Mỗi hình là một từ; hình đứng trước hoặc ở trên thay đổi từ đó, dấu thanh cho thanh điệu.',
       units: [
         ['22 signs, 11 pairs', '22 hình, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi hình là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
-        ['Two signs, one word', 'Hai hình, một từ', 'A sign with a tone mark is a word; two signs move together into one square.', 'Hình có dấu thanh là một từ; hai hình xích lại thành một ô.', 'ba'],
+        ['Two signs, one word', 'Hai hình, một từ', 'A sign alone is a word; two signs move together into one square.', 'Một hình là một từ; hai hình xích lại thành một ô.', 'ba'],
         ['A sign on top: the final', 'Hình ở trên: âm cuối', 'An optional sign on top adds the final.', 'Hình tùy chọn ở trên thêm âm cuối.', 'cao'],
-        ['Six tones', 'Sáu thanh', 'Every word has its tone mark, ngang too.', 'Từ nào cũng có dấu thanh, cả thanh ngang.', 'mà'],
+        ['Six tones', 'Sáu thanh', 'Ngang has no mark, the other five tones have one.', 'Thanh ngang không có dấu, năm thanh kia có dấu.', 'mà'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'đọc']] },
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
-      about: 'Shorter: m and n inside the character, no mark for ngang.', aboutVi: 'Gọn hơn: m và n nằm trong chữ, thanh ngang không có dấu.',
+      about: 'Shorter: the finals m and n inside the character.', aboutVi: 'Gọn hơn: âm cuối m và n nằm trong chữ.',
       units: [
         ['Chi: the finals m and n in the character', 'Chi: âm cuối m và n trong chữ', 'A marking stroke instead of a sign on top.', 'Một nét đánh dấu thay cho hình ở trên.', 'cam'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'năm']] },
