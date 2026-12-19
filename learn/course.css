@@ -121,7 +121,8 @@
 .learn .merge .tok .qa { font-size: clamp(3rem, 14vw, 4.6rem); line-height: 1.05; display: block; color: #fff; }
 .merge .tok small { display: block; font-family: Georgia, serif; font-size: 1.1rem; color: #fff; opacity: .6; }
 .merge-cap { text-align: center; font-family: Georgia, serif; font-size: 1.05rem; min-height: 1.5rem; color: rgba(255,255,255,.85); }
-.merge-again { position: absolute; right: .6rem; bottom: .5rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: #fff; line-height: 1; padding: 0; }
+.merge-again { position: absolute; right: .7rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .2rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font-size: .85rem; padding: .2rem .55rem .2rem .8rem; line-height: 1.2; }
+.merge-again:hover { background: rgba(255,255,255,.2); }
 @media (max-width: 480px) {
   .v3 .blk { padding: 1rem .8rem 1.2rem; }
   .items { grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr)); gap: 1rem .3rem; }

@@ -235,8 +235,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   // bob, turn and move together; the first fades into the third, the second fades out. A black card like a video (as in the reader); it goes through all
   // the examples by itself, again and again, while it is on screen (it waits when it is not); a tap plays the next one at once.
   const merger = (parent, list) => {
-    const stage = el('div', 'merge'), cap = el('div', 'merge-cap'), again = el('button', 'merge-again', '↻');
-    again.type = 'button'; again.setAttribute('aria-label', 'Next example'); again.setAttribute('data-vi-aria-label', 'Ví dụ tiếp');
+    const stage = el('div', 'merge'), cap = el('div', 'merge-cap'), again = el('button', 'merge-again');   // Next: the next example
+    again.type = 'button'; again.append(t('span', '', 'Next', 'Tiếp'), el('i', 'bi bi-chevron-right'));
     cap.lang = 'vi';
     const tok = (w, cls) => { const d = el('div', 'tok' + (cls ? ' ' + cls : '')); d.append(el('div', 'qa', W(w)), el('small', '', w)); return d; };
     const OUT = 'cubic-bezier(.3, 1.9, .6, 1)', QUAD = 'cubic-bezier(.25, .46, .45, .94)', D = 175, WAIT = 1300 + 1500, M = Math.max(D * .25, 30), FADE = 200 * D / 1400;
@@ -248,7 +248,6 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       stage.textContent = ''; cap.textContent = '';
       const A = tok(a), B = tok(b), C = tok(c, 'third');
       A.append(C); stage.append(A, B);
-      const gap = B.getBoundingClientRect().left + B.offsetWidth / 2 - (A.getBoundingClientRect().left + A.offsetWidth / 2);
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       [A, B].forEach((e, i) => {
         const z = (Math.random() * 120 - 60).toFixed(0);
@@ -257,8 +256,12 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
           e.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-18px)' }, { transform: 'translateY(0)' }], { duration: 900, delay: 400 + i * 110, easing: 'ease-in-out', composite: 'add' });
         }
         e.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(360deg)' }], { duration: D, delay: WAIT, easing: QUAD, composite: 'add' });
-        e.animate([{ translate: '0' }, { translate: (i ? -gap / 2 : gap / 2) + 'px' }], { duration: M, delay: WAIT, easing: QUAD, fill: 'forwards' });
       });
+      // the distance of the centres, measured when they start to move (the font has loaded by then)
+      timers.push(setTimeout(() => {
+        const gap = B.offsetLeft + B.offsetWidth / 2 - (A.offsetLeft + A.offsetWidth / 2);
+        [A, B].forEach((e, i) => e.animate([{ translate: '0' }, { translate: (i ? -gap / 2 : gap / 2) + 'px' }], { duration: M, easing: QUAD, fill: 'forwards' }));
+      }, WAIT));
       timers.push(setTimeout(() => {   // they meet: the first fades into the third, the second fades out
         const o = { duration: Math.max(FADE, 120), easing: 'ease-in-out', fill: 'forwards' };
         [...A.children].slice(0, 2).concat(B).forEach(e => e.animate([{ opacity: 1 }, { opacity: 0 }], o));
@@ -311,7 +314,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       build(root) {
         const ex = PAIRS[1];
         const intro1 = section(root, '22 signs', '22 hình', 'blk-intro');
-        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [7, 8, 7]);
+        scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [6, 8, 8]);
         intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
           '22 hình cho 22 phụ âm đầu của tiếng Việt. Mỗi hình là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
         const comp = section(root, '11 pairs', '11 cặp');
@@ -338,20 +341,18 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         .map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
     },
     basic3: {
+      quiet: true,
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('An optional sign on top adds a final: the sound the sign begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson). Tap a word to hear it.',
-          'Một hình tùy chọn đặt lên trên thêm âm cuối: âm mà hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau). Nhấn vào một từ để nghe.'));
-        frames(root, [
-          [{ f: 'b', c: 'ng', t: 8 }, 'A word from the last lesson.', 'Một từ của bài trước.'],
-          [{ a: 'n' }, 'A sign on top: a final.', 'Một hình ở trên: âm cuối.'],
-          [{ a: 'ng' }, 'Another sign on top: another final.', 'Một hình khác ở trên: âm cuối khác.'],
-          [{ a: 's' }, 'si on top: Quốc Ngữ writes i or y.', 'si ở trên: Quốc Ngữ viết i hoặc y.'],
-          [{ a: 'v' }, 'vo on top: Quốc Ngữ writes u or o.', 'vo ở trên: Quốc Ngữ viết u hoặc o.'],
-          [{ a: 't', t: 1 }, 'With c, ch, t, p only sắc …', 'Với c, ch, t, p chỉ có sắc …'],
-          [{ a: 'c', t: 5 }, '… or nặng.', '… hoặc nặng.'],
-          [{ f: 'm', c: 'm', a: 't', t: 5 }, 'A sign alone can have a final too.', 'Một hình đứng một mình cũng có thể có âm cuối.'],
-          [{ f: 'd', c: 'g', a: 'b', t: 5 }, 'bu on top: Quốc Ngữ writes p.', 'bu ở trên: Quốc Ngữ viết p.']]);
+        // a word as its syllable without the final and the sign of the final (its name): ban = ba + nâ, đẹp = đẹ + bu
+        const parts = w => { const [on, rh, cd, tn] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,' + tn), PB), nameOf(shapeOf(cd))]; };
+        const intro3 = section(root, 'A sign on top: the final', 'Hình ở trên: âm cuối', 'blk-intro');
+        merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đẹp'].map(w => [...parts(w), w]));
+        intro3.append(intro('A sign on top adds a final: the sound its name begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson).',
+          'Một hình đặt lên trên thêm âm cuối: âm mà tên của hình bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
+        const ex = section(root, 'Examples', 'Ví dụ');
+        const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bạc', 'một', 'đẹp'].filter(w => reads(w));
+        items(ex, WS.map(w => { const [a, b] = parts(w); return { g: W(w), r: w, small: a + ' + ' + b }; }));
       },
       pool: () => FINAL_WORDS.flatMap(([s, , ws]) => ws.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: s })))
     },
