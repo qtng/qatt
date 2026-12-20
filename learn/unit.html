@@ -494,8 +494,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const N = nameOf;
         const intro2 = section(root, 'Two signs, one word', 'Hai con chữ, một từ', 'blk-intro');
         merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
-        intro2.append(intro('A sign alone is a word: its name. Two of them make one word in one square: the first gives the beginning, the second the rest. Tap the picture to go on at once.',
-          'Một con chữ đứng một mình là một từ: tên của nó. Hai con chữ làm thành một từ trong một ô: con chữ đầu cho phần đầu, con chữ sau cho phần còn lại. Nhấn vào hình ảnh để xem ngay ví dụ tiếp.'));
+        intro2.append(intro('Two signs make one word: the first gives its initial, the second its rhyme. ' + N('b') + ' + ' + N('ng') + ' → ba: b from ' + N('b') + ', a from ' + N('ng') + '. Tap the picture for the next example.',
+          'Hai con chữ làm thành một từ: con chữ đầu cho phụ âm đầu, con chữ sau cho vần. ' + N('b') + ' + ' + N('ng') + ' → ba: b của ' + N('b') + ', a của ' + N('ng') + '. Nhấn vào hình ảnh để xem ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ', 'ex');
         const two = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'bô', 'cô', 'tô', 'bơ', 'mơ', 'thơ', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
         const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
