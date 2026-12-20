@@ -72,7 +72,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   // the rhyme of a nucleus shape and a coda shape as Basic spells it (anh, ay, ao …), or null; only where Basic writes it with this very shape (anh is thă + nh)
   const rhymeOf = (s, c) => {
     const r = PI.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && PI.parse(r);
-    return p && p.qatt === '_,' + code(s) + ',' + c + ',0' ? r : null;
+    return p && p.qatt && p.qatt.replace(/^~/, '') === '_,' + code(s) + ',' + c + ',0' ? r : null;
   };
   // the Chi of shape s with the final of the coda shape c in the orthography of `level`: { g, name (the syllable with the initial of the shape: lơm, ngam …), rhyme }
   // or { hop, rhyme } (Hợp Thư instead) or null
