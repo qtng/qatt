@@ -483,7 +483,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const comp = section(root, '11 pairs', '11 cặp');
         // the first pair (lơ, uơ) is no mirror image: two single squares
         pairItems(comp, [[PAIRS[0][0]], [PAIRS[0][1]], ...PAIRS.slice(1)].map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [2, 2, 2, 2, 2, 2]);
-        comp.append(intro('The two signs of a pair are mirror images; the mirror image is the rounded variant, as hoa of nga.', 'Hai con chữ của một cặp là ảnh soi gương của nhau; ảnh soi gương là biến thể tròn môi, như hoa của nga.'));
+        comp.append(intro('The two signs of a pair are mirror images; the mirror image is the rounded variant, as nga → hoa.', 'Hai con chữ của một cặp là ảnh soi gương của nhau; ảnh soi gương là biến thể tròn môi, như nga → hoa.'));
       },
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },
