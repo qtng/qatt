@@ -518,8 +518,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         const parts = w => { const [on, rh, cd] = PB.parse(w).qatt.slice(1).split(','); return [bare(on, rh), nameOf(shapeOf(cd))]; };
         const intro3 = section(root, 'A sign on top: the final', 'Con chữ ở trên: âm cuối', 'blk-intro');
         merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đáp'].map(w => [...parts(w), w]));
-        intro3.append(intro('A sign on top gives its initial as the final. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. Words with the finals c, ch, t, p have the tone sắc or nặng; here they all have sắc and are written without its mark (the tone marks: next lesson).',
-          'Một con chữ đặt lên trên cho phụ âm đầu của nó làm âm cuối. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Từ có âm cuối c, ch, t, p mang thanh sắc hoặc nặng; ở đây tất cả đều mang thanh sắc và được viết không có dấu (các dấu thanh: bài sau).'));
+        intro3.append(intro('A sign on top gives its initial as the final. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p.',
+          'Một con chữ đặt lên trên cho phụ âm đầu của nó làm âm cuối. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p.'));
         // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
         const fin = section(root, 'The finals', 'Âm cuối');
         const FINALS = [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']];
