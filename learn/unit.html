@@ -69,7 +69,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const partner = s => { const p = PAIRS.find(x => x.includes(s)); return p[0] === s ? p[1] : p[0]; };
   // syllables that do not occur in standard Vietnamese (as in learn/rhymes.html): no reading
   const ABSENT = new Set(['hoam', 'nhoăm', 'chêng', 'duêng', 'duêm', 'xơng', 'khuơng', 'khuyêng', 'sing', 'ruyng', 'ruym']);
-  // the rhyme of a nucleus shape and a coda shape as Basic spells it (anh, ay, ao …), or null; only where Basic writes it with this very shape (anh is lơ + nh)
+  // the rhyme of a nucleus shape and a coda shape as Basic spells it (anh, ay, ao …), or null; only where Basic writes it with this very shape (anh is thă + nh)
   const rhymeOf = (s, c) => {
     const r = PI.toQuocNgu({ onset: '_', rhyme: code(s), coda: c, tone: 0 }), p = r && PI.parse(r);
     return p && p.qatt === '_,' + code(s) + ',' + c + ',0' ? r : null;
@@ -512,7 +512,10 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         // a word as its syllable without the final and the sign of the final (its name): ban = ba + nâ, đẹp = đẹ + bu
-        const parts = w => { const [on, rh, cd] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,0'), PB), nameOf(shapeOf(cd))]; };
+        // ă and â never stand without a final (banh = bă + nhoă): then the letters as they are
+        const NUC = Object.fromEntries(Object.entries(VietnameseParser.SIMPLIFIED.stack.nucleus).map(([v, k]) => [k, v]));
+        const bare = (on, rh) => { const r = QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,0'), PB); return r && r !== '?' ? r : (on === '_' ? '' : Learn.consonant(on).show) + NUC[rh]; };
+        const parts = w => { const [on, rh, cd] = PB.parse(w).qatt.slice(1).split(','); return [bare(on, rh), nameOf(shapeOf(cd))]; };
         const intro3 = section(root, 'A sign on top: the final', 'Con chữ ở trên: âm cuối', 'blk-intro');
         merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đáp'].map(w => [...parts(w), w]));
         intro3.append(intro('A sign on top gives its initial as the final. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. Words with the finals c, ch, t, p have the tone sắc or nặng; here they all have sắc and are written without its mark (the tone marks: next lesson).',
