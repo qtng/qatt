@@ -462,11 +462,15 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     },
     pool: () => GROUPS.flatMap(([, , words]) => words.filter(w => reads(w, level)).map(w => ({ g: W(w, level), r: w })))
   });
-  const FINAL_WORDS = [['m', 'm', ['nam', 'tim', 'thơm', 'đêm']], ['n', 'n', ['con', 'tin', 'lên', 'sân']], ['ng', 'ng', ['sông', 'trăng', 'đường', 'xong']], ['nh', 'nh', ['xanh', 'xinh', 'nhanh', 'bánh']],
-    ['c', 'c', ['các', 'học', 'đọc', 'nước']], ['ch', 'ch', ['sách', 'ếch', 'thích', 'mạch']], ['t', 't', ['mát', 'tốt', 'viết', 'một']], ['b', 'p', ['đẹp', 'họp', 'tập', 'kịp']],
-    ['s', 'i · y', ['hai', 'tay', 'người', 'mấy']], ['v', 'u · o', ['cao', 'sau', 'kêu', 'yêu']]];
+  // Basic 3 (before the tones): ngang, and with a stop final sắc, written without its mark (WB)
+  const FINAL_WORDS = [['m', 'm', ['nam', 'tim', 'thơm', 'đêm']], ['n', 'n', ['con', 'tin', 'lên', 'sân']], ['ng', 'ng', ['sông', 'trăng', 'vang', 'xong']], ['nh', 'nh', ['xanh', 'xinh', 'nhanh', 'tranh']],
+    ['c', 'c', ['các', 'bắc', 'thóc', 'nước']], ['ch', 'ch', ['sách', 'ếch', 'thích', 'khách']], ['t', 't', ['mát', 'tốt', 'viết', 'hát']], ['b', 'p', ['đáp', 'góp', 'tháp', 'cấp']],
+    ['s', 'i · y', ['hai', 'tay', 'tôi', 'mây']], ['v', 'u · o', ['cao', 'sau', 'kêu', 'yêu']]];
+  const STOPS = ['b', 't', 'c', 'ch'];
+  const WB = w => { const q = PB.parse(w).qatt.split(','); if (STOPS.includes(q[2]) && q[3] === '1') q[3] = '0'; return QattText.syllable(q.join(',')); };
   const OPEN_TONES = [['ma', ['má', 'mạ', 'mả', 'mã', 'ma', 'mà']], ['ba', ['bá', 'bạ', 'bả', 'bã', 'ba', 'bà']]];
-  const PREFIXED = ['ba', 'ma', 'ca', 'ta', 'xa', 'la', 'mơ', 'bơ', 'cô', 'mê', 'bê', 'thu'];
+  // Basic 2: the examples, the animation and the quiz
+  const TWO = ['ba', 'ca', 'xa', 'khoa', 'qua', 'nho', 'đo', 'cô', 'tô', 'bơ', 'mơ', 'thư', 'xe', 'mê', 'bê', 'thu'];
 
   // Basic 4: one syllable in the five tones with a mark (sắc, huyền, hỏi, ngã, nặng), four syllables
   const TONE_SETS = [['má', 'mà', 'mả', 'mã', 'mạ'], ['lá', 'là', 'lả', 'lã', 'lạ'], ['có', 'cò', 'cỏ', 'cõ', 'cọ'], ['máng', 'màng', 'mảng', 'mãng', 'mạng']];
@@ -480,7 +484,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [6, 8, 8]);
         intro1.append(intro('22 signs, each read as one syllable, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '.',
           '22 con chữ, mỗi con chữ đọc thành một âm tiết, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '.'));
-        const comp = section(root, '11 pairs', '11 cặp');
+        const comp = section(root, 'The pairs', 'Các cặp');
         // the first pair (lơ, uơ) is no mirror image: two single squares
         pairItems(comp, [[PAIRS[0][0]], [PAIRS[0][1]], ...PAIRS.slice(1)].map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [2, 2, 2, 2, 2, 2]);
         comp.append(intro('The two signs of a pair are mirror images; the mirror image is the rounded variant, as nga → hoa.', 'Hai con chữ của một cặp là ảnh soi gương của nhau; ảnh soi gương là biến thể tròn môi, như nga → hoa.'));
@@ -493,36 +497,35 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
       build(root) {
         const N = nameOf;
         const intro2 = section(root, 'Two signs, one word', 'Hai con chữ, một từ', 'blk-intro');
-        merger(intro2, [[N('b'), N('ng'), 'ba'], [N('m'), N('ng'), 'ma'], [N('b'), N('m'), 'bô'], [N('x'), N('g'), 'xe'], [N('th'), N('b'), 'thu']]);
+        const two = TWO.filter(w => reads(w));
+        const parts = w => PB.parse(w).qatt.slice(1).split(',').slice(0, 2).map(c => N(shapeOf(c)));
+        merger(intro2, two.map(w => [...parts(w), w]));
         intro2.append(intro('Two signs make one word: the first gives its initial, the second its rhyme. ' + N('b') + ' + ' + N('ng') + ' → ba: b from ' + N('b') + ', a from ' + N('ng') + '. Tap the picture for the next example.',
           'Hai con chữ làm thành một từ: con chữ đầu cho phụ âm đầu, con chữ sau cho vần. ' + N('b') + ' + ' + N('ng') + ' → ba: b của ' + N('b') + ', a của ' + N('ng') + '. Nhấn vào hình ảnh để xem ví dụ tiếp.'));
         const ex = section(root, 'Examples', 'Ví dụ', 'ex');
-        const two = ['ba', 'ca', 'xa', 'khoa', 'qua', 'nho', 'đo', 'cô', 'tô', 'bơ', 'mơ', 'thư', 'xe', 'mê', 'bê', 'thu'].filter(w => reads(w));
-        const parts = w => { const p = PB.parse(w).qatt.slice(1).split(','); return N(shapeOf(p[0])) + ' + ' + N(shapeOf(p[1])); };
-        items(ex, two.map(w => ({ g: W(w), r: w, small: parts(w) })));
+        items(ex, two.map(w => ({ g: W(w), r: w, small: parts(w).join(' + ') })));
       },
-      pool: () => [...SHAPES.map(s => nameOf(s)), ...PREFIXED].filter(w => reads(w))
-        .map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
+      pool: () => TWO.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: PB.parse(w).qatt.split(',')[1] }))
     },
     basic3: {
       quiet: true,
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
         // a word as its syllable without the final and the sign of the final (its name): ban = ba + nâ, đẹp = đẹ + bu
-        const parts = w => { const [on, rh, cd, tn] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,' + tn), PB), nameOf(shapeOf(cd))]; };
+        const parts = w => { const [on, rh, cd] = PB.parse(w).qatt.slice(1).split(','); return [QattText.reading(QattText.syllable('~' + on + ',' + rh + ',,0'), PB), nameOf(shapeOf(cd))]; };
         const intro3 = section(root, 'A sign on top: the final', 'Con chữ ở trên: âm cuối', 'blk-intro');
-        merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đẹp'].map(w => [...parts(w), w]));
-        intro3.append(intro('A sign on top adds a final: the sound its name begins with. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. With the finals c, ch, t, p the tone is only sắc or nặng (the tones: next lesson).',
-          'Một con chữ đặt lên trên thêm âm cuối: âm mà tên của con chữ bắt đầu. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Với âm cuối c, ch, t, p chỉ có thanh sắc hoặc nặng (các thanh: bài sau).'));
+        merger(intro3, ['ban', 'bang', 'bai', 'bao', 'bát', 'đáp'].map(w => [...parts(w), w]));
+        intro3.append(intro('A sign on top gives its initial as the final. Quốc Ngữ spells three of them its own way: si on top is i or y, vo u or o, bu p. Words with the finals c, ch, t, p have the tone sắc or nặng; here they all have sắc and are written without its mark (the tone marks: next lesson).',
+          'Một con chữ đặt lên trên cho phụ âm đầu của nó làm âm cuối. Quốc Ngữ viết ba âm cuối theo cách riêng: si ở trên là i hoặc y, vo là u hoặc o, bu là p. Từ có âm cuối c, ch, t, p mang thanh sắc hoặc nặng; ở đây tất cả đều mang thanh sắc và được viết không có dấu (các dấu thanh: bài sau).'));
         // the components: the ten signs that stand on top, a nasal above its stop (m p, n t, ng c, nh ch) and i·y above u·o
         const fin = section(root, 'The finals', 'Âm cuối');
         const FINALS = [['m', 'M'], ['n', 'N'], ['ng', 'NG'], ['nh', 'NH'], ['s', 'I/Y'], ['b', 'P'], ['t', 'T'], ['c', 'C'], ['ch', 'CH'], ['v', 'U/O']];
         items(fin, FINALS.map(([s, q]) => ({ node: topGlyph(s), r: q, small: '(' + nameOf(s) + ')' })), 5);   // the final above, the name of the sign below
         const ex = section(root, 'Examples', 'Ví dụ', 'ex');
-        const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bạc', 'một', 'đẹp'].filter(w => reads(w));
-        items(ex, WS.map(w => { const [a, b] = parts(w); return { g: W(w), r: w, small: a + ' + ' + b }; }));
+        const WS = ['ban', 'bang', 'banh', 'cam', 'bai', 'bao', 'sông', 'xanh', 'bát', 'bác', 'tốt', 'đáp'].filter(w => reads(w));
+        items(ex, WS.map(w => { const [a, b] = parts(w); return { g: WB(w), r: w, small: a + ' + ' + b }; }));
       },
-      pool: () => FINAL_WORDS.flatMap(([s, , ws]) => ws.filter(w => reads(w)).map(w => ({ g: W(w), r: w, group: s })))
+      pool: () => FINAL_WORDS.flatMap(([s, , ws]) => ws.filter(w => reads(w)).map(w => ({ g: WB(w), r: w, group: s })))
     },
     basic4: {
       quiet: true,
@@ -553,8 +556,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     classic4: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('p, t, c, ch are written like m, n, ng, nh; two more tone marks make the stop: 6 and 7, sắc and nặng with a stop. Eight tones in all, in pairs.',
-          'p, t, c, ch viết như m, n, ng, nh; hai dấu thanh nữa tạo âm tắc: 6 và 7, sắc và nặng có âm tắc. Tổng cộng tám thanh, theo cặp.'));
+        root.append(intro('p, t, c, ch are written like m, n, ng, nh; two more tone marks make the stop: sắc and nặng with a stop. Eight tones in all, in pairs.',
+          'p, t, c, ch viết như m, n, ng, nh; hai dấu thanh nữa tạo âm tắc: sắc và nặng có âm tắc. Tổng cộng tám thanh, theo cặp.'));
         compare(root, 'mát', 3);
         // as learn/tones.html
         const ROWS = [[6, 7], [1, 5], [3, 4], [8, 2]];
@@ -562,7 +565,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         board(root, { build: () => ['man', 'lang', 'tinh', 'cam'].map(w => {
           const p = PC.parse(w); if (!p || !p.qatt) return { label: w, rows: [] };
           const base = p.qatt.split(',').slice(0, 3).join(',');
-          return { label: w, sample: W(w, 4), rows: ROWS.map(pr => pr.map(k => { const g = QattText.syllable(base + ',' + k), r = QattText.reading(g, PC); return { glyph: g, show: r, small: k + ' ' + NAMES8[k], smallVi: k + ' ' + (NAMES8_VI[k] || NAMES8[k]), speak: r === '?' ? '' : r }; })) };
+          return { label: w, sample: W(w, 4), rows: ROWS.map(pr => pr.map(k => { const g = QattText.syllable(base + ',' + k), r = QattText.reading(g, PC); return { glyph: g, show: r, small: NAMES8[k], smallVi: NAMES8_VI[k] || NAMES8[k], speak: r === '?' ? '' : r }; })) };
         }) });
       },
       pool: () => [['man', 'mán', 'mạn', 'mát', 'mạt'], ['tam', 'tám', 'tạm', 'táp', 'tạp'], ['bang', 'báng', 'bạng', 'bác', 'bạc'], ['xanh', 'xánh', 'xạnh', 'xách', 'xạch'], ['tin', 'tín', 'tịn', 'tít', 'tịt']]
@@ -571,8 +574,8 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     classic5: {
       lead: ['Which word is this?', 'Từ này là gì?'],
       build(root) {
-        root.append(intro('ông, ong, ung, uông: the shape of the consonant alone, with a marking stroke. A tab for every pair of shapes, its rows the four rhymes on both. With the tones 6 and 7 the same for ôc, oc, uc, uôc: học, đọc.',
-          'ông, ong, ung, uông: chỉ con chữ của phụ âm, thêm một nét đánh dấu. Mỗi cặp con chữ một thẻ, các dòng là bốn vần trên cả hai con chữ. Với thanh 6 và 7 cũng thế cho ôc, oc, uc, uôc: học, đọc.'));
+        root.append(intro('ông, ong, ung, uông: the sign of the consonant alone, with a marking stroke. A tab for every pair of signs, its rows the four rhymes on both. With sắc and nặng with a stop the same for ôc, oc, uc, uôc: học, đọc.',
+          'ông, ong, ung, uông: chỉ con chữ của phụ âm, thêm một nét đánh dấu. Mỗi cặp con chữ một thẻ, các dòng là bốn vần trên cả hai con chữ. Với sắc và nặng có âm tắc cũng thế cho ôc, oc, uc, uôc: học, đọc.'));
         compare(root, 'không', 3);
         // as learn/hop-thu.html
         const KINDS = ['ông', 'ong', 'ung', 'uông'];

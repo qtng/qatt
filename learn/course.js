@@ -13,11 +13,11 @@ const Course = (() => {
   // a lesson: [title, vi, about, about vi, sample (a word, or [shape, mark])]
   const LEVELS = [
     { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản', pic: 'intermediate',
-      about: 'Every sign is a word; a sign in front or on top changes it, a tone mark gives the tone.', aboutVi: 'Mỗi con chữ là một từ; con chữ đứng trước hoặc ở trên thay đổi từ đó, dấu thanh cho thanh điệu.',
+      about: 'Two signs make a word: initial and rhyme; a sign on top adds the final, a mark the tone.', aboutVi: 'Hai con chữ làm thành một từ: phụ âm đầu và vần; con chữ ở trên thêm âm cuối, dấu cho thanh điệu.',
       units: [
-        ['22 signs, 11 pairs', '22 con chữ, 11 cặp', 'Each sign reads as one syllable.', 'Mỗi con chữ đọc thành một âm tiết.', ['ng']],
+        ['22 signs', '22 con chữ', 'Each sign reads as one syllable.', 'Mỗi con chữ đọc thành một âm tiết.', ['ng']],
         ['Two signs, one word', 'Hai con chữ, một từ', 'The first sign gives the initial, the second the rhyme.', 'Con chữ đầu cho phụ âm đầu, con chữ sau cho vần.', 'ba'],
-        ['A sign on top: the final', 'Con chữ ở trên: âm cuối', 'An optional sign on top adds the final.', 'Con chữ tùy chọn ở trên thêm âm cuối.', 'cao'],
+        ['A sign on top: the final', 'Con chữ ở trên: âm cuối', 'A sign on top adds the final.', 'Con chữ ở trên thêm âm cuối.', 'cao'],
         ['Tone marks', 'Dấu thanh', 'Five marks change the tone of a word; ngang has none.', 'Năm dấu làm đổi thanh của từ; thanh ngang không có dấu.', 'mà']] },
     { key: 'advanced', level: 3, en: 'Advanced', vi: 'Nâng cao',
       about: 'Shorter: the finals m and n inside the character.', aboutVi: 'Gọn hơn: âm cuối m và n nằm trong chữ.',
@@ -31,7 +31,7 @@ const Course = (() => {
         ['Chi: the final U/O', 'Chi: âm cuối U/O', 'The marking stroke for u and o.', 'Nét đánh dấu cho u và o.', 'cao'],
         ['Chi: the final I/Y', 'Chi: âm cuối I/Y', 'The marking stroke for i and y.', 'Nét đánh dấu cho i và y.', 'tai'],
         ['Finals p t c ch, 8 tones', 'Âm cuối p t c ch, 8 thanh', 'Two more tone marks make the stop.', 'Hai dấu thanh nữa tạo âm tắc.', 'mát'],
-        ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông', 'The shape of the consonant alone, with a stroke.', 'Chỉ con chữ của phụ âm, thêm một nét.', 'không'],
+        ['Hợp Thư for ông ong ung uông', 'Hợp Thư cho ông ong ung uông', 'The sign of the consonant alone, with a stroke.', 'Chỉ con chữ của phụ âm, thêm một nét.', 'không'],
         ['Reading', 'Đọc', 'Words, sentences and a quiz.', 'Từ, câu và câu đố.', 'học']] }
   ];
   // every level has its own lessons, numbered from 1 (i); n counts through all of them (the key of the code of a lesson and of the progress)
