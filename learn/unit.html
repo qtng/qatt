@@ -276,7 +276,7 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
     for (const n of rows || [list.length]) {
       const row = el('div', 'pair-row');
       for (const pr of list.slice(i, i + n)) {
-        const d = el('div', 'pair');
+        const d = el('div', pr.length === 1 ? 'pair single' : 'pair');
         for (const x of pr) { const c = el('div', 'half'), r = el('b', '', x.r); r.lang = 'vi'; c.append(el('span', 'qa', x.g), r); d.append(c); }
         row.append(d);
       }
@@ -481,8 +481,9 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
         intro1.append(intro('22 signs, each read as one syllable, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '.',
           '22 con chữ, mỗi con chữ đọc thành một âm tiết, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '.'));
         const comp = section(root, '11 pairs', '11 cặp');
-        pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [1, 2, 2, 2, 2, 2]);
-        comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các con chữ đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
+        // the first pair (lơ, uơ) is no mirror image: two single squares
+        pairItems(comp, [[PAIRS[0][0]], [PAIRS[0][1]], ...PAIRS.slice(1)].map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [2, 2, 2, 2, 2, 2]);
+        comp.append(intro('The two signs of a pair are mirror images; the mirror image is the rounded variant, as hoa of nga.', 'Hai con chữ của một cặp là ảnh soi gương của nhau; ảnh soi gương là biến thể tròn môi, như hoa của nga.'));
       },
       pool: () => SHAPES.map(s => ({ g: shape(s), r: nameOf(s), partner: nameOf(partner(s)) }))
     },
