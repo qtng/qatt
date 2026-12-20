@@ -15,7 +15,7 @@ const Course = (() => {
     { key: 'basic', level: 1, en: 'Basic', vi: 'Cơ bản', pic: 'intermediate',
       about: 'Every sign is a word; a sign in front or on top changes it, a tone mark gives the tone.', aboutVi: 'Mỗi con chữ là một từ; con chữ đứng trước hoặc ở trên thay đổi từ đó, dấu thanh cho thanh điệu.',
       units: [
-        ['22 signs, 11 pairs', '22 con chữ, 11 cặp', 'Every sign is a syllable with a name: its initial and its rhyme in one.', 'Mỗi con chữ là một âm tiết có tên: phụ âm đầu và vần gộp làm một.', ['ng']],
+        ['22 signs, 11 pairs', '22 con chữ, 11 cặp', 'Each sign reads as one syllable.', 'Mỗi con chữ đọc thành một âm tiết.', ['ng']],
         ['Two signs, one word', 'Hai con chữ, một từ', 'A sign alone is a word; two signs move together into one square.', 'Một con chữ là một từ; hai con chữ xích lại thành một ô.', 'ba'],
         ['A sign on top: the final', 'Con chữ ở trên: âm cuối', 'An optional sign on top adds the final.', 'Con chữ tùy chọn ở trên thêm âm cuối.', 'cao'],
         ['Tone marks', 'Dấu thanh', 'Five marks change the tone of a word; ngang has none.', 'Năm dấu làm đổi thanh của từ; thanh ngang không có dấu.', 'mà']] },

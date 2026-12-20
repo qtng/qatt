@@ -473,13 +473,13 @@ Every glyph and reading comes from parser.js / qatt-text.js in the orthography o
   const LESSONS = {
     basic1: {
       quiet: true,
-      lead: ['What is this sign called?', 'Con chữ này tên là gì?'],
+      lead: ['How is this sign read?', 'Con chữ này đọc là gì?'],
       build(root) {
         const ex = PAIRS[1];
         const intro1 = section(root, '22 signs', '22 con chữ', 'blk-intro');
         scrambler(intro1, SHAPES.map(s => ({ a: Learn.consonant(s).show.toUpperCase(), b: shape(s) })), [6, 8, 8]);
-        intro1.append(intro('22 signs for the 22 initials of Vietnamese. Every sign is a syllable and has a name: its initial and its rhyme in one, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '. So you learn 22 names, not 44 sounds.',
-          '22 con chữ cho 22 phụ âm đầu của tiếng Việt. Mỗi con chữ là một âm tiết và có tên: phụ âm đầu và vần gộp làm một, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '. Vì vậy bạn học 22 cái tên, không phải 44 âm.'));
+        intro1.append(intro('22 signs, each read as one syllable, like ' + nameOf(ex[0]) + ' and ' + nameOf(ex[1]) + '.',
+          '22 con chữ, mỗi con chữ đọc thành một âm tiết, như ' + nameOf(ex[0]) + ' và ' + nameOf(ex[1]) + '.'));
         const comp = section(root, '11 pairs', '11 cặp');
         pairItems(comp, PAIRS.map(pr => pr.map(s => ({ g: shape(s), r: nameOf(s) }))), [1, 2, 2, 2, 2, 2]);
         comp.append(intro('The signs come in pairs: on the right mostly the same vowel with o or u before it.', 'Các con chữ đi thành cặp: bên phải phần lớn là cùng nguyên âm có o hoặc u ở trước.'));
