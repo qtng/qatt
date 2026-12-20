@@ -136,6 +136,7 @@
 .pair { display: flex; width: min(44cqi, 13rem); border-radius: min(8cqi, 1.6rem); background: var(--lv-bg); border: 1px solid var(--lv-line);
   box-shadow: inset 0 0 0 3px var(--bs-body-bg), inset 0 0 0 4px var(--lv-line), 0 2px 4px rgba(0,0,0,.1); padding: min(3.4cqi, .8rem) min(2cqi, .5rem) min(2.8cqi, .65rem); }
 .pair .half { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pair.single { width: min(21cqi, 6.2rem); }
 .pair .half + .half { border-left: 1px solid var(--lv-line); }
 .learn .pair .qa { font-size: min(11cqi, 2.8rem); line-height: 1; color: var(--lv-text); }
 .pair b { font-family: Georgia, serif; font-weight: normal; font-size: min(5cqi, 1.1rem); color: var(--ink); margin-top: min(2cqi, .45rem); line-height: 1.1; white-space: nowrap; }
