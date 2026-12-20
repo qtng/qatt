@@ -8,6 +8,7 @@
 .hero .lv-pic { width: 4.4rem; height: 4.4rem; display: block; margin: 0 auto .7rem; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
 .hero .kicker .lv-name { color: var(--lv-text); font-weight: 600; }
 .qa { font-family: var(--qfont), sans-serif; line-height: 1; }
+.hm .qa { font-family: "HaiMinh Medium", var(--qfont), sans-serif; }
 .draft { font-size: .78rem; color: var(--bs-secondary-color); text-align: center; margin: 2rem 0 1rem; }
 
 /* the steps: only the numbers, also for the current lesson on the phone (the title stands above) */
